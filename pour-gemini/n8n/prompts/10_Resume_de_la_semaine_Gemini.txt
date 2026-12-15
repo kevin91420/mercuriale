@@ -1,0 +1,4 @@
+=Voici les chiffres de la semaine, déjà calculés par le programme :
+{{ JSON.stringify($json) }}
+
+Rédige pour le boulanger un résumé de 3 à 4 phrases simples, en français, en le vouvoyant : ce qui a le plus augmenté, ce qui reste à décider, et une suggestion concrète pour la semaine. Recopie les chiffres exactement tels qu'écrits ci-dessus, n'en ajoute aucun. Pas de titre, pas de liste, pas de mise en forme.

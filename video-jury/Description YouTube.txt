@@ -1,0 +1,17 @@
+Mercuriale · l'agent lit, le patron décide
+
+Mercuriale surveille les prix des fournisseurs d'une boulangerie. La boulangère prend sa facture en photo. L'agent la lit, ramène tout au kilo, compare avec les anciens prix et le marché, et lui dit ce qui a monté et combien ça coûte par mois. Rien n'est enregistré sans sa validation, et Mercuriale n'envoie jamais rien à un fournisseur.
+
+0:00 Mercuriale en une phrase
+0:04 1 · Valeur business et temps gagné
+0:57 2 · Jugement humain dès la conception
+1:47 3 · Conception et fiabilité de l'agent
+2:41 4 · Frugalité et accessibilité
+3:08 5 · Expérience utilisateur
+3:32 6 · Documentation et IA responsable
+
+Stack : n8n · Gemini Flash · Supabase · Vercel · API INSEE et BCE.
+Toutes les factures montrées sont fictives (jeu de test).
+Plans d'ambiance générés par IA (Higgsfield). Les écrans de l'app et de n8n sont réels.
+
+Équipe : Kevin, Corto, Evan, Faly · HETIC « AI Agents for Founders »

@@ -1,0 +1,2217 @@
+<script>
+(function () {
+  'use strict';
+
+  // Adresses n8n (workflow « Mercuriale – factures et prix fournisseurs »)
+  var API = 'https://VOTRE-INSTANCE.app.n8n.cloud/webhook/mercuriale/app';
+  var API_DECISION = 'https://VOTRE-INSTANCE.app.n8n.cloud/webhook/mercuriale/app-decision';
+  var API_VALIDATION = 'https://VOTRE-INSTANCE.app.n8n.cloud/webhook/mercuriale/app-validation';
+  var API_DOCUMENT = 'https://VOTRE-INSTANCE.app.n8n.cloud/webhook/mercuriale/app-document';
+  var API_APERCU = 'https://VOTRE-INSTANCE.app.n8n.cloud/webhook/mercuriale/app-apercu';
+  var BOULANGERIE = 'Fournil Varenne';
+  var TAILLE_MAX = 10 * 1024 * 1024; // n8n refuse au-delà de 10 Mo
+
+  // Mode démo : uniquement si l'adresse contient ?demo=1 (jamais actif par défaut)
+  var MODE_DEMO = new URLSearchParams(location.search).get('demo') === '1';
+
+  // Clé d'accès de la boulangerie : donnée une fois dans le lien (?cle=…), gardée sur le téléphone, envoyée à chaque appel
+  var CLE = '';
+  try { CLE = localStorage.getItem('mercuriale_cle') || ''; } catch (e) { /* stockage bloqué : la clé reste dans le lien */ }
+  (function () {
+    var p = new URLSearchParams(location.search);
+    var c = p.get('cle');
+    if (!c) return;
+    CLE = c;
+    try { localStorage.setItem('mercuriale_cle', c); } catch (e) { /* rien */ }
+    p.delete('cle');
+    var reste = p.toString();
+    try { history.replaceState(null, '', location.pathname + (reste ? '?' + reste : '') + location.hash); } catch (e) { /* rien */ }
+  })();
+
+  // Chaque appel à Mercuriale envoie la clé dans un en-tête (jamais dans l'adresse).
+  // Si n8n refuse la clé (401 ou 403 : clé changée ou fausse), l'app l'oublie et redemande la nouvelle.
+  function appeler(url, options) {
+    options = options || {};
+    options.headers = { 'X-Cle-Boulangerie': CLE };
+    return fetch(url, options).then(function (r) {
+      if (r.status === 401 || r.status === 403) { cleRefusee(); throw new Error('cle'); }
+      return r;
+    });
+  }
+  function cleRefusee() {
+    CLE = '';
+    try { localStorage.removeItem('mercuriale_cle'); } catch (e) { /* rien */ }
+    etat.acces = true; etat.cleRefusee = true; etat.donnees = null; etat.erreur = null;
+    afficher({ navigation: true });
+  }
+  // Réponse refusée par Mercuriale (fichier refusé, trop d'envois…) : on garde son message pour l'afficher
+  function verifier(r) {
+    if (r.ok) return r;
+    return r.json().catch(function () { return {}; }).then(function (rep) {
+      var e = new Error('HTTP ' + r.status); e.messageApp = rep && rep.message; throw e;
+    });
+  }
+
+  // ---------- État global ----------
+  var etat = {
+    donnees: null,
+    erreur: null,
+    chargement: false,
+    majA: null,
+    acces: false,
+    cleRefusee: false,
+    attenteJusqua: 0,
+    filtre: 'tout',
+    recherchePrix: '',
+    toutVoir: false,
+    toutMarche: false,
+    validations: {},
+    corrections: {},
+    dates: {},
+    apercus: {},
+    resultats: {},
+    copie: false,
+    changer: {},
+    detailsOuverts: {},
+    origineRetour: '#/',
+    sheet: null,
+    renduDiffere: false,
+    dernierHeroMontant: null,
+    heroAnimeFait: false,
+    scan: { type: 'Facture', fournisseur: '', fichier: null, apercu: null, statut: 'choix', erreur: null, lot: null, lotEnCours: false, lotFini: false }
+  };
+
+  var ecran = document.getElementById('ecran');
+  var piedAction = document.getElementById('pied-action');
+  var navZone = document.getElementById('nav-zone');
+  var sheetRoot = document.getElementById('sheet-root');
+  var liveAnnonce = document.getElementById('live-annonce');
+  var sbBoulangerie = document.getElementById('sb-boulangerie');
+  if (sbBoulangerie) sbBoulangerie.textContent = BOULANGERIE;
+
+  // ---------- Outils DOM, icônes et formats ----------
+  function el(tag, attrs) {
+    var n = document.createElement(tag);
+    attrs = attrs || {};
+    Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v === null || v === undefined || v === false) return;
+      if (k === 'texte') n.textContent = v;
+      else if (k === 'classe') n.className = v;
+      else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? '' : v);
+    });
+    for (var i = 2; i < arguments.length; i++) ajouter(n, arguments[i]);
+    return n;
+  }
+  function ajouter(parent, enfant) {
+    if (enfant === null || enfant === undefined || enfant === false) return;
+    if (Array.isArray(enfant)) { enfant.forEach(function (e) { ajouter(parent, e); }); return; }
+    parent.appendChild(typeof enfant === 'string' ? document.createTextNode(enfant) : enfant);
+  }
+  function annoncer(msg) {
+    if (!liveAnnonce) return;
+    liveAnnonce.textContent = '';
+    setTimeout(function () { liveAnnonce.textContent = msg; }, 30);
+  }
+
+  var NS = 'http://www.w3.org/2000/svg';
+  function icone(d, taille, couleur, epaisseur) {
+    var s = document.createElementNS(NS, 'svg');
+    s.setAttribute('width', taille || 22);
+    s.setAttribute('height', taille || 22);
+    s.setAttribute('viewBox', '0 0 24 24');
+    s.setAttribute('fill', 'none');
+    s.setAttribute('stroke', couleur || 'currentColor');
+    s.setAttribute('stroke-width', epaisseur || 2);
+    s.setAttribute('stroke-linecap', 'round');
+    s.setAttribute('stroke-linejoin', 'round');
+    s.setAttribute('aria-hidden', 'true');
+    String(d).split(' M').forEach(function (part, i) {
+      var p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', (i ? 'M' : '') + part);
+      s.appendChild(p);
+    });
+    return s;
+  }
+
+  var ICONES = {
+    beurre: 'M5.5 8h13A2.5 2.5 0 0 1 21 10.5v4a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 14.5v-4A2.5 2.5 0 0 1 5.5 8z M9 8v9',
+    farine: 'M12 21V8.5 M12 8.5c-2.2 0-3.5-1.3-3.5-3.5 2.2 0 3.5 1.3 3.5 3.5z M12 8.5c2.2 0 3.5-1.3 3.5-3.5-2.2 0-3.5 1.3-3.5 3.5z M12 13.5c-2.2 0-3.5-1.3-3.5-3.5 2.2 0 3.5 1.3 3.5 3.5z M12 13.5c2.2 0 3.5-1.3 3.5-3.5-2.2 0-3.5 1.3-3.5 3.5z M12 18.5c-2.2 0-3.5-1.3-3.5-3.5 2.2 0 3.5 1.3 3.5 3.5z M12 18.5c2.2 0 3.5-1.3 3.5-3.5-2.2 0-3.5 1.3-3.5 3.5z',
+    sucre: 'M12 3l8 4.5v9L12 21l-8-4.5v-9z M4 7.5l8 4.5 8-4.5 M12 12v9',
+    creme: 'M9.5 3h5v3l2.5 3.5V19a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9.5L9.5 6z M7 13h10',
+    oeufs: 'M12 3c3.5 0 6.5 5.5 6.5 10a6.5 6.5 0 0 1-13 0C5.5 8.5 8.5 3 12 3z',
+    chocolat: 'M7.5 3h9A2.5 2.5 0 0 1 19 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18.5v-13A2.5 2.5 0 0 1 7.5 3z M5 9h14 M5 15h14 M12 3v18',
+    lait: 'M8 3h8 M9 3v3l-2 3v10a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9l-2-3V3 M7 12h10',
+    defaut: 'M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z M3 7.5l9 4.5 9-4.5 M12 12v9'
+  };
+  function iconeProduit(nom) {
+    var n = String(nom || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (n.indexOf('beurre') > -1) return ICONES.beurre;
+    if (n.indexOf('farine') > -1) return ICONES.farine;
+    if (n.indexOf('sucre') > -1) return ICONES.sucre;
+    if (n.indexOf('creme') > -1) return ICONES.creme;
+    if (n.indexOf('oeuf') > -1 || n.indexOf('œuf') > -1) return ICONES.oeufs;
+    if (n.indexOf('chocolat') > -1) return ICONES.chocolat;
+    if (n.indexOf('lait') > -1) return ICONES.lait;
+    return ICONES.defaut;
+  }
+
+  var FLECHE_HAUT = 'M7 17 17 7 M9 7h8v8';
+  var FLECHE_BAS = 'm7 7 10 10 M17 9v8H9';
+  var CHEVRON = 'm9 6 6 6-6 6';
+  var CHEVRON_BAS = 'm6 9 6 6 6-6';
+  var RETOUR = 'm15 6-6 6 6 6';
+  var ICONE_NEGO = 'M20 11.5a7.5 7.5 0 0 1-11.2 6.5L4.5 19.5l1.4-4A7.5 7.5 0 1 1 20 11.5z';
+  var ICONE_CHANGER = 'M4 8h13 M14 4.5 17.5 8 14 11.5 M20 16H7 M10 12.5 6.5 16l3.5 3.5';
+  var ICONE_GARDER = 'M12 20s-7-4.4-7-9.6A4 4 0 0 1 12 8a4 4 0 0 1 7 2.4C19 15.6 12 20 12 20z';
+  var ICONE_ACTUALISER = 'M20 11a8 8 0 1 0-2.3 5.7 M20 4v7h-7';
+  var ICONE_PHOTO = 'M4 9a2 2 0 0 1 2-2h1.6l1.2-1.8h6.4L16.4 7H18a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z M15.2 13a3.2 3.2 0 1 1-6.4 0 3.2 3.2 0 0 1 6.4 0z';
+  var ICONE_IMPORT = 'M12 15V4 M7.5 8.5 12 4l4.5 4.5 M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4';
+  var ICONE_OK = 'm5 12.5 4.5 4.5L19 7.5';
+  var ICONE_BOUCLIER = 'M12 3l7 3v5c0 4.8-3 8.5-7 10-4-1.5-7-5.2-7-10V6l7-3z M12 8.5v4 M12 15.5h.01';
+  var ICONE_DOC = 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5 M9 13h6 M9 17h4';
+  var ICONE_INFO = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 11v5 M12 8h.01';
+  var ICONE_FERMER = 'M6 6l12 12 M18 6 6 18';
+  var ICONE_COPIER = 'M9 9h10v10H9z M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1';
+  var ICONE_CHERCHER = 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M21 21l-4.35-4.35';
+  var ICONE_EDITER = 'M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z';
+
+  // Évite les « % » ou « € » orphelins en fin de ligne
+  function sansOrphelin(s) {
+    return String(s || '').replace(/\s+([%€])/g, '\u00A0$1');
+  }
+  function eur(n, d) {
+    return Number(n).toFixed(d === undefined ? 2 : d).replace('.', ',') + '\u00A0€';
+  }
+  function eur0(n) {
+    return Math.round(Number(n)).toLocaleString('fr-FR') + '\u00A0€';
+  }
+  function nb(n) { return String(n).replace('.', ','); }
+  function signe(n) {
+    n = Number(n);
+    return (n > 0 ? '+' : n < 0 ? '−' : '') + nb(Math.abs(n)) + '\u00A0%';
+  }
+  function unite(u) { return u === 'unite' ? 'unité' : u; }
+  function prixU(n, u) { return eur(n) + '/' + unite(u); }
+  function dateFr(s) { return s ? String(s).slice(0, 10).split('-').reverse().join('/') : ''; }
+  function dateCourte(s) {
+    if (!s) return '';
+    var p = String(s).slice(0, 10).split('-');
+    return p[2] + '/' + p[1];
+  }
+  function moisDe(s) {
+    if (!s) return '';
+    var m = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    var p = String(s).slice(0, 10).split('-');
+    return 'le ' + Number(p[2]) + ' ' + m[Number(p[1]) - 1];
+  }
+  function court(nom) {
+    return String(nom || '').replace(/^(Grossiste|Crèmerie du|Crèmerie|Moulins de la|Moulin de|Cash Pro)\s+/i, '');
+  }
+  function listeNaturelle(noms) {
+    var n = noms.map(function (x, i) {
+      var s = String(x).replace(/\s+\d+([.,]\d+)?\s*%.*$/, '').replace(/\s+UHT\b/i, '').trim();
+      return i === 0 ? s : s.charAt(0).toLowerCase() + s.slice(1);
+    });
+    if (!n.length) return '';
+    if (n.length === 1) return n[0];
+    return n.slice(0, -1).join(', ') + ' et ' + n[n.length - 1];
+  }
+  function estSuspect(v) {
+    if (!v) return false;
+    if (v.avertissement && /suspect|piég|caché/i.test(String(v.avertissement))) return true;
+    return (v.lignes || []).some(function (l) { return l.doute && /suspect/i.test(String(l.motif_doute || '')); });
+  }
+  function estMobile() { return window.innerWidth < 900; }
+
+  // ---------- Mode démo (?demo=1 uniquement) ----------
+  var demoSource = null;
+  var demoData = null;
+  var DEMO_FALLBACK = {
+    genere_le: '2026-12-14T13:35:25.348Z',
+    semaine: { hausse_mensuelle: 283, a_gagner: 474, produits: ['Beurre de tourage 82 %', 'Sucre semoule', 'Crème 35 %'] },
+    a_decider: [
+      {
+        id: 105, type_alerte: 'hausse_et_ailleurs', produit: 'Beurre de tourage 82 %', fournisseur: 'Grossiste Leduc',
+        unite: 'kg', ancien_prix: 8.2, date_ancien_prix: '2026-11-09', nouveau_prix: 9.3, variation_pct: 13.4,
+        impact_mensuel: 242, quantite_30j: 220, fournisseur_moins_cher: 'Crèmerie du Bocage', prix_moins_cher: 8.35,
+        ecart_pct: 11.4, economie_mensuelle: 209, a_gagner: 242,
+        doutes: 'S\'agit-il de la même qualité de beurre (AOP, origine, technicité pour le tourage) ? Le conditionnement en plaques de 2kg est-il identique chez les deux fournisseurs ?',
+        message_negociation: 'Bonjour, j\'ai constaté sur ma dernière facture du 14/11/2026 que le prix du beurre de tourage est passé de 8,20 €/kg à 9,30 €/kg. Par ailleurs, je reçois actuellement des propositions autour de 8,35 €/kg pour ce produit. Pourriez-vous faire un geste commercial sur ce tarif afin de maintenir notre collaboration ? Cordialement, Fournil Varenne.',
+        sources: 'Facture Grossiste Leduc n°F-2026-1240 du 14/11/2026. Ancien prix de 8,20 €/kg constaté le 09/11/2026.',
+        marche_france: { indice: 'Beurre', de: 'du beurre', mois: 'octobre 2026', evolution_1_mois: -0.8, evolution_3_mois: 0.2, evolution_1_an: -5.6, tendance: 'stable', source: 'INSEE, prix de production de l\'industrie française pour le marché français', approximatif: false, amont: { indice: 'Lait de vache', evolution_3_mois: 1.6, evolution_1_an: -9.2 } },
+        marche_au_rythme: { mois_compares: 1, evolution_marche: -0.8, prix_kg: 8.13, ecart_kg: 1.17, ecart_points: 14.2 }
+      },
+      {
+        id: 101, type_alerte: 'ailleurs', produit: 'Crème 35 %', fournisseur: 'Grossiste Leduc', unite: 'L',
+        ancien_prix: 4.95, date_ancien_prix: '2026-10-24', nouveau_prix: 4.95, variation_pct: 0, impact_mensuel: 0,
+        quantite_30j: 48, fournisseur_moins_cher: 'Crèmerie du Bocage', prix_moins_cher: 4.48, ecart_pct: 10.5,
+        economie_mensuelle: 23, a_gagner: 23,
+        doutes: 'La crème concurrente possède-t-elle le même taux de foisonnement ? S\'agit-il d\'un conditionnement identique en brique de 1L ?',
+        message_negociation: 'Bonjour, je fais actuellement le point sur mes achats concernant la CREME UHT 35% 1L facturée 4,95 €/L. J\'ai reçu des propositions autour de 4,48 €/L. Pourriez-vous me proposer une meilleure offre ? Cordialement, Fournil Varenne.',
+        sources: 'Facture Grossiste Leduc n° F-2026-1201 du 05/11/2026.',
+        marche_france: { indice: 'Crème', de: 'de la crème', mois: 'octobre 2026', evolution_1_mois: -2.1, evolution_3_mois: -2.5, evolution_1_an: -5.9, tendance: 'baisse', source: 'INSEE', approximatif: false },
+        marche_au_rythme: { mois_compares: 1, evolution_marche: -2.1, prix_kg: 4.85, ecart_kg: 0.1, ecart_points: 2.1 }
+      }
+    ],
+    prix: [
+      { produit: 'Beurre de tourage 82 %', fournisseur: 'Grossiste Leduc', unite: 'kg', prix: 9.3, date: '2026-11-14', variation_pct: 13.4, moins_cher: { prix: 8.35, fournisseur: 'Crèmerie du Bocage' }, marche_france: { evolution_3_mois: 0.2, approximatif: false } },
+      { produit: 'Crème 35 %', fournisseur: 'Grossiste Leduc', unite: 'L', prix: 5.25, date: '2026-11-09', variation_pct: 6.1, moins_cher: null, marche_france: { evolution_3_mois: -2.5, approximatif: false } },
+      { produit: 'Farine T65', fournisseur: 'Moulin de la Vallée', unite: 'kg', prix: 0.8, date: '2026-11-17', variation_pct: 0, moins_cher: null, marche_france: { evolution_3_mois: 1.7, approximatif: false } }
+    ],
+    decisions: [],
+    a_valider: [
+      {
+        id: 31, source: 'app', qualite_image: 'nette', avertissement: null,
+        informations: 'Frais de livraison de 12,00 € HT sur la facture : ils ne sont pas comptés dans vos prix au kilo.',
+        attendre: null, fournisseur: 'Grossiste Leduc', type_document: 'facture', numero_document: 'F-2026-1310',
+        date_document: '2026-12-12', nb_lignes: 2, nb_doutes: 1,
+        lignes: [
+          { produit: 'Beurre de tourage 82 %', libelle_exact: 'PLAQ BEUR TOUR 82% 2KG', quantite: 10, prix_unitaire_ht: 18.6, montant_ht: 186, prix_par_unite_base: 9.3, unite_base: 'kg', doute: false, motif_doute: null },
+          { produit: 'Oeufs entiers liquides', libelle_exact: 'OEUF ENT LIQ', quantite: 3, prix_unitaire_ht: 9.4, montant_ht: 28.2, prix_par_unite_base: null, unite_base: 'L', doute: true, motif_doute: 'contenance introuvable sur la ligne' }
+        ]
+      }
+    ],
+    infos: [{ id: 41, genre: 'doublon', message: 'La facture n° F-2026-1240 de Grossiste Leduc était déjà enregistrée (reçue le 14/11).' }],
+    resume_semaine: { id: 51, message: 'Cette semaine, 3 hausses chez Grossiste Leduc : 283 € de plus par mois. Le beurre pèse le plus lourd.' },
+    marche: {
+      lignes: [
+        { cle: 'fruits', libelle: 'Fruits frais', mois: 'octobre 2026', evolution_3_mois: 13.9, evolution_1_an: 15.7, tendance: 'hausse' },
+        { cle: 'oeufs', libelle: 'Œufs', mois: 'octobre 2026', evolution_3_mois: 8.2, evolution_1_an: -5.8, tendance: 'hausse' },
+        { cle: 'citrons', libelle: 'Citrons', mois: 'novembre 2026', evolution_3_mois: -7, evolution_1_an: -4.9, tendance: 'baisse', prix_kg: 3.87, prix_libelle: 'prix moyen en magasin' }
+      ],
+      reperes: [{ libelle: 'Baguette, prix moyen de vente en France', prix_kg: 4.13, mois: 'novembre 2026' }],
+      sources: 'INSEE (indices et prix moyens, mise à jour mensuelle), BCE pour le taux euro-dollar'
+    }
+  };
+
+  function cloner(o) { return JSON.parse(JSON.stringify(o)); }
+
+  function demoRecalculerSemaine() {
+    if (!demoData) return;
+    var aGagner = 0;
+    (demoData.a_decider || []).forEach(function (a) { aGagner += Number(a.a_gagner) || 0; });
+    demoData.semaine = demoData.semaine || { hausse_mensuelle: 0, a_gagner: 0, produits: [] };
+    demoData.semaine.a_gagner = aGagner;
+  }
+
+  function demoChargerSource() {
+    if (demoSource) return Promise.resolve(cloner(demoSource));
+    return fetch('./donnees-exemple.json', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('demo'); return r.json(); })
+      .catch(function () { return cloner(DEMO_FALLBACK); })
+      .then(function (d) { demoSource = cloner(d); return cloner(d); });
+  }
+
+  function demoReinitialiser() {
+    demoData = demoSource ? cloner(demoSource) : cloner(DEMO_FALLBACK);
+    etat.donnees = cloner(demoData);
+    etat.validations = {};
+    etat.corrections = {};
+    etat.dates = {};
+    etat.resultats = {};
+    etat.changer = {};
+    etat.apercus = {};
+    etat.majA = new Date();
+    recommencerScan();
+    afficher({ navigation: true });
+    annoncer('Mode démo réinitialisé.');
+  }
+
+  function demoCreerApercuUrl(v) {
+    var lignesSvg = (v && v.lignes ? v.lignes : []).slice(0, 6).map(function (l, idx) {
+      var y = 178 + idx * 34;
+      var lib = String(l.libelle_exact || l.produit || '').slice(0, 32).replace(/[<>&]/g, '');
+      var mt = l.montant_ht !== null && l.montant_ht !== undefined ? eur(l.montant_ht) : '—';
+      return '<text x="36" y="' + y + '" font-family="monospace" font-size="13" fill="#141418">' + lib + '</text>' +
+             '<text x="524" y="' + y + '" text-anchor="end" font-family="monospace" font-size="13" fill="#141418">' + mt + '</text>';
+    }).join('');
+    var fourn = String((v && v.fournisseur) || 'Fournisseur').replace(/[<>&]/g, '');
+    var num = String((v && v.numero_document) || 'DEMO-001').replace(/[<>&]/g, '');
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 440">' +
+      '<rect width="560" height="440" fill="#FFFFFF"/>' +
+      '<rect x="20" y="20" width="520" height="400" rx="12" fill="#FAF9F5" stroke="#E8E4DC"/>' +
+      '<text x="36" y="64" font-family="sans-serif" font-size="22" font-weight="bold" fill="#141418">' + fourn + '</text>' +
+      '<text x="36" y="90" font-family="monospace" font-size="13" fill="#5C5B66">Document n° ' + num + ' · Aperçu démo</text>' +
+      '<line x1="36" y1="112" x2="524" y2="112" stroke="#D5D0C6"/>' +
+      '<text x="36" y="140" font-family="sans-serif" font-size="12" font-weight="bold" fill="#5C5B66">DÉSIGNATION</text>' +
+      '<text x="524" y="140" text-anchor="end" font-family="sans-serif" font-size="12" font-weight="bold" fill="#5C5B66">MONTANT HT</text>' +
+      lignesSvg +
+      '<text x="36" y="395" font-family="sans-serif" font-size="12" fill="#666570">Fournil Varenne · Document fictif (mode démo)</text></svg>';
+    return URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  }
+
+  if (MODE_DEMO) {
+    document.body.classList.add('mode-demo');
+    var bandeauDemo = document.getElementById('bandeau-demo');
+    if (bandeauDemo) bandeauDemo.hidden = false;
+    var btnReset = document.getElementById('btn-demo-reset');
+    if (btnReset) btnReset.addEventListener('click', demoReinitialiser);
+  }
+
+  // ---------- Chargement et rafraîchissement automatique ----------
+  function charger(silencieux) {
+    if (etat.chargement) return;
+    if (MODE_DEMO) {
+      if (demoData) {
+        etat.donnees = cloner(demoData);
+        etat.majA = new Date();
+        afficher({ silencieux: !!silencieux });
+        return;
+      }
+      etat.chargement = true;
+      if (!silencieux) afficher();
+      demoChargerSource().then(function (d) {
+        demoData = cloner(d);
+        etat.donnees = cloner(demoData);
+        etat.erreur = null;
+        etat.acces = false;
+        etat.majA = new Date();
+      }).then(function () {
+        etat.chargement = false;
+        afficher({ silencieux: !!silencieux });
+      });
+      return;
+    }
+    if (!CLE) { etat.acces = true; afficher({ navigation: true }); return; }
+    etat.chargement = true;
+    if (!silencieux) { etat.erreur = null; afficher(); }
+    appeler(API, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) {
+        if (d && d.acces_refuse) { etat.acces = true; etat.donnees = null; return; }
+        etat.acces = false; etat.donnees = d; etat.erreur = null; etat.majA = new Date();
+      })
+      .catch(function (e) {
+        if (e && e.message === 'cle') return;
+        etat.erreur = 'Impossible de joindre Mercuriale. Vérifiez la connexion, puis réessayez.';
+      })
+      .then(function () {
+        etat.chargement = false;
+        afficher({ silencieux: !!silencieux });
+      });
+  }
+
+  function attendreDuNouveau() { etat.attenteJusqua = Date.now() + 3 * 60 * 1000; }
+  (function boucle() {
+    var actif = Date.now() < etat.attenteJusqua;
+    setTimeout(function () {
+      if (!MODE_DEMO && !document.hidden && route().nom === 'aujourdhui') charger(true);
+      boucle();
+    }, actif ? 10000 : 60000);
+  })();
+
+  // ---------- Actions serveur (Décision, Validation, Aperçu, Envoi) ----------
+  function envoyerDecision(alerte, choix, bouton, changer) {
+    var boutons = piedAction.querySelectorAll('button');
+    Array.prototype.forEach.call(boutons, function (b) { b.disabled = true; });
+    if (bouton) bouton.setAttribute('aria-busy', 'true');
+
+    if (MODE_DEMO) {
+      setTimeout(function () {
+        var aujourd = new Date().toISOString().slice(0, 10);
+        demoData.a_decider = (demoData.a_decider || []).filter(function (x) { return String(x.id) !== String(alerte.id); });
+        demoData.decisions = (demoData.decisions || []).filter(function (x) { return String(x.alerte_id) !== String(alerte.id); });
+        demoData.decisions.unshift({ decision_id: Date.now(), alerte_id: alerte.id, produit: alerte.produit, fournisseur: alerte.fournisseur, choix: choix, date: aujourd, alerte: cloner(alerte) });
+        demoRecalculerSemaine();
+        etat.donnees = cloner(demoData);
+        etat.resultats[alerte.id] = { choix: choix, alerte: alerte };
+        delete etat.changer[alerte.id];
+        etat.copie = false;
+        afficher({ navigation: true });
+        annoncer('Décision enregistrée : ' + choix);
+      }, 220);
+      return;
+    }
+
+    var corps = new URLSearchParams();
+    corps.set('alerte_id', alerte.id);
+    corps.set('choix', choix);
+    corps.set('produit', alerte.produit);
+    corps.set('fournisseur', alerte.fournisseur);
+    if (changer) corps.set('changer', 'true');
+    appeler(API_DECISION, { method: 'POST', body: corps })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (rep) {
+        if (rep && rep.deja_decidee) {
+          var zoneDeja = ecran.querySelector('[data-erreur]') || piedAction.querySelector('[data-erreur]');
+          if (zoneDeja) {
+            zoneDeja.textContent = 'Cette alerte a déjà été décidée' + (rep.choix ? ' (« ' + rep.choix + ' »)' : '') + '. Rien n\'a été enregistré une seconde fois.';
+            zoneDeja.hidden = false;
+          }
+          charger(true);
+          return;
+        }
+        etat.resultats[alerte.id] = { choix: choix, alerte: alerte };
+        delete etat.changer[alerte.id];
+        etat.copie = false;
+        afficher({ navigation: true });
+        annoncer('Décision enregistrée.');
+        charger(true);
+      })
+      .catch(function () {
+        Array.prototype.forEach.call(boutons, function (b) { b.disabled = false; });
+        var zone = ecran.querySelector('[data-erreur]') || piedAction.querySelector('[data-erreur]');
+        if (zone) { zone.textContent = 'La décision n\'a pas pu être enregistrée. Réessayez.'; zone.hidden = false; }
+      });
+  }
+
+  function repondre(id, reponse, extra) {
+    if (MODE_DEMO) {
+      return new Promise(function (resolve) {
+        setTimeout(function () {
+          if (reponse === 'vu') {
+            demoData.infos = (demoData.infos || []).filter(function (m) { return String(m.id) !== String(id); });
+            if (demoData.resume_semaine && String(demoData.resume_semaine.id) === String(id)) demoData.resume_semaine = null;
+          } else {
+            demoData.a_valider = (demoData.a_valider || []).filter(function (v) { return String(v.id) !== String(id); });
+          }
+          etat.donnees = cloner(demoData);
+          resolve({ ok: true });
+        }, 220);
+      });
+    }
+    var corps = new URLSearchParams();
+    corps.set('id', id);
+    corps.set('reponse', reponse);
+    if (extra && extra.corrections && extra.corrections.length) corps.set('corrections', JSON.stringify(extra.corrections));
+    if (extra && extra.date_document) corps.set('date_document', extra.date_document);
+    return appeler(API_VALIDATION, { method: 'POST', body: corps })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  }
+
+  function envoyerValidation(id, reponse, reprendre) {
+    fermerSheet();
+    etat.validations[id] = { statut: 'envoi' };
+    afficher();
+    var extra = reponse === 'valider' ? { corrections: correctionsAEnvoyer(id), date_document: etat.dates[id] || null } : null;
+    repondre(id, reponse, extra)
+      .then(function (rep) {
+        if (rep && rep.ok === false && rep.erreur && !rep.deja_traitee) {
+          if (rep.statut === 'expiree') {
+            etat.validations[id] = { statut: 'refusee', expiree: true };
+            afficher({ navigation: true });
+            charger(true);
+            return;
+          }
+          throw new Error(rep.erreur);
+        }
+        var deja = !!(rep && rep.deja_traitee);
+        etat.validations[id] = {
+          statut: deja ? 'validee' : (reponse === 'valider' ? 'validee' : 'refusee'),
+          deja: deja,
+          expiree: deja && rep.statut === 'expiree',
+          reprendre: !!reprendre
+        };
+        afficher({ navigation: true });
+        annoncer(reponse === 'valider' ? 'Lecture validée.' : 'Lecture refusée.');
+        if (!MODE_DEMO) {
+          attendreDuNouveau();
+          setTimeout(function () { charger(true); }, 4000);
+          setTimeout(function () { charger(true); }, 12000);
+        }
+      })
+      .catch(function () {
+        delete etat.validations[id];
+        afficher();
+        var z = ecran.querySelector('[data-erreur]') || piedAction.querySelector('[data-erreur]');
+        if (z) { z.textContent = 'La réponse n\'a pas pu être envoyée. Vérifiez la connexion, puis réessayez.'; z.hidden = false; }
+      });
+  }
+
+  function basculerApercu(id) {
+    var a = etat.apercus[id];
+    if (a && a.statut !== 'erreur') { a.ouvert = !a.ouvert; afficher(); return; }
+    etat.apercus[id] = { statut: 'charge', ouvert: true };
+    afficher();
+    if (MODE_DEMO) {
+      var v = etat.donnees && (etat.donnees.a_valider || []).filter(function (x) { return String(x.id) === String(id); })[0];
+      setTimeout(function () {
+        etat.apercus[id] = { statut: 'ok', ouvert: true, url: demoCreerApercuUrl(v), pdf: false };
+        afficher();
+      }, 200);
+      return;
+    }
+    appeler(API_APERCU + '?id=' + encodeURIComponent(id), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (rep) {
+        if (!rep || !rep.ok || !rep.donnees) { etat.apercus[id] = { statut: 'absent', ouvert: true }; return; }
+        var bin = atob(rep.donnees), octets = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) octets[i] = bin.charCodeAt(i);
+        var url = URL.createObjectURL(new Blob([octets], { type: rep.mime || 'application/octet-stream' }));
+        etat.apercus[id] = { statut: 'ok', ouvert: true, url: url, pdf: /pdf/.test(rep.mime || '') };
+      })
+      .catch(function () { etat.apercus[id] = { statut: 'erreur', ouvert: true }; })
+      .then(function () { afficher(); });
+  }
+
+  // ---------- Corrections de lignes (Feuille du bas / Modale) ----------
+  var FORMATS = [['Sac 25\u00A0kg', 25, 'kg'], ['Plaque 2\u00A0kg', 2, 'kg'], ['Bidon 10\u00A0L', 10, 'L'], ['Brique 1\u00A0L', 1, 'L'], ['1\u00A0kg', 1, 'kg'], ['À la pièce', null, 'piece']];
+  var VERS_KG = { kg: 1, g: 0.001, L: 1, cL: 0.01, mL: 0.001 };
+
+  function prixApresCorrection(l, c) {
+    if (!c || c.ignorer) return null;
+    var q = Number(l.quantite), n = Number(l.nb_unites_par_colis) || 1;
+    var mt = c.montant_ht !== undefined && c.montant_ht !== '' ? Number(String(c.montant_ht).replace(',', '.')) : Number(l.montant_ht);
+    var base = c.unite === 'piece' ? 1 : (Number(String(c.contenance || '').replace(',', '.')) > 0 && VERS_KG[c.unite] ? Number(String(c.contenance).replace(',', '.')) * VERS_KG[c.unite] : null);
+    if (base === null && (c.montant_ht === undefined || c.montant_ht === '')) return null;
+    if (base === null) base = l.unite_base === 'unite' ? 1 : (Number(l.poids_ou_volume_unitaire) > 0 ? Number(l.poids_ou_volume_unitaire) * (VERS_KG[{ g: 'g', kg: 'kg', l: 'L', cl: 'cL', ml: 'mL' }[String(l.unite_contenance || '').toLowerCase()]] || 1) : null);
+    if (!base) return null;
+    var p = q > 0 && isFinite(mt) ? mt / (q * base * n) : Number(l.prix_unitaire_ht) / (base * n);
+    return isFinite(p) && p > 0 ? { prix: p, unite: c.unite === 'piece' ? 'unite' : (c.unite === 'kg' || c.unite === 'g' ? 'kg' : c.unite ? 'L' : l.unite_base) } : null;
+  }
+
+  function correctionsAEnvoyer(id) {
+    var toutes = etat.corrections[id] || {};
+    return Object.keys(toutes).map(function (i) {
+      var c = toutes[i];
+      if (c.ignorer) return { i: Number(i), ignorer: true };
+      var x = { i: Number(i) };
+      if (c.unite === 'piece') x.unite = 'piece';
+      else if (Number(String(c.contenance || '').replace(',', '.')) > 0) {
+        x.contenance = Number(String(c.contenance).replace(',', '.'));
+        x.unite = c.unite || 'kg';
+      }
+      if (c.montant_ht !== undefined && c.montant_ht !== '' && isFinite(Number(c.montant_ht))) x.montant_ht = Number(c.montant_ht);
+      return x;
+    }).filter(function (x) { return x.ignorer || x.unite || x.montant_ht !== undefined; });
+  }
+
+  function ouvrirSheetCorrection(docId, ligne, declencheur) {
+    var toutes = etat.corrections[docId] = etat.corrections[docId] || {};
+    var brouillon = toutes[ligne.i] ? cloner(toutes[ligne.i]) : {};
+    etat.sheet = { docId: docId, ligne: ligne, brouillon: brouillon, declencheur: declencheur || null };
+    afficherSheet();
+  }
+
+  function fermerSheet() {
+    if (!etat.sheet) return;
+    var retourFocus = etat.sheet.declencheur;
+    etat.sheet = null;
+    sheetRoot.hidden = true;
+    sheetRoot.replaceChildren();
+    document.body.style.overflow = '';
+    if (etat.renduDiffere) {
+      etat.renduDiffere = false;
+      afficher({ silencieux: true });
+    }
+    if (retourFocus && retourFocus.isConnected) retourFocus.focus();
+  }
+
+  function afficherSheet() {
+    var sh = etat.sheet;
+    if (!sh) { sheetRoot.hidden = true; sheetRoot.replaceChildren(); document.body.style.overflow = ''; return; }
+    var l = sh.ligne;
+    var b = sh.brouillon;
+    var maj = function (vals) {
+      Object.assign(b, vals);
+      if (b.ignorer && vals.ignorer === undefined) delete b.ignorer;
+      afficherSheet();
+    };
+
+    var corps = el('div', { classe: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'sheet-titre' },
+      el('div', { classe: 'sheet-poignee', 'aria-hidden': 'true' }),
+      el('div', { classe: 'sheet-tete' },
+        el('div', { style: 'min-width:0' },
+          el('h3', { id: 'sheet-titre', texte: sansOrphelin(l.produit) }),
+          el('div', { classe: 'rang-mono', style: 'margin-top:2px', texte: l.libelle_exact || '' })),
+        el('button', { type: 'button', classe: 'bouton-rond', 'aria-label': 'Fermer', onclick: fermerSheet }, icone(ICONE_FERMER, 20, '#141418'))));
+
+    if (l.doute && l.motif_doute) {
+      corps.appendChild(el('div', { classe: 'pastille ambre', style: 'align-self:flex-start;white-space:normal', texte: 'À vérifier : ' + l.motif_doute }));
+    }
+
+    if (b.ignorer) {
+      corps.appendChild(el('div', { classe: 'encadre-info' },
+        el('span', { classe: 'encadre-info-titre', texte: 'LIGNE IGNORÉE' }),
+        el('p', { classe: 'encadre-info-msg', texte: 'Cette ligne ne sera pas enregistrée lors de la validation.' })));
+      corps.appendChild(el('button', { type: 'button', classe: 'btn btn-compact', onclick: function () { delete b.ignorer; afficherSheet(); } }, 'Rétablir cette ligne'));
+    } else {
+      corps.appendChild(el('div', { style: 'display:flex;flex-direction:column;gap:8px' },
+        el('span', { style: 'font-size:13.5px;font-weight:700;color:var(--texte-sec)', texte: 'Combien contient une unité ?' }),
+        el('div', { classe: 'puces-choix', role: 'group', 'aria-label': 'Formats courants' }, FORMATS.map(function (f) {
+          var actif = f[2] === 'piece' ? b.unite === 'piece' : Number(b.contenance) === f[1] && b.unite === f[2];
+          return el('button', { type: 'button', classe: 'puce-choix', 'aria-pressed': actif ? 'true' : 'false', onclick: function () { maj({ contenance: f[1], unite: f[2] }); } }, f[0]);
+        })),
+        el('div', { classe: 'saisie-ligne' },
+          el('label', { for: 'sheet-cont', style: 'font-size:14px;color:var(--texte-sec)', texte: 'Autre :' }),
+          el('input', {
+            id: 'sheet-cont', type: 'text', inputmode: 'decimal', placeholder: '5',
+            value: b.unite !== 'piece' && b.contenance ? String(b.contenance).replace('.', ',') : '',
+            oninput: function (e) {
+              b.contenance = e.target.value;
+              if (!b.unite || b.unite === 'piece') b.unite = 'kg';
+              majApercuSheet();
+            }
+          }),
+          el('select', {
+            'aria-label': 'Unité',
+            onchange: function (e) { b.unite = e.target.value; majApercuSheet(); }
+          }, ['kg', 'g', 'L', 'cL', 'mL'].map(function (u) {
+            return el('option', { value: u, selected: b.unite === u ? true : null }, u);
+          })))));
+
+      corps.appendChild(el('div', { classe: 'saisie-ligne', style: 'border-top:1px solid var(--trait);padding-top:12px' },
+        el('label', { for: 'sheet-mt', style: 'font-size:14px;font-weight:600;color:var(--texte)', texte: 'Montant HT imprimé :' }),
+        el('input', {
+          id: 'sheet-mt', type: 'text', inputmode: 'decimal',
+          placeholder: l.montant_ht !== null && l.montant_ht !== undefined ? nb(l.montant_ht) : '0,00',
+          value: b.montant_ht !== undefined ? String(b.montant_ht).replace('.', ',') : '',
+          oninput: function (e) { b.montant_ht = e.target.value.replace(',', '.'); majApercuSheet(); }
+        }),
+        el('span', { style: 'font-weight:700', texte: '€' })));
+
+      var previewEl = el('div', { id: 'sheet-preview', classe: 'nouveau-prix-preview', hidden: true });
+      corps.appendChild(previewEl);
+      var majApercuSheet = function () {
+        var apres = prixApresCorrection(l, b);
+        if (apres) {
+          previewEl.textContent = '→ ' + nb(apres.prix.toFixed(2)) + '\u00A0€/' + unite(apres.unite) + ' (recalculé à la validation)';
+          previewEl.hidden = false;
+        } else {
+          previewEl.hidden = true;
+        }
+      };
+      majApercuSheet();
+
+      corps.appendChild(el('button', {
+        type: 'button', classe: 'btn-texte gauche sec',
+        onclick: function () { sh.brouillon = { ignorer: true }; afficherSheet(); }
+      }, 'Ce n\'est pas un produit (livraison, consigne…) : l\'ignorer'));
+    }
+
+    var footer = el('div', { classe: 'pied-ligne-egal', style: 'padding-top:4px' },
+      el('button', {
+        type: 'button', classe: 'btn',
+        onclick: function () {
+          var toutes = etat.corrections[sh.docId];
+          if (toutes) delete toutes[l.i];
+          fermerSheet();
+          afficher();
+        }
+      }, 'Réinitialiser'),
+      el('button', {
+        type: 'button', classe: 'btn btn-principal',
+        onclick: function () {
+          var toutes = etat.corrections[sh.docId] = etat.corrections[sh.docId] || {};
+          var vide = !b.ignorer && !b.unite && (b.montant_ht === undefined || b.montant_ht === '');
+          if (vide) delete toutes[l.i]; else toutes[l.i] = cloner(b);
+          fermerSheet();
+          afficher();
+          annoncer('Correction enregistrée pour ' + l.produit);
+        }
+      }, 'Appliquer'));
+    corps.appendChild(footer);
+
+    sheetRoot.replaceChildren(
+      el('div', { classe: 'sheet-backdrop', onclick: fermerSheet }),
+      corps
+    );
+    sheetRoot.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  // ---------- Composants partagés ----------
+  function enteteMobile() {
+    var heure = etat.majA ? etat.majA.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+    var libelle = etat.chargement ? 'Mise à jour en cours' : 'Actualiser' + (heure ? ' (à jour à ' + heure + ')' : '');
+    return el('div', { classe: 'entete-app mobile-seul' },
+      el('a', { classe: 'marque', href: '#/' },
+        el('span', { classe: 'logo', 'aria-hidden': 'true' }, icone(ICONES.farine, 20, '#141418')),
+        el('span', { classe: 'nom-marque', texte: 'Mercuriale' })),
+      el('div', { classe: 'entete-droite' },
+        el('div', { classe: 'meta-boulangerie' },
+          el('span', { classe: 'boulangerie', texte: BOULANGERIE }),
+          heure ? el('span', { classe: 'heure-maj', texte: 'À jour à ' + heure }) : null),
+        el('button', {
+          type: 'button',
+          classe: 'bouton-rond' + (etat.chargement ? ' tourne' : ''),
+          'aria-label': libelle, title: libelle,
+          onclick: function () { charger(); }
+        }, icone(ICONE_ACTUALISER, 19, '#141418'))));
+  }
+
+  function boutonActualiser() {
+    var heure = etat.majA ? etat.majA.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+    var libelle = etat.chargement ? 'Mise à jour en cours' : 'Actualiser' + (heure ? ' (à jour à ' + heure + ')' : '');
+    return el('button', {
+      type: 'button',
+      classe: 'bouton-rond' + (etat.chargement ? ' tourne' : ''),
+      'aria-label': libelle, title: libelle,
+      onclick: function () { charger(); }
+    }, icone(ICONE_ACTUALISER, 19, '#141418'));
+  }
+
+  function squelettes(n, avecHero) {
+    var bloc = el('div', { style: 'display:flex;flex-direction:column;gap:16px', 'aria-busy': 'true' },
+      el('span', { classe: 'sr', texte: 'Chargement en cours' }));
+    if (avecHero) bloc.appendChild(el('div', { classe: 'squelette-hero' }));
+    var liste = el('div', { classe: 'carte liste' });
+    for (var i = 0; i < n; i++) liste.appendChild(el('div', { classe: 'squelette' }));
+    bloc.appendChild(liste);
+    return bloc;
+  }
+
+  function bandeauDanger(titre, message) {
+    return el('div', { classe: 'bandeau-danger', role: 'alert' },
+      el('span', { classe: 'bandeau-danger-ico', 'aria-hidden': 'true' }, icone(ICONE_BOUCLIER, 20, '#FFFFFF', 2.2)),
+      el('div', { classe: 'bandeau-danger-texte' },
+        titre ? el('span', { classe: 'bandeau-danger-titre', texte: titre }) : null,
+        el('span', { classe: 'bandeau-danger-msg', texte: message })));
+  }
+
+  function pastilleAlerte(a) {
+    if (Number(a.variation_pct) > 0 && Number(a.impact_mensuel) > 0) {
+      return el('span', { classe: 'pastille hausse' },
+        icone(FLECHE_HAUT, 13, '#B51B4C', 2.6),
+        '+' + eur0(a.impact_mensuel) + '/mois',
+        el('span', { classe: 'sr', texte: ' de hausse par mois' }));
+    }
+    if (Number(a.economie_mensuelle) > 0) {
+      return el('span', { classe: 'pastille baisse' },
+        '−' + eur0(a.economie_mensuelle) + '/mois',
+        el('span', { classe: 'sr', texte: ' à gagner chez un autre fournisseur' }));
+    }
+    if (a.ecart_pct) return el('span', { classe: 'pastille baisse', texte: signe(-a.ecart_pct) + ' ailleurs' });
+    return null;
+  }
+
+  function sousTitreAlerte(a) {
+    var u = unite(a.unite);
+    if (Number(a.variation_pct) > 0 && a.ancien_prix !== null) {
+      return nb(Number(a.ancien_prix).toFixed(2)) + ' → ' + nb(Number(a.nouveau_prix).toFixed(2)) + '\u00A0€/' + u + ' (' + signe(a.variation_pct) + ')';
+    }
+    if (a.fournisseur_moins_cher) {
+      return 'Moins cher chez ' + court(a.fournisseur_moins_cher) + ' : ' + nb(Number(a.prix_moins_cher).toFixed(2)) + '\u00A0€/' + u;
+    }
+    return nb(Number(a.nouveau_prix).toFixed(2)) + '\u00A0€/' + u;
+  }
+
+  function animerCompteur(node, cible) {
+    var reduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduit || cible <= 0) { node.textContent = eur0(cible); return; }
+    var debut = performance.now(), duree = 420;
+    function step(now) {
+      var t = Math.min(1, (now - debut) / duree);
+      var eased = 1 - Math.pow(1 - t, 3);
+      node.textContent = eur0(Math.round(cible * eased));
+      if (t < 1) requestAnimationFrame(step);
+      else node.textContent = eur0(cible);
+    }
+    requestAnimationFrame(step);
+  }
+
+  // ---------- Écran 1 : Aujourd'hui ----------
+  var GENRE_MESSAGE = { doublon: 'Déjà enregistré', illisible: 'Lecture impossible' };
+
+  function blocHero(d, doitAnimer) {
+    var s = d.semaine || { hausse_mensuelle: 0, a_gagner: 0, produits: [] };
+    var gagner = Number(s.a_gagner) || 0;
+    var nbVal = (d.a_valider || []).length;
+    var nbDec = (d.a_decider || []).length;
+    var aSuspect = (d.a_valider || []).some(estSuspect);
+    var hausses = s.produits && s.produits.length
+      ? 'Hausses cette semaine : +' + eur0(s.hausse_mensuelle) + '/mois (' + listeNaturelle(s.produits).toLowerCase() + ').'
+      : 'Aucune hausse cette semaine.';
+
+    var chiffreEl = el('span', { classe: 'hero-chiffre', texte: gagner > 0 ? eur0(gagner) : 'Prix stables' });
+    if (gagner > 0 && doitAnimer) {
+      chiffreEl.textContent = eur0(0);
+      setTimeout(function () { if (chiffreEl.isConnected) animerCompteur(chiffreEl, gagner); }, 20);
+    }
+
+    var raccourcis = [];
+    if (nbVal > 0) {
+      raccourcis.push(el('button', {
+        type: 'button', classe: 'hero-pilule',
+        onclick: function () { var elSec = document.getElementById('sec-valider'); if (elSec) elSec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      },
+        el('span', { classe: 'hero-pilule-point', style: 'background:' + (aSuspect ? '#EF4444' : '#F59E0B'), 'aria-hidden': 'true' }),
+        nbVal + ' à valider'));
+    }
+    if (nbDec > 0) {
+      raccourcis.push(el('button', {
+        type: 'button', classe: 'hero-pilule',
+        onclick: function () { var elSec = document.getElementById('sec-decider'); if (elSec) elSec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      },
+        el('span', { classe: 'hero-pilule-point', style: 'background:#FFC93C', 'aria-hidden': 'true' }),
+        nbDec + ' à décider'));
+    }
+
+    return el('section', { classe: 'carte-hero', 'aria-label': 'Résumé des prix' },
+      el('span', { classe: 'hero-label', texte: gagner > 0 ? 'À gagner par mois en agissant sur vos alertes' : 'Vos prix fournisseurs' }),
+      el('div', { classe: 'hero-valeur' },
+        chiffreEl,
+        gagner > 0 ? el('span', { classe: 'hero-unite', texte: 'par mois' }) : null),
+      el('p', { classe: 'hero-detail', texte: gagner > 0 ? hausses : 'Aucune hausse, rien à négocier. Mercuriale surveille chaque nouvelle facture.' }),
+      raccourcis.length ? el('div', { classe: 'hero-raccourcis' }, raccourcis) : null);
+  }
+
+  function blocAValider(d) {
+    var liste = d.a_valider || [];
+    if (!liste.length) return null;
+    return el('section', { id: 'sec-valider', classe: 'section-bloc', 'aria-label': 'À valider' },
+      el('div', { classe: 'section-tete' },
+        el('h2', { texte: 'À valider' }),
+        el('span', { classe: 'compteur', texte: liste.length + ' document' + (liste.length > 1 ? 's' : '') })),
+      el('p', { classe: 'section-note', texte: liste.length > 1 ? 'Les plus anciens d\'abord, avant le calcul des hausses.' : 'Vérifiez ce que Mercuriale a lu.' }),
+      el('div', { classe: 'carte liste' }, liste.map(function (v) {
+        var suspect = estSuspect(v);
+        var floue = v.qualite_image && v.qualite_image !== 'nette';
+        var pastille = suspect ? el('span', { classe: 'pastille danger' }, icone(ICONE_BOUCLIER, 13, '#FFFFFF', 2.3), 'Suspect')
+          : v.attendre ? el('span', { classe: 'pastille neutre', texte: 'En attente' })
+          : floue ? el('span', { classe: 'pastille ambre', texte: 'Photo floue' })
+          : v.nb_doutes ? el('span', { classe: 'pastille ambre', texte: v.nb_doutes + ' à vérifier' })
+          : el('span', { classe: 'pastille baisse', texte: 'Lisible' });
+
+        var classeTuile = suspect ? 'tuile danger' : (floue || v.nb_doutes) ? 'tuile ambre' : 'tuile pistache';
+        var classeRang = 'rang' + (suspect ? ' etat-danger' : (floue || v.nb_doutes) ? ' etat-ambre' : '');
+        var meta = (v.type_document === 'facture' ? 'Facture' : 'Tarif') +
+          (v.numero_document ? ' ' + v.numero_document : '') + ' · ' +
+          dateCourte(v.date_document) + ' · ' + v.nb_lignes + ' ligne' + (v.nb_lignes > 1 ? 's' : '');
+
+        return el('a', { classe: classeRang, href: '#/valider/' + v.id },
+          el('span', { classe: classeTuile, 'aria-hidden': 'true' }, icone(suspect ? ICONE_BOUCLIER : ICONE_DOC, 20, suspect ? '#FFFFFF' : '#141418')),
+          el('span', { classe: 'rang-corps' },
+            el('span', { classe: 'rang-ligne1' },
+              el('span', { classe: 'rang-titre', texte: v.fournisseur || 'Fournisseur inconnu' }),
+              pastille),
+            el('span', { classe: 'rang-ligne2' },
+              el('span', { classe: 'rang-sous', texte: meta }),
+              v.source === 'email' ? el('span', { classe: 'badge-inline', texte: 'reçu par e-mail' }) : null)),
+          icone(CHEVRON, 17, '#666570', 2.3));
+      })));
+  }
+
+  function blocADecider(d) {
+    var liste = d.a_decider || [];
+    return el('section', { id: 'sec-decider', classe: 'section-bloc', 'aria-label': 'À décider' },
+      el('div', { classe: 'section-tete' },
+        el('h2', { texte: 'À décider' }),
+        liste.length ? el('span', { classe: 'compteur', texte: liste.length + ' alerte' + (liste.length > 1 ? 's' : '') }) : null),
+      el('div', { classe: 'carte liste' }, liste.length ? liste.map(function (a) {
+        return el('a', {
+          classe: 'rang',
+          href: '#/decision/' + a.id,
+          onclick: function () { etat.origineRetour = '#/'; }
+        },
+          el('span', { classe: 'tuile beurre', 'aria-hidden': 'true' }, icone(iconeProduit(a.produit), 21, '#141418')),
+          el('span', { classe: 'rang-corps' },
+            el('span', { classe: 'rang-ligne1' },
+              el('span', { classe: 'rang-titre', texte: sansOrphelin(a.produit) }),
+              pastilleAlerte(a)),
+            el('span', { classe: 'rang-ligne2' },
+              el('span', { classe: 'rang-sous', texte: sousTitreAlerte(a) }))),
+          icone(CHEVRON, 17, '#666570', 2.3));
+      }) : el('div', { classe: 'vide', texte: 'Rien à décider pour l\'instant. Scannez une facture pour mettre vos prix à jour.' })));
+  }
+
+  function blocsMessages(d) {
+    return (d.infos || []).map(function (m) {
+      return el('div', { classe: 'encadre-info', role: 'status' },
+        el('span', { classe: 'encadre-info-titre' }, icone(ICONE_INFO, 15, '#3545C9'), GENRE_MESSAGE[m.genre] || 'Message'),
+        el('p', { classe: 'encadre-info-msg', texte: m.message || '' }),
+        el('button', {
+          type: 'button', classe: 'btn-texte gauche',
+          onclick: function (e) {
+            e.currentTarget.disabled = true;
+            repondre(m.id, 'vu').then(function () { charger(true); }, function () { charger(true); });
+          }
+        }, 'OK, compris'));
+    });
+  }
+
+  function blocPointSemaine(d) {
+    if (!d.resume_semaine || !d.resume_semaine.message) return null;
+    var r = d.resume_semaine;
+    return el('section', { classe: 'carte-point', 'aria-label': 'Le point de la semaine' },
+      el('div', { classe: 'carte-point-tete' },
+        el('span', { classe: 'carte-point-titre', texte: 'Le point de la semaine' })),
+      el('p', { texte: r.message }),
+      el('button', {
+        type: 'button', classe: 'btn-texte gauche',
+        onclick: function (e) {
+          e.currentTarget.disabled = true;
+          repondre(r.id, 'vu').then(function () { charger(true); }, function () { charger(true); });
+        }
+      }, 'OK, lu'));
+  }
+
+  function blocDernieresDecisions(d) {
+    if (!(d.decisions || []).length) return null;
+    var CHOIX_COURT = { 'Négocier': 'À négocier', 'Changer de fournisseur': 'Changement', 'Garder': 'Gardé' };
+    return el('section', { classe: 'section-bloc', 'aria-label': 'Dernières décisions' },
+      el('div', { classe: 'section-tete' }, el('h2', { texte: 'Dernières décisions' })),
+      el('div', { classe: 'carte liste' }, d.decisions.map(function (x) {
+        var cliquable = !!x.alerte;
+        var attrs = cliquable
+          ? { classe: 'rang', href: '#/decision/' + x.alerte_id, style: 'min-height:60px', onclick: function () { etat.origineRetour = '#/'; } }
+          : { classe: 'rang statique', style: 'min-height:60px' };
+        return el(cliquable ? 'a' : 'div', attrs,
+          el('span', { classe: 'rang-corps' },
+            el('span', { classe: 'rang-ligne1' },
+              el('span', { classe: 'rang-titre', style: 'font-size:15.5px', texte: sansOrphelin(x.produit) }),
+              el('span', { classe: 'pastille neutre', texte: CHOIX_COURT[x.choix] || x.choix })),
+            el('span', { classe: 'rang-sous', texte: court(x.fournisseur) + ' · ' + dateFr(x.date) })),
+          cliquable ? icone(CHEVRON, 16, '#666570', 2.3) : null);
+      })));
+  }
+
+  function ecranAujourdhui(opts) {
+    var d = etat.donnees;
+    var auj = new Date();
+    var dateLongue = auj.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    dateLongue = dateLongue.charAt(0).toUpperCase() + dateLongue.slice(1);
+    var heure = etat.majA ? etat.majA.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+
+    var contenu = [
+      enteteMobile(),
+      el('div', { classe: 'entete-page' },
+        el('div', { classe: 'entete-page-texte' },
+          el('h1', { texte: 'Aujourd\'hui' }),
+          el('span', { classe: 'sous-titre', texte: dateLongue + (heure && !estMobile() ? ' · à jour à ' + heure : '') })),
+        !estMobile() ? boutonActualiser() : null)
+    ];
+
+    if (etat.erreur && !d) {
+      contenu.push(bandeauDanger('Connexion impossible', etat.erreur));
+      contenu.push(el('button', { type: 'button', classe: 'btn btn-principal', onclick: function () { charger(); } }, 'Réessayer'));
+      return contenu;
+    }
+    if (!d) {
+      contenu.push(squelettes(3, true));
+      return contenu;
+    }
+
+    var montant = Number((d.semaine && d.semaine.a_gagner) || 0);
+    var doitAnimer = (!etat.heroAnimeFait) || (etat.dernierHeroMontant !== null && etat.dernierHeroMontant !== montant);
+    if (opts && opts.silencieux && etat.dernierHeroMontant === montant) doitAnimer = false;
+    etat.heroAnimeFait = true;
+    etat.dernierHeroMontant = montant;
+
+    var hero = blocHero(d, doitAnimer);
+    var valider = blocAValider(d);
+    var decider = blocADecider(d);
+    var messages = blocsMessages(d);
+    var point = blocPointSemaine(d);
+    var decisions = blocDernieresDecisions(d);
+
+    var aDroite = messages.length > 0 || !!point || !!decisions;
+    if (!estMobile() && aDroite) {
+      contenu.push(el('div', { classe: 'grille-auj' },
+        el('div', { classe: 'grille-col' }, hero, valider, decider),
+        el('div', { classe: 'grille-col' }, messages, point, decisions)));
+    } else {
+      contenu.push(hero);
+      contenu = contenu.concat(messages);
+      if (valider) contenu.push(valider);
+      contenu.push(decider);
+      if (point) contenu.push(point);
+      if (decisions) contenu.push(decisions);
+    }
+    return contenu;
+  }
+
+  // ---------- Écran 2 : Décision ----------
+  function puceMarche(lib, v) {
+    if (v === null || v === undefined) return null;
+    var n = Number(v);
+    return el('span', { classe: 'puce-marche' },
+      el('span', { texte: lib }),
+      el('b', { style: n >= 1 ? 'color:var(--framboise)' : n <= -1 ? 'color:var(--pistache)' : '', texte: signe(n) }));
+  }
+
+  function blocMarcheDecision(a, hausse) {
+    var m = a.marche_france;
+    if (!m) return null;
+    var r = a.marche_au_rythme;
+    var u = unite(a.unite);
+    var evoComparable = r ? Number(r.evolution_marche) : Number(m.evolution_3_mois);
+    var periode = r ? (r.mois_compares === 1 ? 'sur le dernier mois connu' : 'sur les ' + r.mois_compares + ' derniers mois connus') : 'sur 3 mois';
+    var ecartFort = r && Number(r.ecart_points) >= 3;
+
+    var phrases = [];
+    if (hausse && ecartFort) phrases.push('Sur une durée comparable, le marché a bougé de ' + signe(evoComparable) + ', ' + court(a.fournisseur) + ' de ' + signe(a.variation_pct) + '. L\'écart n\'est pas expliqué par le marché : c\'est un argument pour négocier.');
+    else if (hausse) phrases.push('Cette hausse suit à peu près le marché (' + signe(evoComparable) + ' ' + periode + ').');
+    else phrases.push('Votre prix est stable. Le marché est à ' + signe(evoComparable) + ' ' + periode + '.');
+
+    var am = m.amont;
+    if (am && Number(am.evolution_3_mois) >= 5) phrases.push('Attention : le ' + am.indice.toLowerCase() + ' a pris ' + signe(am.evolution_3_mois) + ' en 3 mois (' + signe(am.evolution_1_an) + ' sur un an). D\'autres hausses sont probables.');
+    else if (am && Number(am.evolution_1_an) <= -5) phrases.push('Côté matière première, le ' + am.indice.toLowerCase() + ' est à ' + signe(am.evolution_1_an) + ' sur un an : rien ne pousse le prix ' + m.de + ' vers le haut.');
+    if (m.approximatif) phrases.push('Pas d\'indice précis pour ce produit : la comparaison se fait avec l\'ensemble des produits alimentaires.');
+
+    var detailContenu = el('div', { classe: 'accord-contenu' });
+    if (r && Number(r.prix_kg) > 0) {
+      var cher = Number(r.ecart_kg) >= 0.01;
+      detailContenu.appendChild(el('div', { classe: 'marche-prix' },
+        el('div', { classe: 'marche-prix-ligne' },
+          el('span', null, el('span', { classe: 'rang-sous', texte: 'Au rythme du marché' }), el('b', { texte: '≈ ' + prixU(r.prix_kg, a.unite) })),
+          el('span', { style: 'text-align:right' }, el('span', { classe: 'rang-sous', texte: 'Facturé' }), el('b', { texte: prixU(a.nouveau_prix, a.unite) }))),
+        el('span', {
+          classe: 'marche-ecart',
+          style: cher && ecartFort ? 'color:var(--framboise)' : cher ? 'color:var(--texte-sec)' : 'color:var(--pistache)',
+          texte: cher && ecartFort ? prixU(r.ecart_kg, a.unite) + ' de plus que le marché' : cher ? prixU(r.ecart_kg, a.unite) + ' au-dessus, dans la marge du marché' : 'Dans le prix du marché'
+        })));
+    }
+    detailContenu.appendChild(el('div', { classe: 'puces-marche' },
+      puceMarche('1 mois', m.evolution_1_mois),
+      puceMarche('3 mois', m.evolution_3_mois),
+      puceMarche('1 an', m.evolution_1_an)));
+    if (am) {
+      detailContenu.appendChild(el('div', { classe: 'marche-info' },
+        el('span', { texte: 'Matière première · ' + am.indice }),
+        el('b', { texte: signe(am.evolution_3_mois) + ' (3 mois) · ' + signe(am.evolution_1_an) + ' (1 an)' })));
+    }
+    if (m.cours) {
+      detailContenu.appendChild(el('div', { classe: 'marche-info' },
+        el('span', { texte: m.cours.libelle }),
+        el('b', { texte: eur(m.cours.prix_kg) + '/kg' })));
+    }
+    if (m.prix_kg) {
+      detailContenu.appendChild(el('div', { classe: 'marche-info' },
+        el('span', { texte: 'Prix moyen en magasin en France' }),
+        el('b', { texte: eur(m.prix_kg) + '/kg' })));
+    }
+    detailContenu.appendChild(el('p', {
+      classe: 'marche-source',
+      texte: (r ? 'Prix « au rythme du marché » : votre ancien prix (' + prixU(a.ancien_prix, a.unite) + ' ' + moisDe(a.date_ancien_prix) + ') × l\'évolution de l\'indice. ' : '') + 'Source : ' + m.source + '. Publié avec environ deux mois de retard.'
+    }));
+
+    var cleDetail = 'marche-' + a.id;
+    var accord = el('details', {
+      classe: 'accord-detail',
+      open: etat.detailsOuverts[cleDetail] ? true : null,
+      ontoggle: function (e) { etat.detailsOuverts[cleDetail] = e.currentTarget.open; }
+    },
+      el('summary', null,
+        el('span', { texte: 'Détail INSEE, prix au rythme du marché et sources' }),
+        el('span', { classe: 'accord-chevron', 'aria-hidden': 'true' }, icone(CHEVRON_BAS, 18, '#5C5B66'))),
+      detailContenu);
+
+    return el('section', { classe: 'carte carte-interne', 'aria-label': 'Marché français' },
+      el('div', { classe: 'marche-tete' },
+        el('b', { texte: 'MARCHÉ FRANÇAIS · ' + m.indice.toUpperCase() }),
+        el('span', { texte: 'INSEE · ' + m.mois })),
+      el('div', { classe: 'marche-duo' },
+        el('div', { classe: 'marche-case' + (hausse ? ' hausse' : '') },
+          el('span', { classe: 'chiffre', style: hausse ? 'color:var(--framboise)' : '', texte: hausse ? signe(a.variation_pct) : 'stable' }),
+          el('span', { classe: 'legende', texte: 'chez ' + court(a.fournisseur) + (a.date_ancien_prix ? ', depuis ' + moisDe(a.date_ancien_prix) : '') })),
+        el('div', { classe: 'marche-case' + (evoComparable >= 1 ? ' hausse' : evoComparable <= -1 ? ' baisse' : '') },
+          el('span', { classe: 'chiffre', style: evoComparable >= 1 ? 'color:var(--framboise)' : evoComparable <= -1 ? 'color:var(--pistache)' : '', texte: signe(evoComparable) }),
+          el('span', { classe: 'legende', texte: 'le marché, ' + periode }))),
+      el('p', { classe: 'marche-verdict', texte: phrases.join(' ') }),
+      accord);
+  }
+
+  function boutonsPartageMessage(a) {
+    var copier = function () {
+      var fini = function () { etat.copie = true; afficher(); annoncer('Message copié.'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(a.message_negociation).then(fini, fini);
+      else fini();
+    };
+    var btns = [];
+    if (navigator.share) {
+      btns.push(el('button', {
+        type: 'button', classe: 'btn btn-principal btn-plein',
+        onclick: function () { navigator.share({ text: a.message_negociation }).catch(function () {}); }
+      }, icone(ICONE_NEGO, 20, '#141418'), 'Envoyer le message'));
+    }
+    btns.push(el('button', {
+      type: 'button',
+      classe: (navigator.share ? 'btn' : 'btn btn-principal') + ' btn-plein',
+      onclick: copier
+    }, icone(etat.copie ? ICONE_OK : ICONE_COPIER, 19, '#141418'), etat.copie ? 'Message copié' : 'Copier le message'));
+    return btns;
+  }
+
+  function ecranDecision(id) {
+    var d = etat.donnees;
+    var resultat = etat.resultats[id];
+    var a = resultat ? resultat.alerte : (d && (d.a_decider || []).filter(function (x) { return String(x.id) === String(id); })[0]);
+    var decidee = !resultat && !a && d ? (d.decisions || []).filter(function (x) { return String(x.alerte_id) === String(id) && x.alerte; })[0] : null;
+    if (decidee) a = decidee.alerte;
+
+    var retourHref = etat.origineRetour || '#/';
+    var retour = el('a', { classe: 'bouton-rond', href: retourHref, 'aria-label': 'Retour' }, icone(RETOUR, 21, '#141418', 2.4));
+
+    if (!d && !resultat) return { contenu: [el('div', { classe: 'barre-haut' }, retour), squelettes(2, false)], pied: null };
+    if (!a) {
+      return {
+        contenu: [
+          el('div', { classe: 'barre-haut' }, retour),
+          el('div', { classe: 'carte vide', texte: 'Cette alerte a déjà été traitée.' }),
+          el('a', { classe: 'btn btn-principal btn-plein', href: '#/' }, 'Retour à Aujourd\'hui')
+        ],
+        pied: null
+      };
+    }
+
+    var u = unite(a.unite);
+    var hausse = Number(a.variation_pct) > 0 && Number(a.impact_mensuel) > 0;
+    var ailleurs = a.fournisseur_moins_cher && Number(a.ecart_pct) > 0;
+    var changer = !!(decidee && etat.changer[id]);
+
+    var barre = el('div', { classe: 'barre-haut' },
+      retour,
+      el('div', { classe: 'barre-titre' },
+        el('b', { texte: sansOrphelin(a.produit) }),
+        el('span', { texte: a.fournisseur })),
+      el('span', { classe: 'barre-espace', 'aria-hidden': 'true' }));
+
+    // Carte principale : Prix + Impact + Comparatif (avec unité!)
+    var cartePrix = el('section', { classe: 'carte carte-interne', 'aria-label': 'Prix actuel et comparatif' },
+      el('div', { style: 'display:flex;flex-direction:column;gap:4px' },
+        el('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:12px' },
+          el('h1', { classe: 'prix-geant' }, nb(Number(a.nouveau_prix).toFixed(2)) + '\u00A0€', el('small', { texte: '/' + u })),
+          hausse
+            ? el('span', { classe: 'pastille hausse', style: 'font-size:14px;padding:6px 12px' }, icone(FLECHE_HAUT, 15, '#B51B4C', 2.6), '+' + nb(a.variation_pct) + '\u00A0%')
+            : el('span', { classe: 'pastille neutre', texte: 'Prix stable' })),
+        hausse ? el('span', { classe: 'rang-sous', texte: nb(Number(a.ancien_prix).toFixed(2)) + '\u00A0€/' + u + ' ' + moisDe(a.date_ancien_prix) }) : null));
+
+    if (hausse) {
+      cartePrix.appendChild(el('div', { classe: 'separe', style: 'display:flex;flex-direction:column;gap:2px' },
+        el('span', { classe: 'impact-chiffre hausse', texte: '+' + eur0(a.impact_mensuel) + ' par mois' }),
+        el('span', { classe: 'rang-sous', texte: 'Sur vos ' + nb(Math.round(a.quantite_30j * 10) / 10) + '\u00A0' + u + ' achetés en 30 jours' })));
+    } else if (ailleurs) {
+      cartePrix.appendChild(el('div', { classe: 'separe', style: 'display:flex;flex-direction:column;gap:2px' },
+        el('span', { classe: 'impact-chiffre baisse', texte: Number(a.economie_mensuelle) > 0 ? eur0(a.economie_mensuelle) + ' à gagner par mois' : signe(a.ecart_pct) + ' plus cher qu\'ailleurs' }),
+        el('span', { classe: 'rang-sous', texte: 'Votre prix n\'a pas bougé, mais ' + court(a.fournisseur_moins_cher) + ' est ' + nb(a.ecart_pct) + '\u00A0% moins cher.' })));
+    }
+
+    if (ailleurs && !resultat && (!decidee || changer)) {
+      cartePrix.appendChild(el('div', { classe: 'comparatif-bloc' },
+        el('div', { classe: 'comparatif-ligne meilleur' },
+          el('span', { classe: 'comparatif-gauche' },
+            el('span', { style: 'font-weight:700', texte: a.fournisseur_moins_cher }),
+            el('span', { classe: 'pastille baisse', texte: 'Le moins cher' })),
+          el('span', { classe: 'comparatif-prix', style: 'color:var(--pistache)', texte: prixU(a.prix_moins_cher, a.unite) })),
+        el('div', { classe: 'comparatif-ligne' },
+          el('span', { classe: 'comparatif-gauche' },
+            el('span', { style: 'font-weight:600', texte: a.fournisseur }),
+            el('span', { classe: 'pastille encre', texte: 'Vous' })),
+          el('span', { classe: 'comparatif-prix', texte: prixU(a.nouveau_prix, a.unite) }))));
+    }
+
+    // Cas 1 : Décision tout juste prise
+    if (resultat) {
+      var conf = {
+        'Négocier': { titre: 'Message prêt à envoyer', texte: 'Voici un message pour votre commercial ' + court(a.fournisseur) + '. Relisez-le et envoyez-le vous-même : Mercuriale ne contacte jamais vos fournisseurs.', fond: 'var(--beurre)', icone: ICONE_NEGO },
+        'Changer de fournisseur': { titre: court(a.fournisseur_moins_cher || 'Nouveau fournisseur') + ', pour ce produit', texte: 'C\'est noté. Avant de changer, vérifiez la qualité, le conditionnement, le franco de port et les délais de livraison. Testez une fournée.', fond: 'var(--pistache-vif)', icone: ICONE_CHANGER },
+        'Garder': { titre: 'Vous gardez ' + court(a.fournisseur), texte: 'C\'est noté. Mercuriale vous reparlera de ce produit seulement si son prix bouge encore.', fond: 'var(--surface-alt)', icone: ICONE_GARDER }
+      }[resultat.choix];
+
+      var carteRes = el('section', { classe: 'carte carte-interne', 'aria-label': 'Votre décision' },
+        el('div', { classe: 'resultat-tete' },
+          el('span', { classe: 'resultat-tuile', style: 'background:' + conf.fond, 'aria-hidden': 'true' }, icone(conf.icone, 26, '#141418')),
+          el('h2', { style: 'font-size:22px', texte: conf.titre })),
+        el('p', { style: 'margin:0;font-size:15px;line-height:1.48', texte: conf.texte }),
+        resultat.choix === 'Négocier' && a.message_negociation ? el('div', { classe: 'message-box', texte: a.message_negociation }) : null);
+
+      var actionsPiedRes = resultat.choix === 'Négocier' && a.message_negociation
+        ? el('div', { classe: 'pied-action-interne' },
+            el('div', { classe: 'pied-ligne-actions desktop-ligne' }, boutonsPartageMessage(a)),
+            el('a', { classe: 'btn-texte', href: '#/' }, 'Retour à Aujourd\'hui'))
+        : el('div', { classe: 'pied-action-interne' },
+            el('a', { classe: 'btn btn-principal btn-plein', href: '#/' }, 'Retour à Aujourd\'hui'));
+
+      return { contenu: [barre, cartePrix, carteRes], pied: actionsPiedRes, piedCourt: true };
+    }
+
+    // Cas 2 : Décision déjà prise (relue depuis Dernières décisions)
+    if (decidee && !changer) {
+      var carteDeja = el('section', { classe: 'carte carte-interne', 'aria-label': 'Votre décision' },
+        el('span', { classe: 'rang-sous', texte: 'Votre décision du ' + dateFr(decidee.date) }),
+        el('h2', { style: 'font-size:22px', texte: decidee.choix === 'Négocier' ? 'Négocier avec ' + court(a.fournisseur) : decidee.choix === 'Garder' ? 'Garder ' + court(a.fournisseur) : 'Passer chez ' + court(a.fournisseur_moins_cher || 'un autre fournisseur') }),
+        decidee.choix === 'Négocier' && a.message_negociation
+          ? [el('p', { classe: 'rang-sous', style: 'margin:0', texte: 'Relisez-le et envoyez-le vous-même : Mercuriale ne contacte jamais vos fournisseurs.' }),
+             el('div', { classe: 'message-box', texte: a.message_negociation })]
+          : null);
+
+      var btnsDeja = decidee.choix === 'Négocier' && a.message_negociation ? boutonsPartageMessage(a) : [];
+      btnsDeja.push(el('button', { type: 'button', classe: 'btn btn-plein', onclick: function () { etat.changer[id] = true; afficher(); } }, 'Changer d\'avis'));
+
+      var piedDeja = el('div', { classe: 'pied-action-interne' },
+        el('div', { classe: 'pied-ligne-actions desktop-ligne' }, btnsDeja),
+        el('a', { classe: 'btn-texte', href: retourHref }, 'Retour'));
+
+      return { contenu: [barre, cartePrix, carteDeja], pied: piedDeja, piedCourt: !(decidee.choix === 'Négocier' && a.message_negociation) };
+    }
+
+    // Cas 3 : Alerte à décider (ou changement d'avis)
+    var blocMarche = blocMarcheDecision(a, hausse);
+    var blocDoutes = a.doutes ? el('div', { id: 'bloc-doutes', classe: 'encadre-info' },
+      el('span', { classe: 'encadre-info-titre' }, icone(ICONE_INFO, 15, '#3545C9'), 'À vérifier avant de changer'),
+      el('p', { classe: 'encadre-info-msg', texte: a.doutes })) : null;
+    var blocSources = a.sources ? el('p', { classe: 'note-bas', texte: 'Sources : ' + a.sources }) : null;
+    var zoneErr = el('div', { classe: 'bandeau-danger', role: 'alert', 'data-erreur': true, hidden: true });
+
+    var corpsPrincipal = !estMobile()
+      ? [barre, zoneErr, el('div', { classe: 'grille-decision' },
+          el('div', { classe: 'grille-col' }, cartePrix, blocDoutes, blocSources),
+          el('div', { classe: 'grille-col' }, blocMarche))]
+      : [barre, zoneErr, cartePrix, blocMarche, blocDoutes, blocSources];
+
+    // Pied d'action fixe (ajustement §5 : rappel doutes + boutons qui tiennent sans casser sur 390 px)
+    var piedInterne = el('div', { classe: 'pied-action-interne' });
+    if (a.doutes) {
+      piedInterne.appendChild(el('button', {
+        type: 'button', classe: 'pied-doute-rappel',
+        onclick: function () { var dEl = document.getElementById('bloc-doutes'); if (dEl) dEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      },
+        el('span', { classe: 'pied-doute-texte' },
+          el('strong', { texte: 'À vérifier avant de changer : ' }),
+          a.doutes)));
+    }
+
+    var btnNego = el('button', {
+      type: 'button', classe: 'btn btn-principal btn-plein',
+      onclick: function (e) { envoyerDecision(a, 'Négocier', e.currentTarget, changer); }
+    }, icone(ICONE_NEGO, 20, '#141418'), 'Négocier avec ' + court(a.fournisseur));
+
+    var btnGarder = el('button', {
+      type: 'button', classe: 'btn btn-plein',
+      onclick: function (e) { envoyerDecision(a, 'Garder', e.currentTarget, changer); }
+    }, icone(ICONE_GARDER, 19, '#141418'), 'Garder');
+
+    if (ailleurs) {
+      var btnPasser = el('button', {
+        type: 'button', classe: 'btn btn-plein btn-double-ligne',
+        onclick: function (e) { envoyerDecision(a, 'Changer de fournisseur', e.currentTarget, changer); }
+      },
+        el('span', { texte: 'Passer chez ' + court(a.fournisseur_moins_cher) }),
+        Number(a.economie_mensuelle) > 0 ? el('span', { classe: 'btn-sous', texte: '−' + eur0(a.economie_mensuelle) + '/mois' }) : null);
+
+      if (estMobile()) {
+        piedInterne.appendChild(el('div', { classe: 'pied-ligne-actions' },
+          btnNego,
+          el('div', { classe: 'pied-ligne-duo' }, btnPasser, btnGarder)));
+      } else {
+        piedInterne.appendChild(el('div', { classe: 'pied-ligne-actions desktop-ligne' }, btnNego, btnPasser, btnGarder));
+      }
+    } else {
+      piedInterne.appendChild(el('div', { classe: 'pied-ligne-actions desktop-ligne' }, btnNego, btnGarder));
+    }
+    piedInterne.appendChild(el('p', { classe: 'pied-promesse', texte: 'Mercuriale ne contacte jamais vos fournisseurs.' }));
+
+    return { contenu: corpsPrincipal, pied: piedInterne, piedCourt: !ailleurs && !a.doutes };
+  }
+
+  // ---------- Écran 3 : Valider une lecture ----------
+  function blocApercuDocument(id) {
+    var a = etat.apercus[id];
+    var bouton = el('button', {
+      type: 'button', classe: 'btn btn-compact btn-plein',
+      'aria-expanded': a && a.ouvert ? 'true' : 'false',
+      onclick: function () { basculerApercu(id); }
+    }, icone(ICONE_PHOTO, 19, '#141418'), a && a.ouvert ? 'Masquer le document' : 'Voir le document envoyé');
+
+    if (!a || !a.ouvert) return [bouton];
+    var corps = a.statut === 'charge'
+      ? el('div', { classe: 'squelette', style: 'height:240px;margin:0' })
+      : a.statut === 'ok'
+        ? el('div', { classe: 'apercu-doc' }, a.pdf
+            ? [el('iframe', { src: a.url, title: 'Document envoyé' }), el('a', { classe: 'btn-texte btn-plein', href: a.url, target: '_blank', rel: 'noopener' }, 'Ouvrir le PDF en grand')]
+            : el('a', { href: a.url, target: '_blank', rel: 'noopener', 'aria-label': 'Ouvrir la photo en grand' }, el('img', { src: a.url, alt: 'Photo du document envoyé' })))
+        : el('div', { classe: 'carte vide', texte: a.statut === 'absent' ? 'Aperçu indisponible pour ce document (envoyé avant la mise à jour, ou trop lourd).' : 'L\'aperçu n\'a pas pu être chargé.' });
+    return [bouton, corps];
+  }
+
+  function ecranValider(id) {
+    var d = etat.donnees;
+    var retour = el('a', { classe: 'bouton-rond', href: '#/', 'aria-label': 'Retour' }, icone(RETOUR, 21, '#141418', 2.4));
+    var fait = etat.validations[id];
+    var v = d && (d.a_valider || []).filter(function (x) { return String(x.id) === String(id); })[0];
+
+    if (fait && fait.statut !== 'envoi') {
+      var ok = fait.statut === 'validee';
+      var titre = fait.expiree ? 'Lecture expirée' : fait.deja ? 'Déjà traité' : ok ? 'Lecture validée' : 'Lecture refusée';
+      var texte = fait.expiree ? 'Ce document attendait depuis plus de 7 jours. Renvoyez-le depuis le Scanner.'
+        : fait.deja ? 'Ce document a déjà été validé ou refusé. Rien n\'a été fait une seconde fois.'
+        : ok ? 'Mercuriale enregistre les prix et les compare. S\'il y a une hausse, elle apparaît dans Aujourd\'hui d\'ici quelques secondes.'
+        : fait.reprendre ? 'Rien n\'est enregistré. Reprenez la photo : bien à plat, sans reflet, la page entière dans le cadre.' : 'Rien n\'est enregistré. Vous pouvez renvoyer une meilleure photo depuis le Scanner.';
+
+      var piedFait = el('div', { classe: 'pied-action-interne' },
+        fait.reprendre ? el('a', { classe: 'btn btn-principal btn-plein', href: '#/scanner' }, icone(ICONE_PHOTO, 20, '#141418'), 'Reprendre la photo') : null,
+        el('a', { classe: (fait.reprendre ? 'btn-texte' : 'btn btn-principal btn-plein'), href: '#/' }, 'Retour à Aujourd\'hui'));
+
+      return {
+        contenu: [
+          el('div', { classe: 'barre-haut' }, retour),
+          el('section', { classe: 'carte carte-interne', 'aria-label': 'Réponse enregistrée' },
+            el('div', { classe: 'resultat-tete' },
+              el('span', { classe: 'resultat-tuile', style: 'background:' + (ok ? 'var(--pistache-vif)' : 'var(--surface-alt)'), 'aria-hidden': 'true' }, icone(ok ? ICONE_OK : RETOUR, 26, '#141418', 2.5)),
+              el('h2', { style: 'font-size:22px', texte: titre })),
+            el('p', { style: 'margin:0;font-size:15.5px;line-height:1.48', texte: texte }))
+        ],
+        pied: piedFait,
+        piedCourt: true
+      };
+    }
+
+    if (!d) return { contenu: [el('div', { classe: 'barre-haut' }, retour), squelettes(3, false)], pied: null };
+    if (!v) {
+      return {
+        contenu: [
+          el('div', { classe: 'barre-haut' }, retour),
+          el('div', { classe: 'carte vide', texte: 'Ce document a déjà été traité.' }),
+          el('a', { classe: 'btn btn-principal btn-plein', href: '#/' }, 'Retour à Aujourd\'hui')
+        ],
+        pied: null
+      };
+    }
+
+    var envoi = fait && fait.statut === 'envoi';
+    var floue = v.qualite_image && v.qualite_image !== 'nette';
+    var suspect = estSuspect(v);
+    var attendre = v.attendre;
+
+    var barre = el('div', { classe: 'barre-haut' },
+      retour,
+      el('div', { classe: 'barre-titre' },
+        el('b', { texte: v.fournisseur || 'Fournisseur inconnu' }),
+        el('span', { texte: (v.type_document === 'facture' ? 'Facture' : 'Tarif') + (v.numero_document ? ' n° ' + v.numero_document : '') + ' · ' + dateFr(v.date_document) })),
+      el('span', { classe: 'barre-espace', 'aria-hidden': 'true' }));
+
+    var resumeBadge = suspect
+      ? el('span', { classe: 'pastille danger' }, icone(ICONE_BOUCLIER, 13, '#FFFFFF', 2.3), 'Document suspect')
+      : floue
+        ? el('span', { classe: 'pastille ambre', texte: 'Photo floue' })
+        : v.nb_doutes
+          ? el('span', { classe: 'pastille ambre', texte: v.nb_doutes + ' à vérifier' })
+          : el('span', { classe: 'pastille baisse', texte: 'Tout est lisible' });
+
+    var enteteLecture = el('div', { classe: 'valider-resume' },
+      el('div', null,
+        el('h1', { style: 'font-size:28px', texte: 'J\'ai lu ' + v.nb_lignes + ' ligne' + (v.nb_lignes > 1 ? 's' : '') }),
+        el('span', { classe: 'sous-titre', texte: v.nb_doutes ? 'Vérifiez les lignes signalées avant d\'enregistrer.' : 'Comparez rapidement avec le document.' })),
+      resumeBadge);
+
+    var alertesHaut = [];
+    if (v.avertissement) alertesHaut.push(bandeauDanger('Attention', v.avertissement));
+    if (v.avertissement && /date/i.test(v.avertissement)) {
+      alertesHaut.push(el('div', { classe: 'carte carte-interne', style: 'padding:14px 16px' },
+        el('div', { classe: 'champ' },
+          el('label', { for: 'champ-date', texte: 'Date imprimée sur le document' }),
+          el('input', {
+            id: 'champ-date', type: 'date',
+            value: etat.dates[id] || v.date_document || '',
+            onchange: function (e) { etat.dates[id] = e.target.value; }
+          }))));
+    }
+    if (attendre) {
+      alertesHaut.push(el('div', { classe: 'encadre-info', role: 'status' },
+        el('span', { classe: 'encadre-info-titre' }, icone(ICONE_INFO, 15, '#3545C9'), 'Dans l\'ordre'),
+        el('p', { classe: 'encadre-info-msg', texte: 'Validez d\'abord ' + (v.type_document === 'facture' ? 'la facture' : 'le tarif') + (attendre.numero_document ? ' n° ' + attendre.numero_document : '') + ' du ' + dateFr(attendre.date_document) + ' de ce fournisseur : sinon la hausse entre les deux ne serait pas vue.' }),
+        el('a', { classe: 'btn-texte gauche', href: '#/valider/' + attendre.id }, 'Ouvrir le document plus ancien')));
+    }
+    if (v.informations) {
+      alertesHaut.push(el('div', { classe: 'encadre-info' },
+        el('span', { classe: 'encadre-info-titre' }, icone(ICONE_INFO, 15, '#3545C9'), 'Bon à savoir'),
+        el('p', { classe: 'encadre-info-msg', texte: v.informations })));
+    }
+
+    var corrDoc = etat.corrections[id] || {};
+    var listeLignes = el('section', { classe: 'carte liste', 'aria-label': 'Lignes lues' }, (v.lignes || []).map(function (l, idx) {
+      if (l.i === undefined) l.i = idx;
+      var c = corrDoc[l.i];
+      var ignoree = !!(c && c.ignorer);
+      var apres = prixApresCorrection(l, c);
+      var prixManquant = l.prix_par_unite_base === null || l.prix_par_unite_base === undefined;
+      var prixAffiche = ignoree ? 'Ignorée'
+        : apres ? nb(apres.prix.toFixed(2)) + '\u00A0€/' + unite(apres.unite)
+        : !prixManquant ? nb(Number(l.prix_par_unite_base).toFixed(2)) + '\u00A0€/' + unite(l.unite_base)
+        : 'À compléter';
+
+      var detail = (l.libelle_exact || '') +
+        (l.quantite !== null && l.prix_unitaire_ht !== null && l.quantite !== undefined
+          ? ' · ' + nb(l.quantite) + ' × ' + eur(l.prix_unitaire_ht)
+          : (l.prix_unitaire_ht !== null && l.prix_unitaire_ht !== undefined ? ' · ' + eur(l.prix_unitaire_ht) : '')) +
+        (l.montant_ht !== null && l.montant_ht !== undefined ? ' = ' + eur(l.montant_ht) : '');
+
+      var ligneSuspect = l.doute && /suspect/i.test(String(l.motif_doute || ''));
+      var classeRang = 'rang statique' + (ignoree ? ' ligne-ignoree' : ligneSuspect ? ' etat-danger' : l.doute ? ' etat-ambre' : '');
+      var couleurPrix = ignoree ? 'color:var(--texte-meta)' : apres ? 'color:var(--pistache)' : ligneSuspect ? 'color:var(--danger)' : (l.doute ? 'color:var(--ambre)' : '');
+
+      var btnCorrClasse = 'btn-corriger' + (c ? ' modifie' : (l.doute && (prixManquant || /montant|quantité|contenance/i.test(String(l.motif_doute || '')))) ? ' prioritaire' : '');
+      var btnCorrLib = ignoree ? 'Ignorée · Modifier' : apres ? 'Corrigé · Modifier' : (prixManquant ? 'Compléter' : 'Corriger');
+
+      return el('div', { classe: classeRang, style: 'align-items:flex-start' },
+        el('div', { classe: 'rang-corps' },
+          el('div', { classe: 'rang-ligne1' },
+            el('span', { classe: 'rang-titre', texte: sansOrphelin(l.produit) }),
+            el('span', { classe: 'rang-valeur', style: couleurPrix, texte: prixAffiche })),
+          el('span', { classe: 'rang-mono', texte: detail }),
+          el('div', { classe: 'ligne-pied-actions' },
+            l.doute && !ignoree
+              ? el('span', { classe: 'pastille ' + (ligneSuspect ? 'danger' : 'ambre'), style: 'white-space:normal', texte: 'À vérifier : ' + (l.motif_doute || '') })
+              : el('span', null),
+            el('button', {
+              type: 'button', classe: btnCorrClasse,
+              onclick: function (e) { ouvrirSheetCorrection(id, l, e.currentTarget); }
+            }, icone(ICONE_EDITER, 14, 'currentColor'), btnCorrLib))));
+    }));
+
+    var apercuBlocs = blocApercuDocument(v.id);
+    var zoneErr = el('div', { classe: 'bandeau-danger', role: 'alert', 'data-erreur': true, hidden: true });
+
+    var corps;
+    if (!estMobile()) {
+      corps = [
+        barre,
+        zoneErr,
+        el('div', { classe: 'grille-valider' },
+          el('div', { classe: 'valider-apercu-col' }, enteteLecture, alertesHaut, apercuBlocs),
+          el('div', { classe: 'grille-col' }, listeLignes))
+      ];
+    } else {
+      corps = [barre, zoneErr, enteteLecture].concat(alertesHaut, apercuBlocs, [listeLignes]);
+    }
+
+    // Pied d'action fixe adapté au niveau de risque (suspect / floue / normal)
+    var btnValider = el('button', {
+      type: 'button',
+      classe: (floue || suspect ? 'btn' : 'btn btn-principal') + ' btn-plein',
+      disabled: envoi || !!attendre,
+      'aria-busy': envoi ? 'true' : null,
+      onclick: function () { envoyerValidation(id, 'valider'); }
+    }, envoi ? 'Envoi…' : (floue || suspect) ? 'Valider quand même' : 'Valider la lecture');
+
+    var btnRefuser = el('button', {
+      type: 'button',
+      classe: (suspect ? 'btn btn-danger' : 'btn') + ' btn-plein',
+      disabled: envoi,
+      onclick: function () { envoyerValidation(id, 'refuser'); }
+    }, suspect ? [icone(ICONE_BOUCLIER, 19, '#FFFFFF'), 'Refuser ce document'] : 'Refuser');
+
+    var btnReprendre = el('button', {
+      type: 'button', classe: 'btn btn-principal btn-plein',
+      disabled: envoi,
+      onclick: function () { envoyerValidation(id, 'refuser', true); }
+    }, icone(ICONE_PHOTO, 20, '#141418'), 'Reprendre la photo');
+
+    var ligneBoutons = floue
+      ? el('div', { classe: 'pied-ligne-egal' }, btnReprendre, btnValider)
+      : suspect
+        ? el('div', { classe: 'pied-ligne-actions desktop-ligne' }, btnRefuser, btnValider)
+        : el('div', { classe: 'pied-ligne-duo' }, btnValider, btnRefuser);
+
+    var pied = el('div', { classe: 'pied-action-interne' },
+      ligneBoutons,
+      el('p', { classe: 'pied-promesse', texte: 'Rien n\'est enregistré sans votre validation.' }));
+
+    return { contenu: corps, pied: pied, piedCourt: true };
+  }
+
+  // ---------- Écran 4 : Mes prix & Marché France (#/prix et #/marche) ----------
+  function contenuVueMarche(v) {
+    if (!v || !v.lignes || !v.lignes.length) {
+      return [el('div', { classe: 'carte vide', texte: 'Données du marché français indisponibles pour le moment.' })];
+    }
+    var blocs = [];
+    (v.reperes || []).forEach(function (r) {
+      blocs.push(el('section', { classe: 'carte carte-interne', style: 'padding:16px 18px;gap:4px', 'aria-label': 'Repère marché' },
+        el('span', { classe: 'rang-sous', texte: r.libelle + ' (' + r.mois + ')' }),
+        el('div', { style: 'display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap' },
+          el('b', { style: 'font-family:var(--font-titre);font-size:24px;font-weight:800', texte: eur(r.prix_kg) + '/kg' }),
+          el('span', { classe: 'pastille neutre', texte: eur(r.prix_kg / 4) + ' les 250\u00A0g' }))));
+    });
+
+    var fleche = { hausse: '↗ ', baisse: '↘ ', stable: '' };
+    var fortes = v.lignes.filter(function (l) { return Math.abs(Number(l.evolution_3_mois) || 0) >= 2; })
+      .sort(function (a, b) { return Math.abs(b.evolution_3_mois) - Math.abs(a.evolution_3_mois); }).slice(0, 5);
+    var montrees = etat.toutMarche || !fortes.length ? v.lignes : fortes;
+
+    blocs.push(el('div', { classe: 'section-bloc' },
+      el('div', { classe: 'section-tete' },
+        el('h2', { texte: montrees === fortes ? 'Plus gros mouvements (3 mois)' : 'Toutes les familles (' + v.lignes.length + ')' }),
+        el('span', { classe: 'compteur', texte: v.lignes[0].mois })),
+      el('div', { classe: 'carte liste' }, montrees.map(function (l) {
+        var t = l.tendance || 'stable';
+        var sous = (l.evolution_1_an !== null && l.evolution_1_an !== undefined ? '1 an : ' + signe(l.evolution_1_an) : '1 an : —') +
+          (l.prix_kg ? ' · ' + eur(l.prix_kg) + '/kg (' + String(l.prix_libelle).replace('espagne', 'Espagne') + ')' : '');
+        var past = el('span', {
+          classe: 'pastille ' + (t === 'hausse' ? 'hausse' : t === 'baisse' ? 'baisse' : 'neutre'),
+          texte: l.evolution_3_mois === null ? '—' : fleche[t] + signe(l.evolution_3_mois)
+        });
+        return el('div', { classe: 'rang statique', style: 'min-height:62px' },
+          el('span', { classe: 'rang-corps' },
+            el('span', { classe: 'rang-ligne1' },
+              el('span', { classe: 'rang-titre', style: 'font-size:15.5px', texte: l.libelle }),
+              past),
+            el('span', { classe: 'rang-ligne2' },
+              el('span', { classe: 'rang-sous', texte: sous }),
+              el('span', { classe: 'rang-sous', style: 'font-size:12px', texte: 'sur 3 mois' }))));
+      }))));
+
+    if (montrees.length < v.lignes.length) {
+      blocs.push(el('button', {
+        type: 'button', classe: 'btn btn-plein',
+        onclick: function () { etat.toutMarche = true; afficher(); }
+      }, 'Voir les ' + v.lignes.length + ' familles de produits'));
+    }
+    blocs.push(el('p', { classe: 'note-bas', texte: 'Sources : ' + v.sources + '. Ce sont des tendances : il n\'existe pas de prix public au kilo pour la plupart des produits vendus aux pros.' }));
+    return blocs;
+  }
+
+  function ecranPrix(estVueMarche) {
+    var d = etat.donnees;
+    var nbPrix = d && d.prix ? d.prix.length : 0;
+    var nbMarche = d && d.marche && d.marche.lignes ? d.marche.lignes.length : 0;
+
+    var contenu = [
+      enteteMobile(),
+      el('div', { classe: 'entete-page' },
+        el('div', { classe: 'entete-page-texte' },
+          el('h1', { texte: estVueMarche ? 'Marché France' : 'Mes prix' }),
+          el('span', { classe: 'sous-titre', texte: estVueMarche ? 'Tendances nationales INSEE des achats de boulangerie.' : 'Au kilo ou au litre, d\'après vos factures.' })),
+        !estMobile() ? boutonActualiser() : null),
+      el('div', { classe: 'segments', role: 'tablist', 'aria-label': 'Choisir la vue' },
+        el('button', {
+          type: 'button', role: 'tab', 'aria-pressed': !estVueMarche ? 'true' : 'false',
+          onclick: function () { if (estVueMarche) location.hash = '#/prix'; }
+        }, 'Mes prix' + (nbPrix ? ' (' + nbPrix + ')' : '')),
+        el('button', {
+          type: 'button', role: 'tab', 'aria-pressed': estVueMarche ? 'true' : 'false',
+          onclick: function () { if (!estVueMarche) location.hash = '#/marche'; }
+        }, 'Marché France' + (nbMarche ? ' (' + nbMarche + ')' : '')))
+    ];
+
+    if (etat.erreur && !d) {
+      contenu.push(bandeauDanger('Connexion impossible', etat.erreur));
+      contenu.push(el('button', { type: 'button', classe: 'btn btn-principal', onclick: function () { charger(); } }, 'Réessayer'));
+      return contenu;
+    }
+    if (!d) { contenu.push(squelettes(4, false)); return contenu; }
+
+    if (estVueMarche) return contenu.concat(contenuVueMarche(d.marche));
+
+    // Filtres Mes prix
+    var filtres = [['tout', 'Tout'], ['hausse', 'En hausse'], ['stable', 'Stables']];
+    contenu.push(el('div', { classe: 'segments trois', role: 'group', 'aria-label': 'Filtrer les produits' }, filtres.map(function (f) {
+      return el('button', {
+        type: 'button', 'aria-pressed': etat.filtre === f[0] ? 'true' : 'false',
+        onclick: function () { etat.filtre = f[0]; afficher(); }
+      }, f[1]);
+    })));
+
+    if ((d.prix || []).length > 6) {
+      contenu.push(el('div', { classe: 'champ champ-recherche' },
+        icone(ICONE_CHERCHER, 18, '#666570'),
+        el('label', { for: 'champ-recherche-prix', classe: 'sr', texte: 'Chercher un produit ou un fournisseur' }),
+        el('input', {
+          id: 'champ-recherche-prix', type: 'search', placeholder: 'Chercher un produit ou fournisseur…',
+          value: etat.recherchePrix,
+          oninput: function (e) { etat.recherchePrix = e.target.value; afficher({ conserverFocus: 'champ-recherche-prix' }); }
+        })));
+    }
+
+    var q = etat.recherchePrix.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    var lignes = (d.prix || []).filter(function (p) {
+      var h = Number(p.variation_pct) > 0;
+      if (etat.filtre === 'hausse' && !h) return false;
+      if (etat.filtre === 'stable' && h) return false;
+      if (q) {
+        var txt = (p.produit + ' ' + p.fournisseur).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        if (txt.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    var alertes = d.a_decider || [];
+    var total = lignes.length;
+    var LIMITE = 6;
+    if (etat.filtre === 'tout' && !q && !etat.toutVoir && total > LIMITE + 1) lignes = lignes.slice(0, LIMITE);
+
+    contenu.push(el('div', { classe: 'carte liste' }, lignes.length ? lignes.map(function (p) {
+      var h = Number(p.variation_pct) > 0;
+      var alerte = alertes.filter(function (a) { return a.produit === p.produit; })[0];
+      var attrs = alerte
+        ? { classe: 'rang', href: '#/decision/' + alerte.id, onclick: function () { etat.origineRetour = '#/prix'; } }
+        : { classe: 'rang statique' };
+      var marcheTxt = p.marche_france && p.marche_france.evolution_3_mois !== null
+        ? 'Marché France : ' + signe(p.marche_france.evolution_3_mois) + ' (3 mois)' + (p.marche_france.approximatif ? ' · alimentaire' : '')
+        : null;
+
+      return el(alerte ? 'a' : 'div', attrs,
+        el('span', { classe: 'tuile beurre', 'aria-hidden': 'true' }, icone(iconeProduit(p.produit), 21, '#141418')),
+        el('span', { classe: 'rang-corps' },
+          el('span', { classe: 'rang-ligne1' },
+            el('span', { classe: 'rang-titre', texte: sansOrphelin(p.produit) }),
+            el('span', { classe: 'rang-valeur', texte: prixU(p.prix, p.unite) })),
+          el('span', { classe: 'rang-ligne2' },
+            el('span', { classe: 'rang-sous', texte: court(p.fournisseur) + ' · ' + dateCourte(p.date) }),
+            h
+              ? el('span', { classe: 'pastille hausse', style: 'padding:2px 8px;font-size:12px', texte: '↗ +' + nb(p.variation_pct) + '\u00A0%' })
+              : el('span', { classe: 'rang-sous', style: 'font-size:12.5px', texte: 'stable' })),
+          (p.moins_cher || marcheTxt) ? el('span', { classe: 'rang-ligne2', style: 'margin-top:2px' },
+            p.moins_cher ? el('span', { classe: 'pastille baisse', style: 'padding:2px 8px;font-size:12px', texte: court(p.moins_cher.fournisseur) + ' : ' + eur(p.moins_cher.prix) }) : null,
+            marcheTxt ? el('span', { classe: 'rang-sous', style: 'font-size:12px;color:var(--texte-meta)', texte: marcheTxt }) : null) : null),
+        alerte ? icone(CHEVRON, 17, '#666570', 2.3) : null);
+    }) : el('div', { classe: 'vide', texte: q ? 'Aucun produit ne correspond à « ' + etat.recherchePrix + ' ».' : etat.filtre === 'hausse' ? 'Aucune hausse en ce moment.' : 'Aucun prix pour l\'instant. Scannez une facture.' })));
+
+    if (lignes.length < total) {
+      contenu.push(el('button', {
+        type: 'button', classe: 'btn btn-plein',
+        onclick: function () { etat.toutVoir = true; afficher(); }
+      }, 'Voir les ' + total + ' produits'));
+    }
+    return contenu;
+  }
+
+  // ---------- Écran 5 : Scanner & Envoi groupé ----------
+  var TYPE_TARIF = 'Mercuriale, catalogue ou devis';
+
+  function preparerImage(fichier) {
+    return new Promise(function (resolve) {
+      if (!/^image\//.test(fichier.type) || fichier.size < 1200000) { resolve(fichier); return; }
+      var url = URL.createObjectURL(fichier);
+      var img = new Image();
+      img.onload = function () {
+        var max = 2400, w = img.naturalWidth, h = img.naturalHeight, r = Math.min(1, max / Math.max(w, h));
+        var c = document.createElement('canvas');
+        c.width = Math.round(w * r); c.height = Math.round(h * r);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) {
+          resolve(b ? new File([b], (fichier.name || 'photo').replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : fichier);
+        }, 'image/jpeg', 0.88);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); resolve(fichier); };
+      img.src = url;
+    });
+  }
+
+  function choisirFichier(fichier) {
+    if (!fichier) return;
+    var s = etat.scan;
+    if (!/^image\//.test(fichier.type) && fichier.type !== 'application/pdf') {
+      s.erreur = 'Ce format n\'est pas pris en charge. Envoyez une photo ou un PDF.';
+      afficher();
+      return;
+    }
+    if (fichier.type === 'application/pdf' && fichier.size > TAILLE_MAX) {
+      s.erreur = 'Ce PDF dépasse 10 Mo. Envoyez seulement les pages utiles (ou une photo).';
+      afficher();
+      return;
+    }
+    if (s.apercu) URL.revokeObjectURL(s.apercu);
+    s.fichier = fichier;
+    s.apercu = /^image\//.test(fichier.type) ? URL.createObjectURL(fichier) : null;
+    s.erreur = null;
+    s.statut = 'pret';
+    if (route().nom !== 'scanner') location.hash = '#/scanner'; else afficher();
+  }
+
+  function choisirFichiers(liste) {
+    var tous = Array.prototype.slice.call(liste || []);
+    var fichiers = tous.filter(function (f) { return /^image\//.test(f.type) || (f.type === 'application/pdf' && f.size <= TAILLE_MAX); });
+    if (!fichiers.length) {
+      etat.scan.erreur = 'Format non pris en charge ou PDF de plus de 10 Mo. Envoyez des photos ou des PDF plus légers.';
+      if (route().nom !== 'scanner') location.hash = '#/scanner'; else afficher();
+      return;
+    }
+    var ecartes = tous.length - fichiers.length;
+    if (fichiers.length === 1) { choisirFichier(fichiers[0]); return; }
+    var s = etat.scan;
+    fichiers.sort(function (a, b) { return a.name.localeCompare(b.name, 'fr', { numeric: true }); });
+    s.lot = fichiers.map(function (f) {
+      return { fichier: f, type: /mercuriale|tarif|catalogue|devis/i.test(f.name) ? TYPE_TARIF : s.type, statut: 'attente', message: null };
+    });
+    s.statut = 'lot';
+    s.erreur = ecartes ? ecartes + ' fichier' + (ecartes > 1 ? 's' : '') + ' écarté' + (ecartes > 1 ? 's' : '') + ' (format non pris en charge ou PDF de plus de 10 Mo).' : null;
+    s.lotEnCours = false;
+    s.lotFini = false;
+    if (route().nom !== 'scanner') location.hash = '#/scanner'; else afficher();
+  }
+
+  function demoAjouterDocument(nomFichier, typeDoc, fournisseur) {
+    if (!demoData) return;
+    var nouvId = Math.floor(Date.now() % 100000);
+    demoData.a_valider = demoData.a_valider || [];
+    demoData.a_valider.push({
+      id: nouvId, source: 'app', qualite_image: 'nette', avertissement: null, informations: null, attendre: null,
+      fournisseur: fournisseur || 'Fournisseur démo',
+      type_document: typeDoc === TYPE_TARIF ? 'tarif' : 'facture',
+      numero_document: 'DEMO-' + String(nouvId).slice(-3),
+      date_document: new Date().toISOString().slice(0, 10),
+      nb_lignes: 2, nb_doutes: 0, nom_fichier: nomFichier,
+      lignes: [
+        { produit: 'Beurre de tourage 82 %', libelle_exact: 'PLAQ BEUR 82% 2KG', quantite: 5, prix_unitaire_ht: 17.4, montant_ht: 87, prix_par_unite_base: 8.7, unite_base: 'kg', doute: false, motif_doute: null },
+        { produit: 'Farine T65', libelle_exact: 'FARINE T65 SAC 25KG', quantite: 4, prix_unitaire_ht: 20.5, montant_ht: 82, prix_par_unite_base: 0.82, unite_base: 'kg', doute: false, motif_doute: null }
+      ]
+    });
+    etat.donnees = cloner(demoData);
+  }
+
+  function envoyerDocument() {
+    var s = etat.scan;
+    if (!s.fichier) return;
+    s.statut = 'envoi'; s.erreur = null; afficher();
+    if (MODE_DEMO) {
+      setTimeout(function () {
+        demoAjouterDocument(s.fichier.name || 'document', s.type, s.fournisseur.trim());
+        s.statut = 'envoye';
+        afficher({ navigation: true });
+        annoncer('Document envoyé.');
+      }, 450);
+      return;
+    }
+    preparerImage(s.fichier).then(function (f) {
+      var corps = new FormData();
+      corps.append('document', f, f.name || 'document');
+      corps.append('type', s.type);
+      corps.append('fournisseur', s.fournisseur.trim());
+      return appeler(API_DOCUMENT, { method: 'POST', body: corps });
+    }).then(verifier).then(function () {
+      s.statut = 'envoye';
+      attendreDuNouveau();
+      afficher({ navigation: true });
+      annoncer('Document envoyé à Mercuriale.');
+    }).catch(function (e) {
+      if (e && e.message === 'cle') { s.statut = 'pret'; return; }
+      s.statut = 'pret';
+      s.erreur = e && e.messageApp ? e.messageApp : 'L\'envoi n\'a pas abouti. Vérifiez la connexion, puis réessayez.';
+      afficher();
+    });
+  }
+
+  function envoyerLot() {
+    var s = etat.scan;
+    s.lotEnCours = true; s.lotFini = false; afficher();
+    if (!MODE_DEMO) attendreDuNouveau();
+    var i = 0;
+    (function suivant() {
+      var item = s.lot[i];
+      if (!item) { s.lotEnCours = false; s.lotFini = true; afficher(); annoncer('Envoi groupé terminé.'); return; }
+      if (item.statut === 'ok') { i++; suivant(); return; }
+      item.statut = 'envoi'; afficher();
+      if (MODE_DEMO) {
+        setTimeout(function () {
+          demoAjouterDocument(item.fichier.name, item.type, '');
+          item.statut = 'ok'; item.message = null;
+          i++; afficher(); setTimeout(suivant, 350);
+        }, 350);
+        return;
+      }
+      preparerImage(item.fichier).then(function (f) {
+        var corps = new FormData();
+        corps.append('document', f, f.name || 'document');
+        corps.append('type', item.type);
+        corps.append('fournisseur', '');
+        return appeler(API_DOCUMENT, { method: 'POST', body: corps });
+      }).then(verifier).then(function () {
+        item.statut = 'ok'; item.message = null;
+      }, function (e) {
+        item.statut = 'erreur';
+        item.message = e && e.messageApp ? e.messageApp : 'L\'envoi n\'a pas abouti.';
+        if (e && e.message === 'cle') item.cle = true;
+      }).then(function () {
+        if (item.cle) { s.lotEnCours = false; return; }
+        i++; afficher(); setTimeout(suivant, 1200);
+      });
+    })();
+  }
+
+  function recommencerScan() {
+    var s = etat.scan;
+    if (s.apercu) URL.revokeObjectURL(s.apercu);
+    etat.scan = { type: s.type, fournisseur: s.fournisseur, fichier: null, apercu: null, statut: 'choix', erreur: null, lot: null, lotEnCours: false, lotFini: false };
+  }
+
+  function blocLot(s) {
+    var nbOk = s.lot.filter(function (x) { return x.statut === 'ok'; }).length;
+    var nbErr = s.lot.filter(function (x) { return x.statut === 'erreur'; }).length;
+    var pct = Math.round(((nbOk + nbErr) / s.lot.length) * 100);
+    var marque = { attente: 'En attente', envoi: 'Envoi…', ok: 'Envoyé', erreur: 'Échec' };
+
+    var liste = el('section', { classe: 'carte liste', 'aria-label': 'Documents à envoyer' }, s.lot.map(function (x) {
+      var tarif = x.type === TYPE_TARIF;
+      var msgStatut = x.statut === 'erreur' && x.message ? x.message : marque[x.statut];
+      var coulStatut = x.statut === 'erreur' ? 'color:var(--danger);font-weight:700' : x.statut === 'ok' ? 'color:var(--pistache);font-weight:700' : '';
+      return el('div', { classe: 'rang statique', style: 'min-height:60px' },
+        el('span', { classe: 'rang-corps' },
+          el('span', { classe: 'rang-titre', style: 'font-size:14.5px;word-break:break-word', texte: x.fichier.name }),
+          el('span', { classe: 'rang-sous', style: coulStatut, texte: msgStatut })),
+        el('button', {
+          type: 'button',
+          classe: 'pastille ' + (tarif ? 'myrtille' : 'neutre'),
+          style: 'border:none;cursor:pointer',
+          disabled: s.lotEnCours || x.statut === 'ok',
+          'aria-label': 'Type : ' + (tarif ? 'tarif' : 'facture') + ', toucher pour changer',
+          onclick: function () { x.type = tarif ? 'Facture' : TYPE_TARIF; afficher(); }
+        }, tarif ? 'Tarif' : 'Facture'));
+    }));
+
+    var fini = s.lotFini && !s.lotEnCours;
+    var bloc = [
+      el('p', { classe: 'sous-titre', style: 'margin:0', texte: s.lot.length + ' documents, envoyés un par un dans cet ordre. Touchez « Facture » ou « Tarif » pour changer le type.' }),
+      (s.lotEnCours || fini) ? el('div', { classe: 'barre-progres', role: 'progressbar', 'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100 },
+        el('span', { style: 'width:' + pct + '%' })) : null,
+      liste,
+      el('div', { classe: 'encadre-info' },
+        el('span', { classe: 'encadre-info-titre' }, icone(ICONE_INFO, 15, '#3545C9'), 'À savoir'),
+        el('p', { classe: 'encadre-info-msg', texte: 'Chaque document arrive dans Aujourd\'hui, rubrique « À valider », rangé par date. Évitez de mettre deux fois le même document dans un envoi.' }))
+    ];
+
+    if (fini) {
+      bloc.push(nbErr
+        ? bandeauDanger('Envois incomplets', nbErr + ' envoi(s) en échec. Touchez « Renvoyer les échecs ».')
+        : el('div', { classe: 'carte carte-interne', style: 'padding:16px 18px' },
+            el('span', { style: 'font-weight:700;color:var(--pistache)', texte: 'Les ' + nbOk + ' documents sont envoyés.' }),
+            el('span', { classe: 'rang-sous', texte: 'Ils arrivent dans Aujourd\'hui, rubrique « À valider », d\'ici une à deux minutes.' })));
+      if (nbErr) {
+        bloc.push(el('button', {
+          type: 'button', classe: 'btn btn-principal btn-plein',
+          onclick: function () {
+            s.lot.forEach(function (x) { if (x.statut === 'erreur') x.statut = 'attente'; });
+            s.lotFini = false;
+            envoyerLot();
+          }
+        }, 'Renvoyer les échecs'));
+      }
+      bloc.push(el('a', { classe: 'btn btn-plein', href: '#/' }, 'Retour à Aujourd\'hui'));
+    } else {
+      bloc.push(el('button', {
+        type: 'button', classe: 'btn btn-principal btn-plein',
+        disabled: s.lotEnCours, 'aria-busy': s.lotEnCours ? 'true' : null,
+        onclick: envoyerLot
+      }, s.lotEnCours ? 'Envoi ' + Math.min(nbOk + nbErr + 1, s.lot.length) + ' sur ' + s.lot.length + '…' : 'Envoyer les ' + s.lot.length + ' documents'));
+    }
+    bloc.push(el('button', {
+      type: 'button', classe: 'btn-texte btn-plein', disabled: s.lotEnCours,
+      onclick: function () { recommencerScan(); afficher(); }
+    }, fini ? 'Envoyer d\'autres documents' : 'Annuler'));
+    return bloc;
+  }
+
+  function ecranScanner() {
+    var s = etat.scan;
+    var contenu = [
+      enteteMobile(),
+      el('div', { classe: 'entete-page-texte' },
+        el('h1', { texte: 'Scanner' }),
+        el('span', { classe: 'sous-titre', texte: 'Facture, ticket ou tarif fournisseur.' }))
+    ];
+
+    var zone = el('div', { classe: 'grille-col scanner-col' });
+    contenu.push(zone);
+
+    if (s.statut === 'envoye') {
+      zone.appendChild(el('section', { classe: 'carte carte-interne', 'aria-label': 'Document envoyé' },
+        el('div', { classe: 'resultat-tete' },
+          el('span', { classe: 'resultat-tuile', style: 'background:var(--pistache-vif)', 'aria-hidden': 'true' }, icone(ICONE_OK, 26, '#141418', 2.6)),
+          el('h2', { style: 'font-size:22px', texte: 'C\'est envoyé.' })),
+        el('p', { style: 'margin:0;font-size:15px;line-height:1.48', texte: 'Mercuriale lit votre document. D\'ici une minute, il apparaît dans Aujourd\'hui, rubrique « À valider ». Une fois la lecture validée, les hausses apparaissent juste en dessous.' })));
+      zone.appendChild(el('a', { classe: 'btn btn-principal btn-plein', href: '#/' }, 'Retour à Aujourd\'hui'));
+      zone.appendChild(el('button', { type: 'button', classe: 'btn-texte btn-plein', onclick: function () { recommencerScan(); afficher(); } }, 'Scanner un autre document'));
+      return contenu;
+    }
+
+    var photo = el('input', { type: 'file', accept: 'image/*', capture: 'environment', classe: 'cache', id: 'entree-photo', tabindex: '-1', 'aria-hidden': 'true', onchange: function (e) { choisirFichier(e.target.files[0]); } });
+    var importer = el('input', { type: 'file', accept: 'image/*,application/pdf', multiple: true, classe: 'cache', id: 'entree-import', tabindex: '-1', 'aria-hidden': 'true', onchange: function (e) { choisirFichiers(e.target.files); } });
+    zone.appendChild(photo);
+    zone.appendChild(importer);
+
+    if (s.erreur) zone.appendChild(bandeauDanger('Envoi refusé', s.erreur));
+
+    if (s.statut === 'lot') {
+      ajouter(zone, blocLot(s));
+      return contenu;
+    }
+
+    var types = [['Facture', 'Facture'], [TYPE_TARIF, 'Tarif ou devis']];
+    var blocOptions = el('div', { classe: 'carte carte-interne', style: 'padding:16px;gap:12px' },
+      el('div', { style: 'display:flex;flex-direction:column;gap:6px' },
+        el('span', { style: 'font-size:13.5px;font-weight:700', texte: 'Type de document' }),
+        el('div', { classe: 'segments', role: 'group', 'aria-label': 'Type de document' }, types.map(function (t) {
+          return el('button', {
+            type: 'button', 'aria-pressed': s.type === t[0] ? 'true' : 'false',
+            onclick: function () { s.type = t[0]; afficher(); }
+          }, t[1]);
+        }))),
+      el('div', { classe: 'champ' },
+        el('label', { for: 'champ-fournisseur', texte: 'Fournisseur (facultatif)' }),
+        el('input', {
+          id: 'champ-fournisseur', type: 'text', autocomplete: 'organization',
+          placeholder: 'Laissez vide : Mercuriale le lit sur le document',
+          value: s.fournisseur,
+          oninput: function (e) { s.fournisseur = e.target.value; }
+        })));
+
+    if (s.statut === 'choix') {
+      // Actions tout en haut, avant les réglages facultatifs
+      zone.appendChild(el('button', { type: 'button', classe: 'grand-bouton jaune', onclick: function () { photo.click(); } },
+        el('span', { classe: 'grand-bouton-ico', 'aria-hidden': 'true' }, icone(ICONE_PHOTO, 24, '#141418')),
+        el('span', null, 'Prendre en photo', el('span', { classe: 'detail', texte: 'Ouvre l\'appareil photo' }))));
+      zone.appendChild(el('button', { type: 'button', classe: 'grand-bouton', onclick: function () { importer.click(); } },
+        el('span', { classe: 'grand-bouton-ico', 'aria-hidden': 'true' }, icone(ICONE_IMPORT, 24, '#141418')),
+        el('span', null, 'Importer des fichiers', el('span', { classe: 'detail', texte: 'Un ou plusieurs : photos ou PDF' }))));
+      zone.appendChild(el('div', { classe: 'zone-depot', 'aria-hidden': 'true', texte: 'Sur ordinateur : glissez ici un ou plusieurs fichiers (photo ou PDF)' }));
+      zone.appendChild(blocOptions);
+      zone.appendChild(el('p', { classe: 'note-bas', texte: 'Astuce : facture bien à plat, sans reflet, entière dans le cadre.' }));
+      return contenu;
+    }
+
+    // Document choisi : aperçu + options + envoi
+    var f = s.fichier;
+    var taille = f.size > 1048576 ? nb((f.size / 1048576).toFixed(1)) + '\u00A0Mo' : Math.max(1, Math.round(f.size / 1024)) + '\u00A0Ko';
+    zone.appendChild(el('section', { classe: 'carte apercu-fichier', 'aria-label': 'Document choisi' },
+      s.apercu ? el('img', { src: s.apercu, alt: 'Aperçu de la photo' }) : el('span', { classe: 'pdf-badge', 'aria-hidden': 'true', texte: 'PDF' }),
+      el('div', { classe: 'rang-corps' },
+        el('span', { classe: 'rang-titre', style: 'font-size:15.5px;word-break:break-word', texte: f.name || 'Photo' }),
+        el('span', { classe: 'rang-sous', texte: taille + ' · ' + (s.type === 'Facture' ? 'Facture' : 'Tarif ou devis') }))));
+    zone.appendChild(blocOptions);
+
+    var envoi = s.statut === 'envoi';
+    zone.appendChild(el('button', {
+      type: 'button', classe: 'btn btn-principal btn-plein',
+      disabled: envoi, 'aria-busy': envoi ? 'true' : null,
+      onclick: envoyerDocument
+    }, envoi ? 'Envoi en cours…' : 'Envoyer à Mercuriale'));
+    zone.appendChild(el('button', {
+      type: 'button', classe: 'btn-texte btn-plein', disabled: envoi,
+      onclick: function () { recommencerScan(); afficher(); }
+    }, 'Changer de document'));
+    return contenu;
+  }
+
+  // ---------- Écran 6 : Accès (Lien incomplet / Clé plus valable) ----------
+  function ecranAcces() {
+    var saisie = '';
+    var soumettre = function () {
+      if (!saisie) return;
+      CLE = saisie;
+      try { localStorage.setItem('mercuriale_cle', CLE); } catch (e) { /* rien */ }
+      etat.acces = false; etat.cleRefusee = false;
+      charger();
+    };
+    return [el('div', { classe: 'acces-wrap' },
+      el('div', { classe: 'marque' },
+        el('span', { classe: 'logo', 'aria-hidden': 'true' }, icone(ICONES.farine, 20, '#141418')),
+        el('span', { classe: 'nom-marque', texte: 'Mercuriale' })),
+      el('section', { classe: 'carte carte-interne' },
+        el('h1', { style: 'font-size:28px', texte: etat.cleRefusee ? 'Clé plus valable' : 'Lien incomplet' }),
+        el('p', { classe: 'sous-titre', style: 'margin:0;line-height:1.5', texte: etat.cleRefusee
+          ? 'La clé de votre boulangerie a changé ou n\'est pas la bonne. Ouvrez le nouveau lien reçu, ou collez la nouvelle clé ici.'
+          : 'Ouvrez Mercuriale avec le lien reçu (il contient la clé de votre boulangerie), ou collez la clé ici.' }),
+        el('div', { classe: 'champ' },
+          el('label', { for: 'champ-cle', texte: 'Clé de la boulangerie' }),
+          el('input', {
+            id: 'champ-cle', type: 'password', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+            oninput: function (e) { saisie = e.target.value.trim(); },
+            onkeydown: function (e) { if (e.key === 'Enter') soumettre(); }
+          })),
+        el('button', { type: 'button', classe: 'btn btn-principal btn-plein', onclick: soumettre }, 'Ouvrir')))];
+  }
+
+  // ---------- Navigation, Badges et Rendu ----------
+  function route() {
+    var h = location.hash.replace(/^#/, '') || '/';
+    var m = h.match(/^\/decision\/(\d+)/);
+    if (m) return { nom: 'decision', id: m[1] };
+    var v = h.match(/^\/valider\/(\d+)/);
+    if (v) return { nom: 'valider', id: v[1] };
+    if (h.indexOf('/marche') === 0) return { nom: 'marche' };
+    if (h.indexOf('/prix') === 0) return { nom: 'prix' };
+    if (h.indexOf('/scanner') === 0) return { nom: 'scanner' };
+    return { nom: 'aujourdhui' };
+  }
+
+  function majBadges() {
+    var d = etat.donnees;
+    var nbVal = d && d.a_valider ? d.a_valider.length : 0;
+    var nbDec = d && d.a_decider ? d.a_decider.length : 0;
+    var total = nbVal + nbDec;
+    var suspect = d && d.a_valider ? d.a_valider.some(estSuspect) : false;
+
+    ['badge-aujourdhui', 'sb-badge-aujourdhui'].forEach(function (idBadge) {
+      var b = document.getElementById(idBadge);
+      if (!b) return;
+      if (total > 0) {
+        b.textContent = String(total);
+        b.classList.toggle('suspect', suspect);
+        b.hidden = false;
+      } else {
+        b.hidden = true;
+      }
+    });
+  }
+
+  function saisieEnCours() {
+    var a = document.activeElement;
+    return a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT');
+  }
+
+  function afficher(opts) {
+    opts = opts || {};
+    // Ne jamais écraser l'écran pendant qu'une feuille de correction est ouverte ou qu'on tape dans un champ (rafraîchissement silencieux)
+    if (opts.silencieux && (etat.sheet || saisieEnCours())) {
+      etat.renduDiffere = true;
+      majBadges();
+      return;
+    }
+
+    var scrollY = opts.silencieux ? window.scrollY : null;
+    var focusId = opts.conserverFocus || (document.activeElement && document.activeElement.id ? document.activeElement.id : null);
+    var selStart = (focusId && document.activeElement && typeof document.activeElement.selectionStart === 'number') ? document.activeElement.selectionStart : null;
+
+    var r = route();
+    var res = null;
+    var contenu = null;
+    var pied = null;
+    var piedCourt = false;
+
+    if (etat.acces) {
+      contenu = ecranAcces();
+    } else if (r.nom === 'valider') {
+      res = ecranValider(r.id);
+      contenu = res.contenu; pied = res.pied; piedCourt = !!res.piedCourt;
+    } else if (r.nom === 'decision') {
+      res = ecranDecision(r.id);
+      contenu = res.contenu; pied = res.pied; piedCourt = !!res.piedCourt;
+    } else if (r.nom === 'prix' || r.nom === 'marche') {
+      contenu = ecranPrix(r.nom === 'marche');
+    } else if (r.nom === 'scanner') {
+      contenu = ecranScanner();
+    } else {
+      contenu = ecranAujourdhui(opts);
+    }
+
+    document.body.classList.toggle('ecran-acces', !!etat.acces);
+
+    // Animation d'entrée uniquement lors d'une vraie navigation (jamais sur un rafraîchissement silencieux)
+    ecran.classList.remove('entree-ecran', 'sans-nav', 'avec-pied', 'avec-pied-court');
+    if (opts.navigation) {
+      void ecran.offsetWidth;
+      ecran.classList.add('entree-ecran');
+    }
+
+    ecran.replaceChildren();
+    ajouter(ecran, contenu);
+
+    // Barre d'onglets vs Pied d'action fixe
+    var sansNav = etat.acces || r.nom === 'decision' || r.nom === 'valider';
+    navZone.hidden = sansNav;
+    if (pied && !etat.acces) {
+      piedAction.replaceChildren(pied);
+      piedAction.hidden = false;
+      ecran.classList.add(piedCourt ? 'avec-pied-court' : 'avec-pied');
+    } else {
+      piedAction.hidden = true;
+      piedAction.replaceChildren();
+      if (sansNav) ecran.classList.add('sans-nav');
+    }
+
+    // Onglets actifs mobile (#/marche allume Mes prix sur mobile)
+    document.querySelectorAll('[data-onglet]').forEach(function (o) {
+      var nom = o.getAttribute('data-onglet');
+      var actif = nom === r.nom ||
+        (nom === 'prix' && r.nom === 'marche') ||
+        (nom === 'aujourdhui' && (r.nom === 'decision' || r.nom === 'valider'));
+      if (actif) o.setAttribute('aria-current', 'page'); else o.removeAttribute('aria-current');
+    });
+
+    // Barre latérale ordinateur
+    document.querySelectorAll('[data-sb-onglet]').forEach(function (o) {
+      var nom = o.getAttribute('data-sb-onglet');
+      var actif = nom === r.nom || (nom === 'aujourdhui' && (r.nom === 'decision' || r.nom === 'valider'));
+      if (actif) o.setAttribute('aria-current', 'page'); else o.removeAttribute('aria-current');
+    });
+
+    majBadges();
+
+    if (scrollY !== null) window.scrollTo(0, scrollY);
+    if (focusId && (opts.conserverFocus || focusId === 'champ-fournisseur')) {
+      var champ = document.getElementById(focusId);
+      if (champ) {
+        champ.focus();
+        if (selStart !== null && typeof champ.setSelectionRange === 'function') {
+          try { champ.setSelectionRange(selStart, selStart); } catch (e) {}
+        }
+      }
+    }
+
+    document.title = r.nom === 'prix' ? 'Mes prix · Mercuriale'
+      : r.nom === 'marche' ? 'Marché France · Mercuriale'
+      : r.nom === 'decision' ? 'Décision · Mercuriale'
+      : r.nom === 'valider' ? 'À valider · Mercuriale'
+      : r.nom === 'scanner' ? 'Scanner · Mercuriale'
+      : 'Mercuriale';
+  }
+
+  // ---------- Événements globaux ----------
+  var derniereRoute = '';
+  window.addEventListener('hashchange', function () {
+    var r = location.hash;
+    fermerSheet();
+    if (r !== derniereRoute) {
+      window.scrollTo(0, 0);
+      etat.copie = false;
+    }
+    derniereRoute = r;
+    afficher({ navigation: true });
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && !MODE_DEMO) charger(true);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && etat.sheet) fermerSheet();
+  });
+
+  // Rafraîchissement différé dès qu'on quitte un champ
+  document.addEventListener('focusout', function () {
+    if (etat.renduDiffere && !etat.sheet) {
+      setTimeout(function () {
+        if (etat.renduDiffere && !etat.sheet && !saisieEnCours()) {
+          etat.renduDiffere = false;
+          afficher({ silencieux: true });
+        }
+      }, 120);
+    }
+  });
+
+  // Adaptation fluide si la fenêtre passe mobile <-> ordinateur
+  var etaitMobile = estMobile();
+  window.addEventListener('resize', function () {
+    var m = estMobile();
+    if (m !== etaitMobile) { etaitMobile = m; afficher(); }
+  });
+
+  // Glisser-déposer global + zone de dépôt barre latérale ordinateur
+  window.addEventListener('dragover', function (e) {
+    if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0) {
+      e.preventDefault();
+      document.body.classList.add('depot-actif');
+    }
+  });
+  window.addEventListener('dragleave', function (e) {
+    if (!e.relatedTarget) document.body.classList.remove('depot-actif');
+  });
+  window.addEventListener('drop', function (e) {
+    if (!e.dataTransfer || !e.dataTransfer.files.length) return;
+    e.preventDefault();
+    document.body.classList.remove('depot-actif');
+    if (etat.scan.lotEnCours) return;
+    choisirFichiers(e.dataTransfer.files);
+  });
+
+  var sbDrop = document.getElementById('sb-dropzone');
+  var sbInput = document.getElementById('sb-input-fichiers');
+  if (sbDrop && sbInput) {
+    sbDrop.addEventListener('click', function () { sbInput.click(); });
+    sbInput.addEventListener('change', function (e) {
+      if (e.target.files && e.target.files.length) choisirFichiers(e.target.files);
+      e.target.value = '';
+    });
+  }
+
+  // Démarrage
+  afficher({ navigation: true });
+  charger();
+})();
+</script>
+</body>
+</html>

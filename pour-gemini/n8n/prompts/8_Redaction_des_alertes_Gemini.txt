@@ -1,0 +1,11 @@
+=Voici les alertes calculées par le programme (JSON) :
+{{ JSON.stringify($json.alertes) }}
+
+Pour chaque alerte, rédige en français :
+- "alerte" : une phrase courte qui reprend l'ancien prix, le nouveau prix, la variation et l'impact par mois, plus le fournisseur moins cher s'il y en a un. Exemple de forme : « Beurre de tourage : 8,20 → 9,10 €/kg, +11 %, 108 € de plus par mois ».
+- "sources" : la facture (fournisseur, numéro, date) et, s'il existe, le prix concurrent avec sa date.
+- "doutes" : une ou deux questions à vérifier avant de décider (même qualité ? AOP ou standard ? même conditionnement ?).
+- "message_negociation" : un message court et poli au fournisseur, en vouvoyant, qui cite l'ancien et le nouveau prix et demande un geste commercial. Ne cite pas le concurrent par son nom. Signe « La boulangerie ».
+
+Recopie les chiffres EXACTEMENT comme écrits dans « textes » (mêmes valeurs, même virgule). N'ajoute aucun autre chiffre.
+Réponds UNIQUEMENT par un tableau JSON : [{"id": 1, "alerte": "...", "sources": "...", "doutes": "...", "message_negociation": "..."}]

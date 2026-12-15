@@ -1,0 +1,219 @@
+1
+00:00:00,120 --> 00:00:04,608
+Mercuriale, c'est un agent qui surveille les prix des fournisseurs d'une boulangerie.
+
+2
+00:00:05,068 --> 00:00:08,261
+Dans une boulangerie, les matières premières,
+
+3
+00:00:08,301 --> 00:00:13,362
+c'est environ 28 % du chiffre d'affaires. Farine, beurre, crème, sucre.
+
+4
+00:00:13,822 --> 00:00:19,451
+Le problème : les fournisseurs changent leurs prix souvent, par petites touches,
+
+5
+00:00:19,491 --> 00:00:25,475
+et sur des formats différents. Une plaque de 2 kg, un bidon de 10 L, un sac de 25 kg.
+
+6
+00:00:25,935 --> 00:00:31,139
+Pour voir une hausse, il faut tout ramener au kilo et comparer. Personne n'a le temps.
+
+7
+00:00:31,179 --> 00:00:33,334
+Donc les hausses passent inaperçues.
+
+8
+00:00:33,794 --> 00:00:41,267
+Exemple de notre jeu de test : le beurre passe de 8,20 € à 9,30 € le kilo. Plus 13 %.
+
+9
+00:00:41,307 --> 00:00:46,218
+Sur 220 kg par mois, ça fait 242 € de plus. Chaque mois.
+
+10
+00:00:46,678 --> 00:00:51,708
+À la main, un contrôle de facture prend 45 minutes. Avec Mercuriale, 6 minutes.
+
+11
+00:00:51,748 --> 00:00:54,083
+Près de 2 heures gagnées par semaine.
+
+12
+00:00:54,123 --> 00:00:57,485
+C'est une estimation, qu'on doit encore chronométrer.
+
+13
+00:00:57,945 --> 00:01:03,570
+L'agent fait le travail long : lire, recopier, calculer, comparer.
+
+14
+00:01:03,610 --> 00:01:05,717
+Mais il ne décide jamais.
+
+15
+00:01:06,177 --> 00:01:08,852
+Rien n'est enregistré sans la patronne.
+
+16
+00:01:08,892 --> 00:01:12,125
+Elle voit ce que l'agent a lu, ligne par ligne.
+
+17
+00:01:12,165 --> 00:01:17,904
+Les lignes douteuses sont en rose, avec la raison. Elle valide, corrige, ou refuse.
+
+18
+00:01:18,364 --> 00:01:19,263
+On l'a testé :
+
+19
+00:01:19,303 --> 00:01:24,832
+sur une photo floue, Gemini a lu un faux numéro de facture, sans signaler de doute.
+
+20
+00:01:24,872 --> 00:01:28,723
+La patronne a refusé. Aucun prix n'est entré dans la base.
+
+21
+00:01:29,183 --> 00:01:34,801
+Ensuite, c'est elle qui choisit : négocier, changer de fournisseur, ou garder.
+
+22
+00:01:34,841 --> 00:01:40,314
+L'agent ne voit ni la qualité du beurre, ni sa relation avec le fournisseur.
+
+23
+00:01:40,774 --> 00:01:44,267
+Et s'il y a un message à envoyer, c'est elle qui l'envoie.
+
+24
+00:01:44,307 --> 00:01:47,252
+Mercuriale n'envoie jamais rien à un fournisseur.
+
+25
+00:01:47,712 --> 00:01:52,017
+Le cerveau, c'est un workflow n8n. Gemini lit le document.
+
+26
+00:01:52,057 --> 00:01:54,190
+Tout le reste, c'est du code.
+
+27
+00:01:54,650 --> 00:01:59,846
+Le code vérifie que quantité × prix = montant, la contenance, la date.
+
+28
+00:01:59,886 --> 00:02:05,532
+C'est lui qui calcule les prix au kilo et les hausses. L'IA ne calcule rien.
+
+29
+00:02:05,992 --> 00:02:11,802
+Gemini rédige l'alerte. Mais si elle contient un chiffre qui n'existe pas dans nos calculs,
+
+30
+00:02:11,842 --> 00:02:13,216
+le texte est remplacé.
+
+31
+00:02:13,676 --> 00:02:19,571
+Les erreurs sont prévues. Un document illisible : deux essais, puis un message clair.
+
+32
+00:02:19,611 --> 00:02:24,388
+Une facture envoyée deux fois : bloquée. Un double clic sur Valider :
+
+33
+00:02:24,428 --> 00:02:26,623
+la deuxième réponse est refusée.
+
+34
+00:02:27,083 --> 00:02:31,966
+On a testé chaque cas, et chaque résultat a son numéro d'exécution comme preuve.
+
+35
+00:02:32,006 --> 00:02:36,581
+Une limite, quand même : une autre équipe a refait le projet, et chez elle,
+
+36
+00:02:36,621 --> 00:02:40,950
+plusieurs factures ont échoué à la lecture. On cherche encore la cause.
+
+37
+00:02:41,410 --> 00:02:43,571
+On a choisi des outils gratuits.
+
+38
+00:02:43,611 --> 00:02:48,523
+Gemini Flash, le modèle le plus léger, avec les crédits inclus dans n8n.
+
+39
+00:02:48,563 --> 00:02:51,206
+Supabase et Vercel en version gratuite.
+
+40
+00:02:51,246 --> 00:02:56,571
+Les prix du marché viennent de l'INSEE, gratuitement, une seule fois par jour.
+
+41
+00:02:57,031 --> 00:02:59,715
+Le modèle ne sert qu'à lire et à rédiger.
+
+42
+00:02:59,755 --> 00:03:03,103
+Et tout le projet se refait à partir d'une notice :
+
+43
+00:03:03,143 --> 00:03:08,086
+l'export du workflow, sans aucun secret, et un jeu de 13 documents de test.
+
+44
+00:03:08,546 --> 00:03:13,588
+Pour la patronne, Mercuriale, c'est une app sur son téléphone. Rien à installer.
+
+45
+00:03:13,628 --> 00:03:14,477
+Trois onglets.
+
+46
+00:03:14,937 --> 00:03:20,416
+Le matin, elle ouvre Aujourd'hui : ce qui attend sa validation, et les hausses.
+
+47
+00:03:20,456 --> 00:03:25,446
+En une ligne : ce qui a monté, de combien, et combien ça coûte par mois.
+
+48
+00:03:25,906 --> 00:03:31,986
+Pas de tableau à lire. Pas de jargon. Elle prend la photo, elle vérifie, elle décide.
+
+49
+00:03:32,446 --> 00:03:37,468
+On a tout documenté : ce qu'on a testé, ce qui marche, et ce qui ne marche pas encore.
+
+50
+00:03:37,508 --> 00:03:39,528
+Les factures du test sont fictives.
+
+51
+00:03:39,568 --> 00:03:42,883
+La photo de la facture part chez Google pour la lecture :
+
+52
+00:03:42,923 --> 00:03:44,707
+il faudra le dire au boulanger.
+
+53
+00:03:44,747 --> 00:03:48,239
+Et le jeu de test est trop propre, on l'a écrit nous-mêmes :
+
+54
+00:03:48,279 --> 00:03:51,711
+il faut maintenant tester sur de vraies factures froissées.
+
+55
+00:03:52,171 --> 00:03:57,207
+Mercuriale lit, calcule et prévient. Le boulanger garde la main.

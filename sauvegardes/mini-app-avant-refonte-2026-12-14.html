@@ -1,0 +1,1224 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F3EF">
+<meta name="robots" content="noindex">
+<title>Mercuriale</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23FFC93C'/%3E%3Cpath d='M16 27V12M16 12c-2.7 0-4.3-1.6-4.3-4.3 2.7 0 4.3 1.6 4.3 4.3zm0 0c2.7 0 4.3-1.6 4.3-4.3-2.7 0-4.3 1.6-4.3 4.3zm0 6c-2.7 0-4.3-1.6-4.3-4.3 2.7 0 4.3 1.6 4.3 4.3zm0 0c2.7 0 4.3-1.6 4.3-4.3-2.7 0-4.3 1.6-4.3 4.3z' fill='none' stroke='%2317171C' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --encre:#17171C; --farine:#F4F3EF; --beurre:#FFC93C; --beurre-clair:#FFF3CF;
+  --framboise:#B81D51; --framboise-clair:#FDE7EE; --pistache:#12704A; --pistache-clair:#DFF5EA;
+  --myrtille:#4A5CF0; --myrtille-clair:#EDEFFE; --gris:#6B6B76; --gris-clair:#A3A3AD; --trait:#EEECE7;
+  --ombre:0 1px 2px rgba(23,23,28,.04),0 10px 28px rgba(23,23,28,.06);
+  --titre:'Bricolage Grotesque','Avenir Next',system-ui,sans-serif;
+  --texte:'Figtree','Avenir Next',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--farine);color:var(--encre);font-family:var(--texte);font-size:16px;line-height:1.35;-webkit-font-smoothing:antialiased}
+body{min-height:100dvh}
+a{color:inherit}
+button{font:inherit;color:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid var(--myrtille);outline-offset:2px}
+.app{max-width:430px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;position:relative}
+.ecran{flex:1 1 auto;padding:24px 20px 120px;display:flex;flex-direction:column;gap:18px;animation:entree .28s ease-out}
+@keyframes entree{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ecran{animation:none}*{transition:none!important}}
+.entete{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.marque{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:11px;background:var(--beurre);display:flex;align-items:center;justify-content:center}
+.nom-marque{font-family:var(--titre);font-size:19px;font-weight:700;letter-spacing:-.01em}
+.boulangerie{font-size:14px;font-weight:500;color:var(--gris)}
+h1{margin:0;font-family:var(--titre);font-size:36px;line-height:1.05;font-weight:800;letter-spacing:-.02em}
+h2{margin:0;padding:0 4px;font-size:20px;font-weight:700}
+.sous-titre{font-size:16px;color:var(--gris)}
+.ligne-maj{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--gris)}
+.bouton-rond{min-width:44px;min-height:44px;border:none;border-radius:22px;background:#fff;box-shadow:0 1px 2px rgba(23,23,28,.05),0 6px 16px rgba(23,23,28,.07);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none}
+.carte-noire{background:var(--encre);color:#fff;border-radius:28px;padding:22px;display:flex;flex-direction:column;gap:6px}
+.carte-noire .petit{font-size:15px;font-weight:500;color:#C4C4CE}
+.gros-chiffre{font-family:var(--titre);font-size:54px;line-height:1;font-weight:800;letter-spacing:-.03em;color:var(--beurre)}
+.carte{background:#fff;border-radius:24px;box-shadow:var(--ombre)}
+.liste{display:flex;flex-direction:column;padding:4px 0}
+.rang{display:flex;align-items:center;gap:12px;min-height:74px;padding:0 14px 0 16px;text-decoration:none;color:var(--encre);border:none;background:transparent;width:100%;text-align:left;cursor:pointer}
+.rang+.rang{border-top:1px solid var(--trait)}
+.tuile{flex:none;width:44px;height:44px;border-radius:14px;background:var(--beurre-clair);display:flex;align-items:center;justify-content:center}
+.rang-texte{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.rang-titre{font-size:17px;font-weight:600}
+.rang-sous{font-size:14px;color:var(--gris);font-variant-numeric:tabular-nums}
+.pastille{flex:none;display:inline-flex;align-items:center;gap:3px;padding:5px 10px 5px 8px;border-radius:999px;font-size:14px;font-weight:700;white-space:nowrap}
+.hausse{background:var(--framboise-clair);color:var(--framboise)}
+.baisse{background:var(--pistache-clair);color:var(--pistache)}
+.neutre{background:var(--farine);color:var(--gris);font-weight:600}
+.vide{padding:22px;text-align:center;color:var(--gris);font-size:15px}
+.nav-zone{position:fixed;left:0;right:0;bottom:0;padding:28px 16px calc(14px + env(safe-area-inset-bottom));pointer-events:none;background:linear-gradient(to bottom,rgba(244,243,239,0) 0,rgba(244,243,239,.92) 42%,var(--farine) 70%)}
+.nav{pointer-events:auto;max-width:398px;margin:0 auto;height:72px;border-radius:36px;background:rgba(255,255,255,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 1px 2px rgba(23,23,28,.05),0 12px 32px rgba(23,23,28,.12);padding:0 8px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.onglet{width:98px;height:56px;border-radius:28px;text-decoration:none;color:var(--gris);font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.onglet[aria-current="page"]{background:var(--farine);color:var(--encre);font-weight:700}
+.scanner{height:56px;padding:0 22px;border-radius:28px;background:var(--beurre);text-decoration:none;color:var(--encre);font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.barre-haut{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.barre-titre{display:flex;flex-direction:column;align-items:center;text-align:center}
+.barre-titre b{font-size:17px}
+.barre-titre span{font-size:13px;color:var(--gris)}
+.prix-geant{margin:0;font-family:var(--titre);font-size:46px;line-height:1;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+.prix-geant small{font-size:22px;font-weight:700}
+.section-carte{padding:22px;border-radius:28px;display:flex;flex-direction:column;gap:14px}
+.separe{border-top:1px solid var(--trait);padding-top:10px}
+.impact{font-size:18px;font-weight:700;color:var(--framboise)}
+.comparatif{padding:4px 16px}
+.comparatif .ligne{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+.comparatif .ligne+.ligne{border-top:1px solid var(--trait)}
+.etiquette{padding:3px 9px;border-radius:999px;font-size:13px;font-weight:700}
+.doutes{background:var(--myrtille-clair);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.doutes b{font-size:13px;letter-spacing:.06em;color:var(--myrtille)}
+.marche{padding:18px 18px 16px;border-radius:24px;display:flex;flex-direction:column;gap:12px}
+.marche-tete{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.marche-tete b{font-size:13px;letter-spacing:.06em;color:var(--gris)}
+.marche-tete span{font-size:13px;color:var(--gris-clair);white-space:nowrap}
+.marche-duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.marche-duo>div{border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.marche-duo .chiffre{font-family:var(--titre);font-size:28px;line-height:1.05;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.marche-duo .legende{font-size:13px;line-height:1.3;color:#55555F}
+.marche-verdict{margin:0;font-size:15px;line-height:1.45}
+.marche-source{margin:0;font-size:13px;color:var(--gris-clair)}
+.marche-prix{background:var(--farine);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.marche-prix-ligne{display:flex;justify-content:space-between;gap:12px}
+.marche-prix-ligne>span{display:flex;flex-direction:column;gap:1px}
+.marche-prix-ligne b{font-family:var(--titre);font-size:22px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.marche-prix .legende{font-size:13px;color:#55555F}
+.marche-ecart{font-size:15px;font-weight:700}
+.puces{display:flex;flex-wrap:wrap;gap:6px}
+.puce-marche{display:inline-flex;gap:6px;align-items:baseline;padding:6px 10px;border-radius:999px;background:var(--farine);font-size:13px;color:#55555F}
+.puce-marche b{font-size:14px;color:var(--encre);font-variant-numeric:tabular-nums}
+.marche-info{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px;color:#55555F;border-top:1px solid var(--trait);padding-top:10px}
+.marche-info b{color:var(--encre);font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.choix{display:flex;flex-direction:column;gap:10px}
+.bouton{min-height:58px;padding:0 20px;border:none;border-radius:29px;background:#fff;color:var(--encre);font-size:17px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:12px;text-align:left;box-shadow:0 1px 2px rgba(23,23,28,.04)}
+.bouton.principal{background:var(--beurre);font-weight:700}
+.bouton:disabled{opacity:.55;cursor:wait}
+.bouton .detail{display:block;font-size:13px;font-weight:600;color:var(--pistache)}
+.message{background:var(--farine);border-radius:18px;padding:14px 16px;font-size:15px;line-height:1.45;white-space:pre-line}
+.resultat-tuile{flex:none;width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center}
+.titre-resultat{margin:0;font-family:var(--titre);font-size:24px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.lien-texte{min-height:48px;border:none;background:transparent;font-size:16px;font-weight:600;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center}
+.segments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:18px;background:#E7E5DF}
+.segments button{min-height:44px;border:none;border-radius:14px;font-size:15px;cursor:pointer;background:transparent;color:#55555F;font-weight:600}
+.segments button[aria-pressed="true"]{background:#fff;color:var(--encre);font-weight:700;box-shadow:0 1px 3px rgba(23,23,28,.14)}
+.prix-droite{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.prix-droite b{font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.delta{font-size:13px;font-weight:700;white-space:nowrap}
+.alerte-erreur{background:var(--framboise-clair);color:var(--framboise);border-radius:18px;padding:14px 16px;font-size:15px;font-weight:600}
+.squelette{height:74px;margin:0 16px;border-radius:14px;background:linear-gradient(90deg,#efeee9 0%,#f7f6f2 50%,#efeee9 100%);background-size:200% 100%;animation:charge 1.2s linear infinite}
+.squelette+.squelette{margin-top:8px}
+@keyframes charge{to{background-position:-200% 0}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.note-demo{font-size:13px;color:var(--gris-clair);text-align:center}
+.scanner[aria-current="page"]{box-shadow:inset 0 0 0 2px var(--encre)}
+.grand-bouton{min-height:76px;padding:0 22px;border:none;border-radius:28px;font-size:18px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:14px;text-align:left;width:100%}
+.grand-bouton .detail{display:block;font-size:14px;font-weight:500;color:var(--gris)}
+.grand-bouton.jaune{background:var(--beurre);color:var(--encre)}
+.grand-bouton.blanc{background:#fff;color:var(--encre);box-shadow:var(--ombre)}
+.champ{display:flex;flex-direction:column;gap:6px}
+.champ label{font-size:14px;font-weight:600;padding:0 4px}
+.champ input{min-height:52px;border:1px solid #E2E0DA;border-radius:16px;background:#fff;padding:0 16px;font:inherit;font-size:16px;color:var(--encre)}
+.champ input:focus-visible{outline:3px solid var(--myrtille);outline-offset:1px}
+.apercu{display:flex;align-items:center;gap:14px;padding:14px;border-radius:24px}
+.apercu img{width:84px;height:110px;object-fit:cover;border-radius:14px;background:var(--farine);flex:none}
+.apercu .pdf{width:84px;height:110px;border-radius:14px;background:var(--framboise-clair);color:var(--framboise);font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;font-size:15px}
+.cache{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.zone-texte{min-height:64px;border:1px solid #E2E0DA;border-radius:16px;background:#fff;padding:12px 16px;font:inherit;font-size:16px;color:var(--encre);resize:vertical}
+.etiquette-champ{font-size:14px;font-weight:600;padding:0 4px;margin-bottom:-10px}
+.zone-depot{border:2px dashed #D9D5CB;border-radius:20px;padding:16px;text-align:center;font-size:13px;color:var(--gris)}
+@media (hover:none){.zone-depot{display:none}}
+body.depot-actif .app{outline:3px dashed var(--myrtille);outline-offset:-8px;border-radius:24px}
+/* Validation : corrections par ligne, sans rien taper de technique */
+.correction{display:flex;flex-direction:column;gap:8px;padding:10px 0 2px;flex:1 0 100%}
+.correction-titre{font-size:13px;font-weight:700;color:#55555F}
+.puces-choix{display:flex;flex-wrap:wrap;gap:6px}
+.puce-choix{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid #E2E0DA;background:#fff;font-size:14px;font-weight:600;cursor:pointer}
+.puce-choix[aria-pressed="true"]{background:var(--encre);border-color:var(--encre);color:#fff}
+.saisie-ligne{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.saisie-ligne input,.saisie-ligne select{min-height:44px;border:1px solid #E2E0DA;border-radius:14px;background:#fff;padding:0 12px;font:inherit;font-size:16px;color:var(--encre)}
+.saisie-ligne input{width:96px}
+.saisie-ligne label{font-size:14px;color:#55555F}
+.nouveau-prix{font-size:14px;font-weight:700;color:var(--pistache)}
+.info-bleue{background:var(--myrtille-clair);border-radius:18px;padding:12px 16px;display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.45}
+.info-bleue b{font-size:13px;letter-spacing:.06em;color:var(--myrtille)}
+.apercu-doc{border-radius:20px;overflow:hidden;background:#fff;box-shadow:var(--ombre)}
+.apercu-doc img{display:block;width:100%;height:auto}
+.apercu-doc iframe{display:block;width:100%;height:520px;border:0}
+.resume{background:var(--beurre-clair);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.resume b{font-size:13px;letter-spacing:.06em;color:#6B5200}
+.acces{display:flex;flex-direction:column;gap:14px;padding-top:12vh}
+</style>
+</head>
+<body>
+<div class="app">
+  <main id="ecran" class="ecran" aria-live="polite"></main>
+</div>
+<div class="nav-zone">
+  <nav class="nav" aria-label="Onglets">
+    <a class="onglet" href="#/" data-onglet="aujourdhui">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.2 12 4l8 7.2V19a1 1 0 0 1-1 1h-4v-5H9v5H5a1 1 0 0 1-1-1z"/></svg>
+      <span>Aujourd'hui</span>
+    </a>
+    <a class="scanner" id="lien-scanner" href="#/scanner" data-onglet="scanner">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a2 2 0 0 1 2-2h1.6l1.2-1.8h6.4L16.4 7H18a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.2"/></svg>
+      <span>Scanner</span>
+    </a>
+    <a class="onglet" href="#/prix" data-onglet="prix">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h6.2a1.5 1.5 0 0 1 1.06.44l6.8 6.8a1.5 1.5 0 0 1 0 2.12l-6.2 6.2a1.5 1.5 0 0 1-2.12 0l-6.8-6.8A1.5 1.5 0 0 1 4 11.7z"/><circle cx="8.5" cy="8.5" r="1.2"/></svg>
+      <span>Mes prix</span>
+    </a>
+  </nav>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // Adresses n8n (workflow « Mercuriale – factures et prix fournisseurs »)
+  var API = 'https://mercuriale.app.n8n.cloud/webhook/mercuriale/app';
+  var API_DECISION = 'https://mercuriale.app.n8n.cloud/webhook/mercuriale/app-decision';
+  var API_VALIDATION = 'https://mercuriale.app.n8n.cloud/webhook/mercuriale/app-validation';
+  var API_DOCUMENT = 'https://mercuriale.app.n8n.cloud/webhook/mercuriale/app-document';
+  var API_APERCU = 'https://mercuriale.app.n8n.cloud/webhook/mercuriale/app-apercu';
+  var BOULANGERIE = 'Fournil Varenne';
+  var TAILLE_MAX = 10 * 1024 * 1024; // n8n refuse au-delà de 10 Mo
+
+  // Clé d'accès de la boulangerie : donnée une fois dans le lien (?cle=…), gardée sur le téléphone, envoyée à chaque appel
+  var CLE = '';
+  try { CLE = localStorage.getItem('mercuriale_cle') || ''; } catch (e) { /* stockage bloqué : la clé reste dans le lien */ }
+  (function () {
+    var p = new URLSearchParams(location.search);
+    var c = p.get('cle');
+    if (!c) return;
+    CLE = c;
+    try { localStorage.setItem('mercuriale_cle', c); } catch (e) { /* rien */ }
+    p.delete('cle');
+    var reste = p.toString();
+    try { history.replaceState(null, '', location.pathname + (reste ? '?' + reste : '') + location.hash); } catch (e) { /* rien */ }
+  })();
+
+  // Chaque appel à Mercuriale envoie la clé dans un en-tête (jamais dans l'adresse).
+  // Si n8n refuse la clé (401 ou 403 : clé changée ou fausse), l'app l'oublie et redemande la nouvelle.
+  function appeler(url, options) {
+    options = options || {};
+    options.headers = { 'X-Cle-Boulangerie': CLE };
+    return fetch(url, options).then(function (r) {
+      if (r.status === 401 || r.status === 403) { cleRefusee(); throw new Error('cle'); }
+      return r;
+    });
+  }
+  function cleRefusee() {
+    CLE = '';
+    try { localStorage.removeItem('mercuriale_cle'); } catch (e) { /* rien */ }
+    etat.acces = true; etat.cleRefusee = true; etat.donnees = null; etat.erreur = null;
+    afficher();
+  }
+  // Réponse refusée par Mercuriale (fichier refusé, trop d'envois…) : on garde son message pour l'afficher
+  function verifier(r) {
+    if (r.ok) return r;
+    return r.json().catch(function () { return {}; }).then(function (rep) {
+      var e = new Error('HTTP ' + r.status); e.messageApp = rep && rep.message; throw e;
+    });
+  }
+
+  var etat = { validations: {}, corrections: {}, dates: {}, apercus: {}, donnees: null, erreur: null, chargement: false, filtre: 'tout', toutVoir: false, toutMarche: false,
+    resultats: {}, copie: false, changer: {}, acces: false, attenteJusqua: 0,
+    scan: { type: 'Facture', fournisseur: '', fichier: null, apercu: null, statut: 'choix', erreur: null } };
+  var ecran = document.getElementById('ecran');
+
+  // ---------- Outils ----------
+  function el(tag, attrs) {
+    var n = document.createElement(tag);
+    attrs = attrs || {};
+    Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v === null || v === undefined || v === false) return;
+      if (k === 'texte') n.textContent = v;
+      else if (k === 'classe') n.className = v;
+      else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? '' : v);
+    });
+    for (var i = 2; i < arguments.length; i++) ajouter(n, arguments[i]);
+    return n;
+  }
+  function ajouter(parent, enfant) {
+    if (enfant === null || enfant === undefined || enfant === false) return;
+    if (Array.isArray(enfant)) { enfant.forEach(function (e) { ajouter(parent, e); }); return; }
+    parent.appendChild(typeof enfant === 'string' ? document.createTextNode(enfant) : enfant);
+  }
+  var NS = 'http://www.w3.org/2000/svg';
+  function icone(d, taille, couleur, epaisseur) {
+    var s = document.createElementNS(NS, 'svg');
+    s.setAttribute('width', taille || 24); s.setAttribute('height', taille || 24);
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none');
+    s.setAttribute('stroke', couleur || 'currentColor'); s.setAttribute('stroke-width', epaisseur || 2);
+    s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round');
+    s.setAttribute('aria-hidden', 'true');
+    String(d).split(' M').forEach(function (part, i) {
+      var p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', (i ? 'M' : '') + part);
+      s.appendChild(p);
+    });
+    return s;
+  }
+  var ICONES = {
+    beurre: 'M5.5 8h13A2.5 2.5 0 0 1 21 10.5v4a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 14.5v-4A2.5 2.5 0 0 1 5.5 8z M9 8v9',
+    farine: 'M12 21V8.5 M12 8.5c-2.2 0-3.5-1.3-3.5-3.5 2.2 0 3.5 1.3 3.5 3.5z M12 8.5c2.2 0 3.5-1.3 3.5-3.5-2.2 0-3.5 1.3-3.5 3.5z M12 13.5c-2.2 0-3.5-1.3-3.5-3.5 2.2 0 3.5 1.3 3.5 3.5z M12 13.5c2.2 0 3.5-1.3 3.5-3.5-2.2 0-3.5 1.3-3.5 3.5z M12 18.5c-2.2 0-3.5-1.3-3.5-3.5 2.2 0 3.5 1.3 3.5 3.5z M12 18.5c2.2 0 3.5-1.3 3.5-3.5-2.2 0-3.5 1.3-3.5 3.5z',
+    sucre: 'M12 3l8 4.5v9L12 21l-8-4.5v-9z M4 7.5l8 4.5 8-4.5 M12 12v9',
+    creme: 'M9.5 3h5v3l2.5 3.5V19a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9.5L9.5 6z M7 13h10',
+    oeufs: 'M12 3c3.5 0 6.5 5.5 6.5 10a6.5 6.5 0 0 1-13 0C5.5 8.5 8.5 3 12 3z',
+    chocolat: 'M7.5 3h9A2.5 2.5 0 0 1 19 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18.5v-13A2.5 2.5 0 0 1 7.5 3z M5 9h14 M5 15h14 M12 3v18',
+    lait: 'M8 3h8 M9 3v3l-2 3v10a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9l-2-3V3 M7 12h10',
+    defaut: 'M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z M3 7.5l9 4.5 9-4.5 M12 12v9'
+  };
+  function iconeProduit(nom) {
+    var n = String(nom || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    if (n.indexOf('beurre') > -1) return ICONES.beurre;
+    if (n.indexOf('farine') > -1) return ICONES.farine;
+    if (n.indexOf('sucre') > -1) return ICONES.sucre;
+    if (n.indexOf('creme') > -1) return ICONES.creme;
+    if (n.indexOf('oeuf') > -1 || n.indexOf('œuf') > -1) return ICONES.oeufs;
+    if (n.indexOf('chocolat') > -1) return ICONES.chocolat;
+    if (n.indexOf('lait') > -1) return ICONES.lait;
+    return ICONES.defaut;
+  }
+  var FLECHE_HAUT = 'M7 17 17 7 M9 7h8v8';
+  var FLECHE_BAS = 'm7 7 10 10 M17 9v8H9';
+  var CHEVRON = 'm9 6 6 6-6 6';
+  var RETOUR = 'm15 6-6 6 6 6';
+  var ICONE_NEGO = 'M20 11.5a7.5 7.5 0 0 1-11.2 6.5L4.5 19.5l1.4-4A7.5 7.5 0 1 1 20 11.5z';
+  var ICONE_CHANGER = 'M4 8h13 M14 4.5 17.5 8 14 11.5 M20 16H7 M10 12.5 6.5 16l3.5 3.5';
+  var ICONE_GARDER = 'M12 20s-7-4.4-7-9.6A4 4 0 0 1 12 8a4 4 0 0 1 7 2.4C19 15.6 12 20 12 20z';
+  var ICONE_ACTUALISER = 'M20 11a8 8 0 1 0-2.3 5.7 M20 4v7h-7';
+
+  function eur(n, d) { return Number(n).toFixed(d === undefined ? 2 : d).replace('.', ',') + ' €'; }
+  function eur0(n) { return Math.round(Number(n)).toLocaleString('fr-FR') + ' €'; }
+  function nb(n) { return String(n).replace('.', ','); }
+  function signe(n) { n = Number(n); return (n > 0 ? '+' : n < 0 ? '−' : '') + nb(Math.abs(n)) + ' %'; }
+
+  // Marché français : séries INSEE (mensuelles). Tous les chiffres sont calculés par n8n ; ici, des phrases fixes.
+  function prixU(n, u) { return eur(n) + '/' + unite(u); }
+  function puce(lib, v) { return v === null || v === undefined ? null : el('span', { classe: 'puce-marche' }, el('span', { texte: lib }), el('b', { style: Number(v) >= 1 ? 'color:#B81D51' : Number(v) <= -1 ? 'color:#12704A' : '', texte: signe(v) })); }
+  function blocMarche(a, hausse) {
+    var m = a.marche_france;
+    if (!m) return null;
+    var r = a.marche_au_rythme;
+    var u = a.unite;
+    var evoComparable = r ? Number(r.evolution_marche) : Number(m.evolution_3_mois);
+    var periode = r ? (r.mois_compares === 1 ? 'sur le dernier mois connu' : 'sur les ' + r.mois_compares + ' derniers mois connus') : 'sur 3 mois';
+    var ecartFort = r && Number(r.ecart_points) >= 3;
+    var phrases = [];
+    if (hausse && ecartFort) phrases.push('Sur une durée comparable, le marché a bougé de ' + signe(evoComparable) + ', ' + court(a.fournisseur) + ' de ' + signe(a.variation_pct) + '. L\'écart n\'est pas expliqué par le marché : c\'est un argument pour négocier.');
+    else if (hausse) phrases.push('Cette hausse suit à peu près le marché (' + signe(evoComparable) + ' ' + periode + ').');
+    else phrases.push('Votre prix est stable. Le marché est à ' + signe(evoComparable) + ' ' + periode + '.');
+    var am = m.amont;
+    if (am && Number(am.evolution_3_mois) >= 5) phrases.push('Attention : le ' + am.indice.toLowerCase() + ' a pris ' + signe(am.evolution_3_mois) + ' en 3 mois (' + signe(am.evolution_1_an) + ' sur un an). Le prix ' + m.de + ' suit en général avec quelques mois de retard : d\'autres hausses sont probables.');
+    else if (am && Number(am.evolution_1_an) <= -5) phrases.push('Côté matière première, le ' + am.indice.toLowerCase() + ' est à ' + signe(am.evolution_1_an) + ' sur un an : rien ne pousse le prix ' + m.de + ' vers le haut.');
+    if (m.approximatif) phrases.push('Pas d\'indice précis pour ce produit : la comparaison se fait avec l\'ensemble des produits alimentaires.');
+
+    var section = el('section', { classe: 'carte marche', 'aria-label': 'Marché français' },
+      el('div', { classe: 'marche-tete' }, el('b', { texte: 'MARCHÉ FRANÇAIS · ' + m.indice.toUpperCase() }), el('span', { texte: 'INSEE · ' + m.mois })),
+      el('div', { classe: 'marche-duo' },
+        el('div', { style: hausse ? 'background:var(--framboise-clair)' : 'background:var(--farine)' },
+          el('span', { classe: 'chiffre', style: hausse ? 'color:#B81D51' : '', texte: hausse ? signe(a.variation_pct) : 'stable' }),
+          el('span', { classe: 'legende', texte: 'chez ' + court(a.fournisseur) + (a.date_ancien_prix ? ', depuis ' + moisDe(a.date_ancien_prix) : '') })),
+        el('div', { style: evoComparable >= 1 ? 'background:var(--framboise-clair)' : evoComparable <= -1 ? 'background:var(--pistache-clair)' : 'background:var(--farine)' },
+          el('span', { classe: 'chiffre', style: evoComparable >= 1 ? 'color:#B81D51' : evoComparable <= -1 ? 'color:#12704A' : '', texte: signe(evoComparable) }),
+          el('span', { classe: 'legende', texte: 'le marché, ' + periode }))));
+    if (r && Number(r.prix_kg) > 0) {
+      var cher = Number(r.ecart_kg) >= 0.01;
+      section.appendChild(el('div', { classe: 'marche-prix' },
+        el('div', { classe: 'marche-prix-ligne' },
+          el('span', null, el('span', { classe: 'legende', texte: 'Au rythme du marché' }), el('b', { texte: '≈ ' + prixU(r.prix_kg, u) })),
+          el('span', { style: 'text-align:right' }, el('span', { classe: 'legende', texte: 'Facturé' }), el('b', { texte: prixU(a.nouveau_prix, u) }))),
+        el('span', { classe: 'marche-ecart', style: cher && ecartFort ? 'color:#B81D51' : cher ? 'color:#55555F' : 'color:#12704A', texte: cher && ecartFort ? prixU(r.ecart_kg, u) + ' de plus que le marché' : cher ? prixU(r.ecart_kg, u) + ' au-dessus, dans la marge du marché' : 'Dans le prix du marché' })));
+    }
+    section.appendChild(el('div', { classe: 'puces' }, puce('1 mois', m.evolution_1_mois), puce('3 mois', m.evolution_3_mois), puce('1 an', m.evolution_1_an)));
+    if (am) section.appendChild(el('div', { classe: 'marche-info' }, el('span', { texte: 'Matière première · ' + am.indice }), el('b', { texte: signe(am.evolution_3_mois) + ' en 3 mois · ' + signe(am.evolution_1_an) + ' sur 1 an' })));
+    if (m.cours) section.appendChild(el('div', { classe: 'marche-info' }, el('span', { texte: m.cours.libelle }), el('b', { texte: eur(m.cours.prix_kg) + '/kg' })));
+    if (m.prix_kg) section.appendChild(el('div', { classe: 'marche-info' }, el('span', { texte: 'Prix moyen en magasin en France' }), el('b', { texte: eur(m.prix_kg) + '/kg' })));
+    section.appendChild(el('p', { classe: 'marche-verdict', texte: phrases.join(' ') }));
+    section.appendChild(el('p', { classe: 'marche-source', texte: (r ? 'Prix « au rythme du marché » : votre ancien prix (' + prixU(a.ancien_prix, u) + ' ' + moisDe(a.date_ancien_prix) + ') × l\'évolution de l\'indice. ' : '') + 'Source : ' + m.source + '. Publié avec environ deux mois de retard.' }));
+    return section;
+  }
+
+  // Écran Mes prix : vue d'ensemble des prix en France
+  function blocVueMarche(v) {
+    if (!v || !v.lignes || !v.lignes.length) return [];
+    var fleche = { hausse: '↗ ', baisse: '↘ ', stable: '' };
+    // Par défaut, seulement ce qui bouge vraiment (plus de 2 % sur 3 mois) ; le reste derrière un bouton
+    var fortes = v.lignes.filter(function (l) { return Math.abs(Number(l.evolution_3_mois) || 0) >= 2; })
+      .sort(function (a, b) { return Math.abs(b.evolution_3_mois) - Math.abs(a.evolution_3_mois); }).slice(0, 5);
+    var montrees = etat.toutMarche || !fortes.length ? v.lignes : fortes;
+    var liste = el('div', { classe: 'carte liste' }, montrees.map(function (l) {
+      var sous = '1 an ' + signe(l.evolution_1_an) + (l.prix_kg ? ' · ' + eur(l.prix_kg) + '/kg, ' + String(l.prix_libelle).replace('espagne', 'Espagne') : '');
+      var t = l.tendance || 'stable';
+      return el('div', { classe: 'rang', style: 'min-height:60px;cursor:default' },
+        el('span', { classe: 'rang-texte' }, el('span', { classe: 'rang-titre', style: 'font-size:16px', texte: l.libelle }), el('span', { classe: 'rang-sous', style: 'font-size:13px', texte: sous })),
+        el('span', { classe: 'prix-droite' },
+          el('b', { style: 'font-size:15px;' + (t === 'hausse' ? 'color:#B81D51' : t === 'baisse' ? 'color:#12704A' : ''), texte: l.evolution_3_mois === null ? '—' : fleche[t] + signe(l.evolution_3_mois) }),
+          el('span', { classe: 'delta', style: 'color:#6B6B76;font-weight:500', texte: 'sur 3 mois' })));
+    }));
+    var blocs = [el('div', { style: 'display:flex;flex-direction:column;gap:2px;margin-top:8px' }, el('h2', { texte: 'Le marché en France' }), el('span', { classe: 'sous-titre', style: 'font-size:14px;padding:0 4px', texte: (montrees === fortes ? 'Ce qui bouge le plus sur 3 mois' : 'Évolution des prix des achats d\'une boulangerie') + ', ' + v.lignes[0].mois + '.' })), liste];
+    if (montrees.length < v.lignes.length) blocs.push(el('button', { type: 'button', classe: 'lien-texte', style: 'margin-top:-8px', onclick: function () { etat.toutMarche = true; afficher(); } }, 'Voir les ' + v.lignes.length + ' familles de produits'));
+    (v.reperes || []).forEach(function (r) {
+      blocs.push(el('div', { classe: 'carte marche-info', style: 'padding:16px 18px;border-radius:20px;border:none' },
+        el('span', { texte: r.libelle + ' (' + r.mois + ')' }),
+        el('b', { texte: eur(r.prix_kg) + '/kg · ' + eur(r.prix_kg / 4) + ' les 250 g' })));
+    });
+    blocs.push(el('p', { classe: 'note-demo', style: 'margin:0', texte: 'Sources : ' + v.sources + '. Ce sont des tendances : il n\'existe pas de prix public au kilo pour la plupart des produits vendus aux pros.' }));
+    return blocs;
+  }
+  function unite(u) { return u === 'unite' ? 'unité' : u; }
+  function dateFr(s) { return s ? String(s).slice(0, 10).split('-').reverse().join('/') : ''; }
+  function moisDe(s) {
+    if (!s) return '';
+    var m = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    var p = String(s).slice(0, 10).split('-');
+    return 'le ' + Number(p[2]) + ' ' + m[Number(p[1]) - 1];
+  }
+  function court(nom) { return String(nom || '').replace(/^(Grossiste|Crèmerie du|Crèmerie|Moulins de la|Moulin de|Cash Pro)\s+/i, ''); }
+  // « Beurre de tourage 82 % », « Farine T65 » → « Beurre de tourage et farine T65 »
+  function listeNaturelle(noms) {
+    var n = noms.map(function (x, i) {
+      var s = String(x).replace(/\s+\d+([.,]\d+)?\s*%.*$/, '').replace(/\s+UHT\b/i, '').trim();
+      return i === 0 ? s : s.charAt(0).toLowerCase() + s.slice(1);
+    });
+    if (!n.length) return '';
+    if (n.length === 1) return n[0];
+    return n.slice(0, -1).join(', ') + ' et ' + n[n.length - 1];
+  }
+
+  // ---------- Données ----------
+  function charger(silencieux) {
+    if (etat.chargement) return;
+    if (!CLE) { etat.acces = true; afficher(); return; }
+    etat.chargement = true;
+    if (!silencieux) { etat.erreur = null; afficher(); }
+    appeler(API, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) {
+        if (d && d.acces_refuse) { etat.acces = true; etat.donnees = null; return; }
+        etat.acces = false; etat.donnees = d; etat.erreur = null; etat.majA = new Date();
+      })
+      .catch(function (e) { if (e && e.message === 'cle') return; etat.erreur = 'Impossible de joindre Mercuriale. Vérifiez la connexion, puis réessayez.'; })
+      .then(function () { etat.chargement = false; afficher(); });
+  }
+  // Rafraîchissement : toutes les 10 s pendant 3 minutes après un envoi ou une validation, sinon toutes les minutes
+  function attendreDuNouveau() { etat.attenteJusqua = Date.now() + 3 * 60 * 1000; }
+  (function boucle() {
+    var actif = Date.now() < etat.attenteJusqua;
+    setTimeout(function () {
+      if (!document.hidden && route().nom === 'aujourdhui') charger(true);
+      boucle();
+    }, actif ? 10000 : 60000);
+  })();
+
+  function envoyerDecision(alerte, choix, bouton, changer) {
+    var boutons = ecran.querySelectorAll('.choix .bouton');
+    Array.prototype.forEach.call(boutons, function (b) { b.disabled = true; });
+    if (bouton) bouton.setAttribute('aria-busy', 'true');
+    var corps = new URLSearchParams();
+    corps.set('alerte_id', alerte.id);
+    corps.set('choix', choix);
+    corps.set('produit', alerte.produit);
+    corps.set('fournisseur', alerte.fournisseur);
+    if (changer) corps.set('changer', 'true');
+    appeler(API_DECISION, { method: 'POST', body: corps })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (rep) {
+        if (rep && rep.deja_decidee) {
+          // Décision déjà prise ailleurs (e-mail ou autre téléphone) : on n'enregistre pas une seconde fois
+          var zoneDeja = ecran.querySelector('[data-erreur]');
+          if (zoneDeja) { zoneDeja.textContent = 'Cette alerte a déjà été décidée' + (rep.choix ? ' (« ' + rep.choix + ' »)' : '') + '. Rien n\'a été enregistré une seconde fois.'; zoneDeja.hidden = false; }
+          charger(true);
+          return;
+        }
+        etat.resultats[alerte.id] = { choix: choix, alerte: alerte };
+        delete etat.changer[alerte.id];
+        etat.copie = false;
+        afficher();
+        charger(true);
+      })
+      .catch(function () {
+        Array.prototype.forEach.call(boutons, function (b) { b.disabled = false; });
+        var zone = ecran.querySelector('[data-erreur]');
+        if (zone) { zone.textContent = 'La décision n\'a pas pu être enregistrée. Réessayez.'; zone.hidden = false; }
+      });
+  }
+
+  // ---------- Écrans ----------
+  function entete() {
+    return el('div', { classe: 'entete' },
+      el('div', { classe: 'marque' },
+        el('span', { classe: 'logo', 'aria-hidden': 'true' }, icone(ICONES.farine, 20, '#17171C')),
+        el('span', { classe: 'nom-marque', texte: 'Mercuriale' })),
+      el('span', { classe: 'boulangerie', texte: BOULANGERIE }));
+  }
+
+  function ligneMaj() {
+    var heure = etat.majA ? etat.majA.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+    var libelle = etat.chargement ? 'Mise à jour en cours' : 'Actualiser' + (heure ? ' (dernière mise à jour à ' + heure + ')' : '');
+    return el('div', { classe: 'ligne-maj' },
+      el('button', { type: 'button', classe: 'bouton-rond', 'aria-label': libelle, title: libelle, style: etat.chargement ? 'opacity:.5' : null, onclick: function () { charger(); } }, icone(ICONE_ACTUALISER, 20, '#17171C')));
+  }
+
+  function squelettes(n) {
+    var c = el('div', { classe: 'carte liste', 'aria-busy': 'true' }, el('span', { classe: 'sr', texte: 'Chargement' }));
+    for (var i = 0; i < n; i++) c.appendChild(el('div', { classe: 'squelette', style: i === 0 ? 'margin-top:8px' : (i === n - 1 ? 'margin-bottom:8px' : '') }));
+    return c;
+  }
+
+  // Pastille en euros par mois : ce que coûte la hausse, ou ce qu'on gagnerait ailleurs (plus de % ambigus)
+  function pastilleAlerte(a) {
+    if (Number(a.variation_pct) > 0 && Number(a.impact_mensuel) > 0) {
+      return el('span', { classe: 'pastille hausse' }, icone(FLECHE_HAUT, 14, '#B81D51', 2.6), '+' + eur0(a.impact_mensuel) + '/mois', el('span', { classe: 'sr', texte: ' de hausse' }));
+    }
+    if (Number(a.economie_mensuelle) > 0) {
+      return el('span', { classe: 'pastille baisse' }, eur0(a.economie_mensuelle) + '/mois', el('span', { classe: 'sr', texte: ' à gagner chez un autre fournisseur' }));
+    }
+    if (a.ecart_pct) return el('span', { classe: 'pastille baisse', texte: signe(-a.ecart_pct) + ' ailleurs' });
+    return null;
+  }
+
+  function sousTitreAlerte(a) {
+    var u = unite(a.unite);
+    if (Number(a.variation_pct) > 0 && a.ancien_prix !== null) {
+      return nb(Number(a.ancien_prix).toFixed(2)) + ' → ' + nb(Number(a.nouveau_prix).toFixed(2)) + ' €/' + u + ' · ' + signe(a.variation_pct);
+    }
+    if (a.fournisseur_moins_cher) return 'Moins cher chez ' + court(a.fournisseur_moins_cher) + ' : ' + nb(Number(a.prix_moins_cher).toFixed(2)) + ' €/' + u;
+    return nb(Number(a.nouveau_prix).toFixed(2)) + ' €/' + u;
+  }
+
+  // ---------- Validation de la lecture, dans l'app ----------
+  var GENRE_MESSAGE = { doublon: 'Déjà enregistré', illisible: 'Lecture impossible' };
+  function blocsInfos(d) {
+    return (d.infos || []).map(function (m) {
+      return el('div', { classe: 'doutes', role: 'status' },
+        el('b', { texte: (GENRE_MESSAGE[m.genre] || 'Message').toUpperCase() }),
+        el('span', { style: 'font-size:15px;line-height:1.45', texte: m.message || '' }),
+        el('button', { type: 'button', classe: 'lien-texte', style: 'min-height:40px;justify-content:flex-start;padding:0', onclick: function (e) { e.currentTarget.disabled = true; repondre(m.id, 'vu').then(function () { charger(true); }, function () { charger(true); }); } }, 'OK, compris'));
+    });
+  }
+  function blocsAValider(d) {
+    var liste = d.a_valider || [];
+    if (!liste.length) return [];
+    return [el('section', { 'aria-label': 'À valider', style: 'display:flex;flex-direction:column;gap:10px' },
+      el('h2', { texte: 'À valider (' + liste.length + ')' }),
+      el('span', { classe: 'sous-titre', style: 'font-size:14px;padding:0 4px;margin-top:-6px', texte: liste.length > 1 ? 'Rangés par date : les plus anciens d\'abord.' : 'Vérifiez ce que Mercuriale a lu.' }),
+      el('div', { classe: 'carte liste' }, liste.map(function (v) {
+        var sous = (v.type_document === 'facture' ? 'Facture' : 'Tarif') + (v.numero_document ? ' n° ' + v.numero_document : '') + ' · ' + dateFr(v.date_document) + ' · ' + v.nb_lignes + ' ligne' + (v.nb_lignes > 1 ? 's' : '') + (v.source === 'email' ? ' · reçu par e-mail' : '');
+        var pastille = v.attendre ? el('span', { classe: 'pastille neutre', texte: 'en attente' })
+          : v.qualite_image && v.qualite_image !== 'nette' ? el('span', { classe: 'pastille hausse', texte: 'photo floue' })
+          : v.nb_doutes ? el('span', { classe: 'pastille hausse', texte: v.nb_doutes + ' à vérifier' }) : el('span', { classe: 'pastille baisse', texte: 'lisible' });
+        return el('a', { classe: 'rang', href: '#/valider/' + v.id },
+          el('span', { classe: 'tuile', style: 'background:' + (v.nb_doutes ? 'var(--framboise-clair)' : 'var(--beurre-clair)'), 'aria-hidden': 'true' }, icone(ICONE_IMPORT, 22, '#17171C')),
+          el('span', { classe: 'rang-texte' }, el('span', { classe: 'rang-titre', style: 'font-size:16px', texte: v.fournisseur || 'Fournisseur inconnu' }), el('span', { classe: 'rang-sous', style: 'font-size:13px', texte: sous })),
+          pastille,
+          icone(CHEVRON, 18, '#A3A3AD', 2.4));
+      })))];
+  }
+  function repondre(id, reponse, extra) {
+    var corps = new URLSearchParams();
+    corps.set('id', id); corps.set('reponse', reponse);
+    if (extra && extra.corrections && extra.corrections.length) corps.set('corrections', JSON.stringify(extra.corrections));
+    if (extra && extra.date_document) corps.set('date_document', extra.date_document);
+    return appeler(API_VALIDATION, { method: 'POST', body: corps }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  }
+
+  // Corrections d'une ligne, en quelques touches : formats courants en puces, ou poids/volume + unité, montant, « pas un produit »
+  var FORMATS = [['Sac 25 kg', 25, 'kg'], ['Plaque 2 kg', 2, 'kg'], ['Bidon 10 L', 10, 'L'], ['Brique 1 L', 1, 'L'], ['1 kg', 1, 'kg'], ['À la pièce', null, 'piece']];
+  var VERS_KG = { kg: 1, g: 0.001, L: 1, cL: 0.01, mL: 0.001 };
+  function prixApresCorrection(l, c) {
+    if (!c || c.ignorer) return null;
+    var q = Number(l.quantite), n = Number(l.nb_unites_par_colis) || 1;
+    var mt = c.montant_ht !== undefined && c.montant_ht !== '' ? Number(String(c.montant_ht).replace(',', '.')) : Number(l.montant_ht);
+    var base = c.unite === 'piece' ? 1 : (Number(String(c.contenance || '').replace(',', '.')) > 0 && VERS_KG[c.unite] ? Number(String(c.contenance).replace(',', '.')) * VERS_KG[c.unite] : null);
+    if (base === null && c.montant_ht === undefined) return null;
+    if (base === null) base = l.unite_base === 'unite' ? 1 : (Number(l.poids_ou_volume_unitaire) > 0 ? Number(l.poids_ou_volume_unitaire) * (VERS_KG[{ g: 'g', kg: 'kg', l: 'L', cl: 'cL', ml: 'mL' }[String(l.unite_contenance || '').toLowerCase()]] || 1) : null);
+    if (!base) return null;
+    var p = q > 0 && isFinite(mt) ? mt / (q * base * n) : Number(l.prix_unitaire_ht) / (base * n);
+    return isFinite(p) && p > 0 ? { prix: p, unite: c.unite === 'piece' ? 'unite' : (c.unite === 'kg' || c.unite === 'g' ? 'kg' : c.unite ? 'L' : l.unite_base) } : null;
+  }
+  function blocCorrection(id, l) {
+    var toutes = etat.corrections[id] = etat.corrections[id] || {};
+    var c = toutes[l.i];
+    var maj = function (valeurs) { toutes[l.i] = Object.assign({}, toutes[l.i] || {}, valeurs); afficher(); };
+    var motif = String(l.motif_doute || '');
+    var besoinContenance = /contenance|incalculable|unité/.test(motif);
+    var besoinMontant = /montant|illisible/.test(motif);
+    var bloc = el('div', { classe: 'correction' });
+    if (c && c.ignorer) {
+      bloc.appendChild(el('span', { classe: 'nouveau-prix', style: 'color:#55555F', texte: 'Cette ligne ne sera pas enregistrée.' }));
+      bloc.appendChild(el('button', { type: 'button', classe: 'puce-choix', style: 'align-self:flex-start', onclick: function () { delete toutes[l.i]; afficher(); } }, 'Annuler'));
+      return bloc;
+    }
+    if (besoinContenance || !besoinMontant) {
+      bloc.appendChild(el('span', { classe: 'correction-titre', texte: 'Combien contient une unité ?' }));
+      bloc.appendChild(el('div', { classe: 'puces-choix', role: 'group', 'aria-label': 'Formats courants' }, FORMATS.map(function (f) {
+        var actif = c && (f[2] === 'piece' ? c.unite === 'piece' : Number(c.contenance) === f[1] && c.unite === f[2]);
+        return el('button', { type: 'button', classe: 'puce-choix', 'aria-pressed': actif ? 'true' : 'false', onclick: function () { maj({ contenance: f[1], unite: f[2] }); } }, f[0]);
+      })));
+      var champ = 'cont-' + id + '-' + l.i;
+      bloc.appendChild(el('div', { classe: 'saisie-ligne' },
+        el('label', { for: champ, texte: 'Autre :' }),
+        el('input', { id: champ, type: 'text', inputmode: 'decimal', placeholder: '5', value: c && c.unite !== 'piece' && c.contenance ? String(c.contenance).replace('.', ',') : '', onchange: function (e) { maj({ contenance: e.target.value, unite: (c && c.unite && c.unite !== 'piece') ? c.unite : 'kg' }); } }),
+        el('select', { 'aria-label': 'Unité', onchange: function (e) { maj({ unite: e.target.value }); } }, ['kg', 'g', 'L', 'cL', 'mL'].map(function (u) {
+          return el('option', { value: u, selected: c && c.unite === u ? true : null }, u);
+        }))));
+    }
+    if (besoinMontant) {
+      var champM = 'mt-' + id + '-' + l.i;
+      bloc.appendChild(el('div', { classe: 'saisie-ligne' },
+        el('label', { for: champM, texte: 'Montant HT imprimé :' }),
+        el('input', { id: champM, type: 'text', inputmode: 'decimal', style: 'width:110px', placeholder: l.montant_ht !== null && l.montant_ht !== undefined ? nb(l.montant_ht) : '0,00', value: c && c.montant_ht !== undefined ? String(c.montant_ht).replace('.', ',') : '', onchange: function (e) { maj({ montant_ht: e.target.value.replace(',', '.') }); } }),
+        el('span', { texte: '€' })));
+    }
+    var apres = prixApresCorrection(l, c);
+    if (apres) bloc.appendChild(el('span', { classe: 'nouveau-prix', texte: '→ ' + nb(apres.prix.toFixed(2)) + ' €/' + unite(apres.unite) + ' (recalculé par Mercuriale à la validation)' }));
+    bloc.appendChild(el('button', { type: 'button', classe: 'lien-texte', style: 'min-height:40px;justify-content:flex-start;padding:0;font-size:14px;color:#6B6B76', onclick: function () { toutes[l.i] = { ignorer: true }; afficher(); } }, 'Ce n\'est pas un produit (livraison, consigne…) : l\'ignorer'));
+    return bloc;
+  }
+  function correctionsAEnvoyer(id) {
+    var toutes = etat.corrections[id] || {};
+    return Object.keys(toutes).map(function (i) {
+      var c = toutes[i];
+      if (c.ignorer) return { i: Number(i), ignorer: true };
+      var x = { i: Number(i) };
+      if (c.unite === 'piece') x.unite = 'piece';
+      else if (Number(String(c.contenance || '').replace(',', '.')) > 0) { x.contenance = Number(String(c.contenance).replace(',', '.')); x.unite = c.unite || 'kg'; }
+      if (c.montant_ht !== undefined && c.montant_ht !== '' && isFinite(Number(c.montant_ht))) x.montant_ht = Number(c.montant_ht);
+      return x;
+    }).filter(function (x) { return x.ignorer || x.unite || x.montant_ht !== undefined; });
+  }
+
+  // Aperçu de la photo ou du PDF envoyé, chargé seulement quand on le demande
+  function basculerApercu(id) {
+    var a = etat.apercus[id];
+    if (a && a.statut !== 'erreur') { a.ouvert = !a.ouvert; afficher(); return; }
+    etat.apercus[id] = { statut: 'charge', ouvert: true }; afficher();
+    appeler(API_APERCU + '?id=' + encodeURIComponent(id), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (rep) {
+        if (!rep || !rep.ok || !rep.donnees) { etat.apercus[id] = { statut: 'absent', ouvert: true }; return; }
+        var bin = atob(rep.donnees), octets = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) octets[i] = bin.charCodeAt(i);
+        var url = URL.createObjectURL(new Blob([octets], { type: rep.mime || 'application/octet-stream' }));
+        etat.apercus[id] = { statut: 'ok', ouvert: true, url: url, pdf: /pdf/.test(rep.mime || '') };
+      })
+      .catch(function () { etat.apercus[id] = { statut: 'erreur', ouvert: true }; })
+      .then(afficher);
+  }
+  function blocApercu(id) {
+    var a = etat.apercus[id];
+    var bouton = el('button', { type: 'button', classe: 'bouton', style: 'justify-content:center;min-height:50px', 'aria-expanded': a && a.ouvert ? 'true' : 'false', onclick: function () { basculerApercu(id); } },
+      icone(ICONE_PHOTO, 20, '#17171C'), a && a.ouvert ? 'Masquer le document' : 'Voir le document envoyé');
+    if (!a || !a.ouvert) return [bouton];
+    var corps = a.statut === 'charge' ? el('div', { classe: 'squelette', style: 'height:220px;margin:0' })
+      : a.statut === 'ok' ? el('div', { classe: 'apercu-doc' }, a.pdf ? [el('iframe', { src: a.url, title: 'Document envoyé' }), el('a', { classe: 'lien-texte', href: a.url, target: '_blank', rel: 'noopener' }, 'Ouvrir le PDF en grand')] : el('a', { href: a.url, target: '_blank', rel: 'noopener', 'aria-label': 'Ouvrir la photo en grand' }, el('img', { src: a.url, alt: 'Photo du document envoyé' })))
+      : el('div', { classe: 'carte vide', texte: a.statut === 'absent' ? 'Aperçu indisponible pour ce document (envoyé avant la mise à jour, ou trop lourd).' : 'L\'aperçu n\'a pas pu être chargé.' });
+    return [bouton, corps];
+  }
+
+  function ecranValider(id) {
+    var d = etat.donnees;
+    var retour = el('a', { classe: 'bouton-rond', href: '#/', 'aria-label': 'Retour' }, icone(RETOUR, 22, '#17171C', 2.4));
+    var fait = etat.validations[id];
+    var v = d && (d.a_valider || []).filter(function (x) { return String(x.id) === String(id); })[0];
+    if (fait && fait.statut !== 'envoi') {
+      var ok = fait.statut === 'validee';
+      var titre = fait.expiree ? 'Lecture expirée' : fait.deja ? 'Déjà traité' : ok ? 'Lecture validée' : 'Lecture refusée';
+      var texte = fait.expiree ? 'Ce document attendait depuis plus de 7 jours. Renvoyez-le depuis le Scanner.'
+        : fait.deja ? 'Ce document a déjà été validé ou refusé. Rien n\'a été fait une seconde fois.'
+        : ok ? 'Mercuriale enregistre les prix et les compare. S\'il y a une hausse, elle apparaît dans Aujourd\'hui d\'ici quelques secondes.'
+        : fait.reprendre ? 'Rien n\'est enregistré. Reprenez la photo : bien à plat, sans reflet, la page entière dans le cadre.' : 'Rien n\'est enregistré. Vous pouvez renvoyer une meilleure photo depuis le Scanner.';
+      return [el('div', { classe: 'barre-haut' }, retour),
+        el('section', { classe: 'carte section-carte', 'aria-label': 'Réponse enregistrée' },
+          el('div', { style: 'display:flex;align-items:center;gap:14px' },
+            el('span', { classe: 'resultat-tuile', style: 'background:' + (ok ? '#2DBE7E' : '#ECEAE5'), 'aria-hidden': 'true' }, icone(ok ? ICONE_OK : RETOUR, 28, '#17171C', 2.6)),
+            el('h2', { classe: 'titre-resultat', style: 'padding:0', texte: titre })),
+          el('p', { style: 'margin:0;font-size:16px;line-height:1.45', texte: texte })),
+        fait.reprendre ? el('a', { classe: 'bouton principal', href: '#/scanner', style: 'justify-content:center;text-decoration:none' }, icone(ICONE_PHOTO, 22, '#17171C'), 'Reprendre la photo') : null,
+        el('a', { classe: fait.reprendre ? 'lien-texte' : 'bouton principal', href: '#/', style: 'justify-content:center;text-decoration:none' }, 'Retour à Aujourd\'hui')];
+    }
+    if (!d) return [el('div', { classe: 'barre-haut' }, retour), squelettes(2)];
+    if (!v) return [el('div', { classe: 'barre-haut' }, retour), el('div', { classe: 'carte vide', texte: 'Ce document a déjà été traité.' }), el('a', { classe: 'bouton principal', href: '#/', style: 'justify-content:center;text-decoration:none' }, 'Retour à Aujourd\'hui')];
+    var envoi = fait && fait.statut === 'envoi';
+    var floue = v.qualite_image && v.qualite_image !== 'nette';
+    var contenu = [el('div', { classe: 'barre-haut' }, retour,
+      el('div', { classe: 'barre-titre' }, el('b', { texte: v.fournisseur || 'Fournisseur inconnu' }), el('span', { texte: (v.type_document === 'facture' ? 'Facture' : 'Tarif') + (v.numero_document ? ' n° ' + v.numero_document : '') + ' · ' + dateFr(v.date_document) })),
+      el('span', { style: 'width:44px;height:44px', 'aria-hidden': 'true' }))];
+    contenu.push(el('div', { style: 'display:flex;flex-direction:column;gap:2px' },
+      el('h1', { style: 'font-size:30px', texte: 'J\'ai lu ' + v.nb_lignes + ' ligne' + (v.nb_lignes > 1 ? 's' : '') }),
+      el('span', { classe: 'sous-titre', texte: v.nb_doutes ? v.nb_doutes + ' ligne' + (v.nb_doutes > 1 ? 's' : '') + ' à vérifier. Comparez avec le document.' : 'Tout est lisible. Vérifiez et validez.' })));
+    if (v.avertissement) contenu.push(el('div', { classe: 'alerte-erreur', role: 'alert', style: 'font-weight:600;line-height:1.45' }, el('b', { style: 'display:block;font-size:13px;letter-spacing:.06em;margin-bottom:2px', texte: 'ATTENTION' }), v.avertissement));
+    contenu = contenu.concat(blocApercu(v.id));
+    if (v.informations) contenu.push(el('div', { classe: 'info-bleue' }, el('b', { texte: 'BON À SAVOIR' }), el('span', { texte: v.informations })));
+    if (v.avertissement && /date/i.test(v.avertissement)) {
+      contenu.push(el('div', { classe: 'champ' },
+        el('label', { for: 'champ-date', texte: 'Date imprimée sur le document' }),
+        el('input', { id: 'champ-date', type: 'date', value: etat.dates[id] || v.date_document || '', onchange: function (e) { etat.dates[id] = e.target.value; } })));
+    }
+    contenu.push(el('section', { classe: 'carte liste', 'aria-label': 'Lignes lues' }, (v.lignes || []).map(function (l, idx) {
+      if (l.i === undefined) l.i = idx;
+      var prix = l.prix_par_unite_base !== null && l.prix_par_unite_base !== undefined ? nb(Number(l.prix_par_unite_base).toFixed(2)) + ' €/' + unite(l.unite_base) : 'à compléter';
+      var detail = (l.libelle_exact || '') + (l.quantite !== null && l.prix_unitaire_ht !== null && l.quantite !== undefined ? ' · ' + nb(l.quantite) + ' × ' + eur(l.prix_unitaire_ht) : (l.prix_unitaire_ht !== null && l.prix_unitaire_ht !== undefined ? ' · ' + eur(l.prix_unitaire_ht) : '')) + (l.montant_ht !== null && l.montant_ht !== undefined ? ' = ' + eur(l.montant_ht) : '');
+      var aCorriger = l.doute && !(floue && /^photo floue$/.test(String(l.motif_doute || '')));
+      return el('div', { classe: 'rang', style: 'min-height:64px;cursor:default;flex-wrap:wrap;align-items:flex-start;padding-top:12px;padding-bottom:12px' + (l.doute ? ';background:var(--framboise-clair)' : '') },
+        el('span', { classe: 'rang-texte', style: 'flex:1 1 0' },
+          el('span', { classe: 'rang-titre', style: 'font-size:16px', texte: l.produit }),
+          el('span', { classe: 'rang-sous', style: 'font-size:13px;font-family:"DM Mono",monospace', texte: detail }),
+          l.doute ? el('span', { style: 'font-size:13px;font-weight:700;color:#B81D51', texte: 'À vérifier : ' + (l.motif_doute || '') }) : null),
+        el('b', { style: 'font-size:16px;white-space:nowrap;' + (l.doute ? 'color:#B81D51' : ''), texte: prix }),
+        aCorriger ? blocCorrection(id, l) : null);
+    })));
+    var attendre = v.attendre;
+    if (attendre) {
+      contenu.push(el('div', { classe: 'info-bleue', role: 'status' }, el('b', { texte: 'DANS L\'ORDRE' }),
+        el('span', { texte: 'Validez d\'abord ' + (v.type_document === 'facture' ? 'la facture' : 'le tarif') + (attendre.numero_document ? ' n° ' + attendre.numero_document : '') + ' du ' + dateFr(attendre.date_document) + ' de ce fournisseur : sinon la hausse entre les deux ne serait pas vue.' }),
+        el('a', { classe: 'lien-texte', href: '#/valider/' + attendre.id, style: 'justify-content:flex-start;min-height:40px;padding:0' }, 'Ouvrir le document plus ancien')));
+    }
+    var valider = el('button', { type: 'button', classe: floue ? 'bouton' : 'bouton principal', style: 'justify-content:center', disabled: envoi || !!attendre, 'aria-busy': envoi ? 'true' : null, onclick: function () { envoyerValidation(id, 'valider'); } }, envoi ? 'Envoi…' : floue ? 'Valider quand même' : 'Valider la lecture');
+    var reprendre = el('button', { type: 'button', classe: 'bouton principal', style: 'justify-content:center', disabled: envoi, onclick: function () { envoyerValidation(id, 'refuser', true); } }, icone(ICONE_PHOTO, 22, '#17171C'), 'Reprendre la photo');
+    contenu.push(el('div', { classe: 'choix' },
+      floue ? reprendre : valider,
+      floue ? valider : el('button', { type: 'button', classe: 'bouton', style: 'justify-content:center', disabled: envoi, onclick: function () { envoyerValidation(id, 'refuser'); } }, 'Refuser'),
+      el('div', { classe: 'alerte-erreur', role: 'alert', 'data-erreur': true, hidden: true })));
+    contenu.push(el('p', { classe: 'note-demo', style: 'margin:0', texte: 'Rien n\'est enregistré sans votre validation.' }));
+    return contenu;
+  }
+  function envoyerValidation(id, reponse, reprendre) {
+    etat.validations[id] = { statut: 'envoi' }; afficher();
+    var extra = reponse === 'valider' ? { corrections: correctionsAEnvoyer(id), date_document: etat.dates[id] || null } : null;
+    repondre(id, reponse, extra)
+      .then(function (rep) {
+        if (rep && rep.ok === false && rep.erreur && !rep.deja_traitee) {
+          if (rep.statut === 'expiree') { etat.validations[id] = { statut: 'refusee', expiree: true }; afficher(); charger(true); return; }
+          throw new Error(rep.erreur);
+        }
+        var deja = !!(rep && rep.deja_traitee);
+        etat.validations[id] = { statut: deja ? 'validee' : (reponse === 'valider' ? 'validee' : 'refusee'), deja: deja, expiree: deja && rep.statut === 'expiree', reprendre: !!reprendre };
+        afficher();
+        attendreDuNouveau();
+        // Les alertes arrivent quelques secondes après la validation (calcul + rédaction) : deux rafraîchissements rapprochés
+        setTimeout(function () { charger(true); }, 4000);
+        setTimeout(function () { charger(true); }, 12000);
+      })
+      .catch(function () {
+        delete etat.validations[id]; afficher();
+        var z = ecran.querySelector('[data-erreur]');
+        if (z) { z.textContent = 'La réponse n\'a pas pu être envoyée. Vérifiez la connexion, puis réessayez.'; z.hidden = false; }
+      });
+  }
+
+  function ecranAcces() {
+    var saisie = '';
+    return [entete(), el('div', { classe: 'acces' },
+      el('h1', { style: 'font-size:30px', texte: etat.cleRefusee ? 'Clé plus valable' : 'Lien incomplet' }),
+      el('p', { classe: 'sous-titre', style: 'margin:0;line-height:1.45', texte: etat.cleRefusee
+        ? 'La clé de votre boulangerie a changé ou n\'est pas la bonne. Ouvrez le nouveau lien reçu, ou collez la nouvelle clé ici.'
+        : 'Ouvrez Mercuriale avec le lien reçu (il contient la clé de votre boulangerie), ou collez la clé ici.' }),
+      el('div', { classe: 'champ' },
+        el('label', { for: 'champ-cle', texte: 'Clé de la boulangerie' }),
+        el('input', { id: 'champ-cle', type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', oninput: function (e) { saisie = e.target.value.trim(); } })),
+      el('button', { type: 'button', classe: 'bouton principal', style: 'justify-content:center', onclick: function () {
+        if (!saisie) return;
+        CLE = saisie;
+        try { localStorage.setItem('mercuriale_cle', CLE); } catch (e) { /* rien */ }
+        etat.acces = false; etat.cleRefusee = false; charger();
+      } }, 'Ouvrir'))];
+  }
+
+  function ecranAujourdhui() {
+    var d = etat.donnees;
+    var auj = new Date();
+    var dateLongue = auj.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    dateLongue = dateLongue.charAt(0).toUpperCase() + dateLongue.slice(1);
+    var contenu = [entete(),
+      el('div', { style: 'display:flex;align-items:flex-end;justify-content:space-between;gap:12px' },
+        el('div', { style: 'display:flex;flex-direction:column;gap:2px' }, el('h1', { texte: 'Aujourd\'hui' }),
+          el('span', { classe: 'sous-titre', texte: dateLongue + (etat.majA ? ' · à jour à ' + etat.majA.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '') })),
+        ligneMaj())];
+
+    if (etat.erreur && !d) {
+      contenu.push(el('div', { classe: 'alerte-erreur', role: 'alert', texte: etat.erreur }));
+      contenu.push(el('button', { type: 'button', classe: 'bouton principal', onclick: function () { charger(); } }, 'Réessayer'));
+      return contenu;
+    }
+    if (!d) { contenu.push(squelettes(3)); return contenu; }
+
+    // 1. À décider : l'argent à sauver tout de suite, le plus gros montant en premier
+    var rangs = (d.a_decider || []).map(function (a) {
+      return el('a', { classe: 'rang', href: '#/decision/' + a.id },
+        el('span', { classe: 'tuile', 'aria-hidden': 'true' }, icone(iconeProduit(a.produit), 24, '#17171C')),
+        el('span', { classe: 'rang-texte' }, el('span', { classe: 'rang-titre', texte: a.produit }), el('span', { classe: 'rang-sous', texte: sousTitreAlerte(a) })),
+        pastilleAlerte(a),
+        icone(CHEVRON, 18, '#A3A3AD', 2.4));
+    });
+    contenu.push(el('section', { 'aria-label': 'À décider', style: 'display:flex;flex-direction:column;gap:10px' },
+      el('h2', { texte: 'À décider' + (rangs.length ? ' (' + rangs.length + ')' : '') }),
+      el('div', { classe: 'carte liste' }, rangs.length ? rangs : el('div', { classe: 'vide', texte: 'Rien à décider pour l\'instant. Scannez une facture pour mettre vos prix à jour.' }))));
+
+    // 2. À valider (lectures en attente) et messages
+    contenu = contenu.concat(blocsAValider(d), blocsInfos(d));
+
+    // 3. Le compteur noir : ce qu'on peut gagner, et les hausses de la semaine
+    var s = d.semaine || { hausse_mensuelle: 0, a_gagner: 0, produits: [] };
+    var gagner = Number(s.a_gagner) || 0;
+    var hausses = s.produits && s.produits.length
+      ? 'Hausses cette semaine : +' + eur0(s.hausse_mensuelle) + ' par mois (' + listeNaturelle(s.produits).toLowerCase() + ').'
+      : 'Aucune hausse cette semaine.';
+    contenu.push(el('section', { classe: 'carte-noire', 'aria-label': 'Argent à gagner' },
+      el('span', { classe: 'petit', texte: gagner > 0 ? 'À gagner en agissant sur vos alertes' : 'Vos prix fournisseurs' }),
+      el('div', { style: 'display:flex;align-items:baseline;gap:8px' },
+        el('span', { classe: 'gros-chiffre', texte: gagner > 0 ? eur0(gagner) : 'Stables' }),
+        gagner > 0 ? el('span', { style: 'font-size:17px;font-weight:600', texte: 'par mois' }) : null),
+      el('span', { classe: 'petit', texte: gagner > 0 ? hausses : 'Aucune hausse, rien à négocier. Mercuriale surveille chaque nouvelle facture.' })));
+
+    // 4. Le point du lundi, rédigé chaque semaine
+    if (d.resume_semaine && d.resume_semaine.message) {
+      var r = d.resume_semaine;
+      contenu.push(el('section', { classe: 'resume', 'aria-label': 'Le point de la semaine' },
+        el('b', { texte: 'LE POINT DE LA SEMAINE' }),
+        el('p', { style: 'margin:0;font-size:15px;line-height:1.5', texte: r.message }),
+        el('button', { type: 'button', classe: 'lien-texte', style: 'min-height:40px;justify-content:flex-start;padding:0', onclick: function (e) { e.currentTarget.disabled = true; repondre(r.id, 'vu').then(function () { charger(true); }, function () { charger(true); }); } }, 'OK, lu')));
+    }
+
+    // 5. Dernières décisions : on peut relire le message ou changer d'avis
+    if ((d.decisions || []).length) {
+      var CHOIX_COURT = { 'Négocier': 'À négocier', 'Changer de fournisseur': 'Changement', 'Garder': 'Gardé' };
+      contenu.push(el('section', { 'aria-label': 'Dernières décisions', style: 'display:flex;flex-direction:column;gap:10px' },
+        el('h2', { texte: 'Dernières décisions' }),
+        el('div', { classe: 'carte liste' }, d.decisions.map(function (x) {
+          var attrs = x.alerte ? { classe: 'rang', href: '#/decision/' + x.alerte_id, style: 'min-height:58px' } : { classe: 'rang', style: 'min-height:58px;cursor:default' };
+          return el(x.alerte ? 'a' : 'div', attrs,
+            el('span', { classe: 'rang-texte' }, el('span', { classe: 'rang-titre', style: 'font-size:16px', texte: x.produit }), el('span', { classe: 'rang-sous', texte: court(x.fournisseur) + ' · ' + dateFr(x.date) })),
+            el('span', { classe: 'pastille neutre', texte: CHOIX_COURT[x.choix] || x.choix }),
+            x.alerte ? icone(CHEVRON, 16, '#A3A3AD', 2.4) : null);
+        }))));
+    }
+    return contenu;
+  }
+
+  function ecranDecision(id) {
+    var d = etat.donnees;
+    var resultat = etat.resultats[id];
+    var a = resultat ? resultat.alerte : (d && (d.a_decider || []).filter(function (x) { return String(x.id) === String(id); })[0]);
+    // Alerte déjà décidée (depuis « Dernières décisions ») : on la relit, et on peut changer d'avis
+    var decidee = !resultat && !a && d ? (d.decisions || []).filter(function (x) { return String(x.alerte_id) === String(id) && x.alerte; })[0] : null;
+    if (decidee) a = decidee.alerte;
+    var retour = el('a', { classe: 'bouton-rond', href: '#/', 'aria-label': 'Retour' }, icone(RETOUR, 22, '#17171C', 2.4));
+    if (!d && !resultat) return [el('div', { classe: 'barre-haut' }, retour), squelettes(2)];
+    if (!a) {
+      return [el('div', { classe: 'barre-haut' }, retour),
+        el('div', { classe: 'carte vide', texte: 'Cette alerte a déjà été traitée.' }),
+        el('a', { classe: 'bouton principal', href: '#/', style: 'justify-content:center;text-decoration:none' }, 'Retour à Aujourd\'hui')];
+    }
+    var u = unite(a.unite);
+    var hausse = Number(a.variation_pct) > 0 && Number(a.impact_mensuel) > 0;
+    var ailleurs = a.fournisseur_moins_cher && Number(a.ecart_pct) > 0;
+    var contenu = [el('div', { classe: 'barre-haut' }, retour,
+      el('div', { classe: 'barre-titre' }, el('b', { texte: a.produit }), el('span', { texte: a.fournisseur })),
+      el('span', { style: 'width:44px;height:44px', 'aria-hidden': 'true' }))];
+
+    var carte = el('section', { classe: 'carte section-carte', 'aria-label': 'Prix actuel' },
+      el('div', { style: 'display:flex;flex-direction:column;gap:4px' },
+        el('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:12px' },
+          el('h1', { classe: 'prix-geant' }, nb(Number(a.nouveau_prix).toFixed(2)) + ' €', el('small', { texte: '/' + u })),
+          hausse ? el('span', { classe: 'pastille hausse', style: 'font-size:16px' }, icone(FLECHE_HAUT, 16, '#B81D51', 2.6), nb(a.variation_pct) + ' %') : el('span', { classe: 'pastille neutre', texte: 'prix stable' })),
+        hausse ? el('span', { style: 'font-size:15px;color:#6B6B76', texte: nb(Number(a.ancien_prix).toFixed(2)) + ' €/' + u + ' ' + moisDe(a.date_ancien_prix) }) : null));
+    if (hausse) {
+      carte.appendChild(el('div', { classe: 'separe', style: 'display:flex;flex-direction:column;gap:1px' },
+        el('span', { classe: 'impact', texte: eur0(a.impact_mensuel) + ' de plus par mois' }),
+        el('span', { style: 'font-size:14px;color:#6B6B76', texte: 'sur vos ' + nb(Math.round(a.quantite_30j * 10) / 10) + ' ' + u + ' achetés en 30 jours' })));
+    } else if (ailleurs) {
+      carte.appendChild(el('div', { classe: 'separe', style: 'display:flex;flex-direction:column;gap:1px' },
+        el('span', { classe: 'impact', style: 'color:#12704A', texte: Number(a.economie_mensuelle) > 0 ? eur0(a.economie_mensuelle) + ' à gagner par mois' : signe(a.ecart_pct) + ' plus cher qu\'ailleurs' }),
+        el('span', { style: 'font-size:14px;color:#6B6B76', texte: 'Votre prix n\'a pas bougé, mais ' + court(a.fournisseur_moins_cher) + ' est ' + nb(a.ecart_pct) + ' % moins cher.' })));
+    }
+
+    if (resultat) {
+      contenu.push(carte);
+      return contenu.concat(blocResultat(resultat));
+    }
+    contenu.push(carte);
+    var changer = !!(decidee && etat.changer[id]);
+    if (decidee && !changer) {
+      var bloc = el('section', { classe: 'carte section-carte', 'aria-label': 'Votre décision' },
+        el('span', { style: 'font-size:14px;color:#6B6B76', texte: 'Votre décision du ' + dateFr(decidee.date) }),
+        el('h2', { classe: 'titre-resultat', style: 'padding:0', texte: decidee.choix === 'Négocier' ? 'Négocier avec ' + court(a.fournisseur) : decidee.choix === 'Garder' ? 'Garder ' + court(a.fournisseur) : 'Passer chez ' + court(a.fournisseur_moins_cher || 'un autre fournisseur') }));
+      var suite = [bloc];
+      if (decidee.choix === 'Négocier' && a.message_negociation) {
+        bloc.appendChild(el('div', { classe: 'message', texte: a.message_negociation }));
+        suite = suite.concat(boutonsMessage(a));
+      }
+      suite.push(el('button', { type: 'button', classe: 'bouton', style: 'justify-content:center', onclick: function () { etat.changer[id] = true; afficher(); } }, 'Changer d\'avis'));
+      suite.push(el('a', { classe: 'lien-texte', href: '#/', texte: 'Retour à Aujourd\'hui' }));
+      return contenu.concat(suite);
+    }
+
+    if (ailleurs) {
+      contenu.push(el('section', { classe: 'carte comparatif', 'aria-label': 'Prix chez les autres fournisseurs' },
+        el('div', { classe: 'ligne' },
+          el('span', { style: 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0' }, el('span', { style: 'font-weight:600', texte: a.fournisseur_moins_cher }), el('span', { classe: 'etiquette baisse', texte: 'le moins cher' })),
+          el('span', { style: 'font-size:17px;font-weight:700;color:#12704A;white-space:nowrap', texte: eur(a.prix_moins_cher) })),
+        el('div', { classe: 'ligne' },
+          el('span', { style: 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0' }, el('span', { style: 'font-weight:600', texte: a.fournisseur }), el('span', { classe: 'etiquette', style: 'background:#17171C;color:#fff', texte: 'vous' })),
+          el('span', { style: 'font-size:17px;font-weight:700;white-space:nowrap', texte: eur(a.nouveau_prix) }))));
+    }
+    var marche = blocMarche(a, hausse);
+    if (marche) contenu.push(marche);
+    if (a.doutes) {
+      contenu.push(el('div', { classe: 'doutes' }, el('b', { texte: 'DOUTES' }), el('span', { style: 'font-size:15px;line-height:1.45', texte: a.doutes })));
+    }
+
+    var choix = el('div', { classe: 'choix' },
+      el('h2', { texte: changer ? 'Votre nouveau choix' : 'Que faites-vous ?' }),
+      el('button', { type: 'button', classe: 'bouton principal', onclick: function (e) { envoyerDecision(a, 'Négocier', e.currentTarget, changer); } },
+        icone(ICONE_NEGO, 22, '#17171C'), el('span', { texte: 'Négocier avec ' + court(a.fournisseur) })),
+      ailleurs ? el('button', { type: 'button', classe: 'bouton', onclick: function (e) { envoyerDecision(a, 'Changer de fournisseur', e.currentTarget, changer); } },
+        icone(ICONE_CHANGER, 22, '#17171C'),
+        el('span', null, 'Passer chez ' + court(a.fournisseur_moins_cher), Number(a.economie_mensuelle) > 0 ? el('span', { classe: 'detail', texte: eur0(a.economie_mensuelle) + ' de moins par mois' }) : null)) : null,
+      el('button', { type: 'button', classe: 'bouton', onclick: function (e) { envoyerDecision(a, 'Garder', e.currentTarget, changer); } },
+        icone(ICONE_GARDER, 22, '#17171C'), el('span', { texte: 'Garder ' + court(a.fournisseur) })),
+      el('div', { classe: 'alerte-erreur', role: 'alert', 'data-erreur': true, hidden: true }));
+    contenu.push(choix);
+    if (a.sources) contenu.push(el('p', { classe: 'note-demo', style: 'margin:0', texte: 'Sources : ' + a.sources }));
+    return contenu;
+  }
+
+  function blocResultat(r) {
+    var a = r.alerte;
+    var tuile = 'resultat-tuile';
+    var conf = {
+      'Négocier': { titre: 'Message prêt à envoyer', texte: 'Voici un message pour votre commercial ' + court(a.fournisseur) + '. Relisez-le et envoyez-le vous-même : Mercuriale ne contacte jamais vos fournisseurs.', fond: '#FFC93C', icone: ICONE_NEGO },
+      'Changer de fournisseur': { titre: court(a.fournisseur_moins_cher || 'Nouveau fournisseur') + ', pour ce produit', texte: 'C\'est noté. Avant de changer, vérifiez la qualité, le conditionnement, le franco de port et les délais de livraison. Testez une fournée.', fond: '#2DBE7E', icone: ICONE_CHANGER },
+      'Garder': { titre: 'Vous gardez ' + court(a.fournisseur), texte: 'C\'est noté. Mercuriale vous reparlera de ce produit seulement si son prix bouge encore.', fond: '#ECEAE5', icone: ICONE_GARDER }
+    }[r.choix];
+    var bloc = el('section', { classe: 'carte section-carte', 'aria-label': 'Votre décision' },
+      el('div', { style: 'display:flex;align-items:center;gap:14px' },
+        el('span', { classe: tuile, style: 'background:' + conf.fond, 'aria-hidden': 'true' }, icone(conf.icone, 28, '#17171C')),
+        el('h2', { classe: 'titre-resultat', style: 'padding:0', texte: conf.titre })),
+      el('p', { style: 'margin:0;font-size:16px;line-height:1.4', texte: conf.texte }));
+    var suite = [bloc];
+    if (r.choix === 'Négocier' && a.message_negociation) {
+      bloc.appendChild(el('div', { classe: 'message', texte: a.message_negociation }));
+      suite = suite.concat(boutonsMessage(a));
+    }
+    suite.push(el('a', { classe: 'lien-texte', href: '#/', texte: 'Retour à Aujourd\'hui' }));
+    return suite;
+  }
+  // Envoyer le message en un geste (WhatsApp, SMS, Mail… via le partage du téléphone), ou le copier
+  function boutonsMessage(a) {
+    var copier = function () {
+      var fini = function () { etat.copie = true; afficher(); };
+      if (navigator.clipboard) navigator.clipboard.writeText(a.message_negociation).then(fini, fini); else fini();
+    };
+    var b = [];
+    if (navigator.share) {
+      b.push(el('button', { type: 'button', classe: 'bouton principal', style: 'justify-content:center', onclick: function () {
+        navigator.share({ text: a.message_negociation }).catch(function () { /* partage annulé */ });
+      } }, icone(ICONE_NEGO, 22, '#17171C'), 'Envoyer le message'));
+    }
+    b.push(el('button', { type: 'button', classe: navigator.share ? 'bouton' : 'bouton principal', style: 'justify-content:center', onclick: copier }, etat.copie ? 'Message copié' : 'Copier le message'));
+    return b;
+  }
+
+  function ecranPrix() {
+    var d = etat.donnees;
+    var contenu = [el('div', { style: 'display:flex;align-items:flex-end;justify-content:space-between;gap:12px' },
+      el('div', { style: 'display:flex;flex-direction:column;gap:2px' }, el('h1', { texte: 'Mes prix' }), el('span', { classe: 'sous-titre', texte: 'Au kilo ou au litre, d\'après vos factures.' })),
+      ligneMaj())];
+    var filtres = [['tout', 'Tout'], ['hausse', 'En hausse'], ['stable', 'Stables']];
+    contenu.push(el('div', { classe: 'segments', role: 'group', 'aria-label': 'Filtrer' }, filtres.map(function (f) {
+      return el('button', { type: 'button', 'aria-pressed': etat.filtre === f[0] ? 'true' : 'false', onclick: function () { etat.filtre = f[0]; afficher(); } }, f[1]);
+    })));
+    if (etat.erreur && !d) { contenu.push(el('div', { classe: 'alerte-erreur', role: 'alert', texte: etat.erreur })); return contenu; }
+    if (!d) { contenu.push(squelettes(4)); return contenu; }
+    var lignes = (d.prix || []).filter(function (p) {
+      var h = Number(p.variation_pct) > 0;
+      return etat.filtre === 'tout' || (etat.filtre === 'hausse' ? h : !h);
+    });
+    var alertes = d.a_decider || [];
+    // Les produits qui bougent d'abord (déjà triés par n8n) ; le reste derrière « Voir tout »
+    var total = lignes.length;
+    var LIMITE = 6;
+    if (etat.filtre === 'tout' && !etat.toutVoir && total > LIMITE + 1) lignes = lignes.slice(0, LIMITE);
+    contenu.push(el('div', { classe: 'carte liste' }, lignes.length ? lignes.map(function (p) {
+      var h = Number(p.variation_pct) > 0;
+      var alerte = alertes.filter(function (a) { return a.produit === p.produit; })[0];
+      var sous = court(p.fournisseur) + ' · ' + dateFr(p.date) + (p.moins_cher ? ' · ' + nb(Number(p.moins_cher.prix).toFixed(2)) + ' € chez ' + court(p.moins_cher.fournisseur) : '');
+      var attrs = alerte ? { classe: 'rang', href: '#/decision/' + alerte.id, style: 'min-height:66px' } : { classe: 'rang', style: 'min-height:66px;cursor:default' };
+      return el(alerte ? 'a' : 'div', attrs,
+        el('span', { classe: 'tuile', 'aria-hidden': 'true' }, icone(iconeProduit(p.produit), 24, '#17171C')),
+        el('span', { classe: 'rang-texte' }, el('span', { classe: 'rang-titre', style: 'font-size:16px', texte: p.produit }), el('span', { classe: 'rang-sous', style: 'font-size:13px', texte: sous }),
+          p.marche_france && p.marche_france.evolution_3_mois !== null ? el('span', { classe: 'rang-sous', style: 'font-size:13px;color:#A3A3AD', texte: 'Marché France : ' + signe(p.marche_france.evolution_3_mois) + ' sur 3 mois' + (p.marche_france.approximatif ? ' (alimentaire)' : '') }) : null),
+        el('span', { classe: 'prix-droite' },
+          el('b', { texte: nb(Number(p.prix).toFixed(2)) + ' €/' + unite(p.unite) }),
+          el('span', { classe: 'delta', style: h ? 'color:#B81D51' : 'color:#6B6B76;font-weight:500', texte: h ? '↗ ' + nb(p.variation_pct) + ' %' : 'stable' })),
+        alerte ? icone(CHEVRON, 16, '#A3A3AD', 2.4) : null);
+    }) : el('div', { classe: 'vide', texte: etat.filtre === 'hausse' ? 'Aucune hausse en ce moment.' : 'Aucun prix pour l\'instant. Scannez une facture.' })));
+    if (lignes.length < total) contenu.push(el('button', { type: 'button', classe: 'lien-texte', style: 'margin-top:-8px', onclick: function () { etat.toutVoir = true; afficher(); } }, 'Voir les ' + total + ' produits'));
+    return contenu.concat(blocVueMarche(d.marche));
+  }
+
+  // ---------- Scanner ----------
+  var ICONE_PHOTO = 'M4 9a2 2 0 0 1 2-2h1.6l1.2-1.8h6.4L16.4 7H18a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z M15.2 13a3.2 3.2 0 1 1-6.4 0 3.2 3.2 0 0 1 6.4 0z';
+  var ICONE_IMPORT = 'M12 15V4 M7.5 8.5 12 4l4.5 4.5 M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4';
+  var ICONE_OK = 'm5 12.5 4.5 4.5L19 7.5';
+
+  // Réduit les photos du téléphone (souvent 4 000 px) pour un envoi rapide, sans perdre la lisibilité
+  function preparerImage(fichier) {
+    return new Promise(function (resolve) {
+      if (!/^image\//.test(fichier.type) || fichier.size < 1200000) { resolve(fichier); return; }
+      var url = URL.createObjectURL(fichier);
+      var img = new Image();
+      img.onload = function () {
+        var max = 2400, w = img.naturalWidth, h = img.naturalHeight, r = Math.min(1, max / Math.max(w, h));
+        var c = document.createElement('canvas');
+        c.width = Math.round(w * r); c.height = Math.round(h * r);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) { resolve(b ? new File([b], (fichier.name || 'photo').replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : fichier); }, 'image/jpeg', 0.88);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); resolve(fichier); };
+      img.src = url;
+    });
+  }
+
+  function choisirFichier(fichier) {
+    if (!fichier) return;
+    var s = etat.scan;
+    if (!/^image\//.test(fichier.type) && fichier.type !== 'application/pdf') {
+      s.erreur = 'Ce format n\'est pas pris en charge. Envoyez une photo ou un PDF.'; afficher(); return;
+    }
+    if (fichier.type === 'application/pdf' && fichier.size > TAILLE_MAX) {
+      s.erreur = 'Ce PDF dépasse 10 Mo. Envoyez seulement les pages utiles (ou une photo).'; afficher(); return;
+    }
+    if (s.apercu) URL.revokeObjectURL(s.apercu);
+    s.fichier = fichier;
+    s.apercu = /^image\//.test(fichier.type) ? URL.createObjectURL(fichier) : null;
+    s.erreur = null;
+    s.statut = 'pret';
+    afficher();
+  }
+
+  function envoyerDocument() {
+    var s = etat.scan;
+    if (!s.fichier) return;
+    s.statut = 'envoi'; s.erreur = null; afficher();
+    preparerImage(s.fichier).then(function (f) {
+      var corps = new FormData();
+      corps.append('document', f, f.name || 'document');
+      corps.append('type', s.type);
+      corps.append('fournisseur', s.fournisseur.trim());
+      return appeler(API_DOCUMENT, { method: 'POST', body: corps });
+    }).then(verifier).then(function () {
+      s.statut = 'envoye';
+      attendreDuNouveau();
+      afficher();
+    }).catch(function (e) {
+      if (e && e.message === 'cle') { s.statut = 'pret'; return; }
+      s.statut = 'pret';
+      s.erreur = e && e.messageApp ? e.messageApp : 'L\'envoi n\'a pas abouti. Vérifiez la connexion, puis réessayez.';
+      afficher();
+    });
+  }
+
+  // ---------- Envoi de plusieurs documents ----------
+  // Chaque fichier part seul, l'un après l'autre : chacun a ensuite sa validation dans l'app et ses alertes.
+  var TYPE_TARIF = 'Mercuriale, catalogue ou devis';
+  function choisirFichiers(liste) {
+    var tous = Array.prototype.slice.call(liste || []);
+    var fichiers = tous.filter(function (f) { return /^image\//.test(f.type) || (f.type === 'application/pdf' && f.size <= TAILLE_MAX); });
+    if (!fichiers.length) { etat.scan.erreur = 'Format non pris en charge ou PDF de plus de 10 Mo. Envoyez des photos ou des PDF plus légers.'; afficher(); return; }
+    var ecartes = tous.length - fichiers.length;
+    if (fichiers.length === 1) { choisirFichier(fichiers[0]); return; }
+    var s = etat.scan;
+    fichiers.sort(function (a, b) { return a.name.localeCompare(b.name, 'fr', { numeric: true }); });
+    s.lot = fichiers.map(function (f) {
+      return { fichier: f, type: /mercuriale|tarif|catalogue|devis/i.test(f.name) ? TYPE_TARIF : s.type, statut: 'attente' };
+    });
+    s.statut = 'lot'; s.erreur = ecartes ? ecartes + ' fichier' + (ecartes > 1 ? 's' : '') + ' écarté' + (ecartes > 1 ? 's' : '') + ' (format non pris en charge ou PDF de plus de 10 Mo).' : null; s.lotEnCours = false;
+    if (route().nom !== 'scanner') location.hash = '#/scanner'; else afficher();
+  }
+  function envoyerLot() {
+    var s = etat.scan;
+    s.lotEnCours = true; afficher();
+    attendreDuNouveau();
+    var i = 0;
+    (function suivant() {
+      var item = s.lot[i];
+      if (!item) { s.lotEnCours = false; s.lotFini = true; afficher(); return; }
+      if (item.statut === 'ok') { i++; suivant(); return; }
+      item.statut = 'envoi'; afficher();
+      preparerImage(item.fichier).then(function (f) {
+        var corps = new FormData();
+        corps.append('document', f, f.name || 'document');
+        corps.append('type', item.type);
+        corps.append('fournisseur', ''); // plusieurs fournisseurs possibles : chacun est lu sur son document
+        return appeler(API_DOCUMENT, { method: 'POST', body: corps });
+      }).then(verifier).then(function () { item.statut = 'ok'; item.message = null; }, function (e) { item.statut = 'erreur'; item.message = e && e.messageApp; if (e && e.message === 'cle') item.cle = true; })
+        .then(function () {
+          if (item.cle) { s.lotEnCours = false; return; } // clé refusée : on arrête le lot, l'app redemande la clé
+          i++; afficher(); setTimeout(suivant, 1200);
+        });
+    })();
+  }
+  function blocLot(s) {
+    var nbOk = s.lot.filter(function (x) { return x.statut === 'ok'; }).length;
+    var nbErr = s.lot.filter(function (x) { return x.statut === 'erreur'; }).length;
+    var marque = { attente: '', envoi: 'envoi…', ok: '✓ envoyé', erreur: 'échec' };
+    var liste = el('section', { classe: 'carte liste', 'aria-label': 'Documents à envoyer' }, s.lot.map(function (x) {
+      var tarif = x.type === TYPE_TARIF;
+      return el('div', { classe: 'rang', style: 'min-height:58px;cursor:default' },
+        el('span', { classe: 'rang-texte' },
+          el('span', { classe: 'rang-titre', style: 'font-size:14px;word-break:break-word', texte: x.fichier.name }),
+          el('span', { classe: 'rang-sous', style: 'font-size:13px;color:' + (x.statut === 'erreur' ? '#B81D51' : x.statut === 'ok' ? '#12704A' : '#6B6B76'), texte: x.statut === 'erreur' && x.message ? 'échec : ' + x.message : marque[x.statut] || '' })),
+        el('button', { type: 'button', classe: 'etiquette', disabled: s.lotEnCours || x.statut === 'ok', style: 'border:none;cursor:pointer;flex:none;background:' + (tarif ? '#EDEFFE;color:#4A5CF0' : '#FFF4D6;color:#4A3A00'), 'aria-label': 'Type : ' + (tarif ? 'tarif' : 'facture') + ', changer', onclick: function () { x.type = tarif ? 'Facture' : TYPE_TARIF; afficher(); } }, tarif ? 'Tarif' : 'Facture'));
+    }));
+    var fini = s.lotFini && !s.lotEnCours;
+    var bloc = [
+      el('p', { style: 'margin:0;font-size:15px;line-height:1.45', texte: s.lot.length + ' documents, envoyés un par un dans cet ordre. Touchez « Facture » ou « Tarif » pour changer le type d\'un document.' }),
+      liste,
+      el('div', { classe: 'doutes' }, el('b', { texte: 'À SAVOIR' }), el('span', { style: 'font-size:14px;line-height:1.45', texte: 'Chaque document arrive ensuite dans Aujourd\'hui, rubrique « À valider », rangé par date. Mercuriale vous fait valider les factures d\'un même fournisseur dans l\'ordre : les hausses se calculent au moment de la validation. Évitez de mettre deux fois le même document dans un envoi.' }))
+    ];
+    if (fini) {
+      bloc.push(el('div', { classe: nbErr ? 'alerte-erreur' : 'carte section-carte', style: nbErr ? '' : 'padding:16px 18px', texte: nbErr ? nbErr + ' envoi(s) en échec. Touchez « Renvoyer les échecs ».' : 'Les ' + nbOk + ' documents sont envoyés. Ils arrivent dans Aujourd\'hui, rubrique « À valider », d\'ici une à deux minutes.' }));
+      if (nbErr) bloc.push(el('button', { type: 'button', classe: 'bouton principal', style: 'justify-content:center', onclick: function () { s.lot.forEach(function (x) { if (x.statut === 'erreur') x.statut = 'attente'; }); s.lotFini = false; envoyerLot(); } }, 'Renvoyer les échecs'));
+      bloc.push(el('a', { classe: 'bouton', href: '#/', style: 'justify-content:center;text-decoration:none' }, 'Retour à Aujourd\'hui'));
+    } else {
+      bloc.push(el('button', { type: 'button', classe: 'bouton principal', style: 'justify-content:center', disabled: s.lotEnCours, 'aria-busy': s.lotEnCours ? 'true' : null, onclick: envoyerLot }, s.lotEnCours ? 'Envoi ' + Math.min(nbOk + nbErr + 1, s.lot.length) + ' sur ' + s.lot.length + '…' : 'Envoyer les ' + s.lot.length + ' documents'));
+    }
+    bloc.push(el('button', { type: 'button', classe: 'lien-texte', disabled: s.lotEnCours, onclick: function () { recommencerScan(); afficher(); } }, fini ? 'Envoyer d\'autres documents' : 'Annuler'));
+    return bloc;
+  }
+  // Glisser-déposer des fichiers n'importe où dans l'app (ordinateur)
+  window.addEventListener('dragover', function (e) { if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0) { e.preventDefault(); document.body.classList.add('depot-actif'); } });
+  window.addEventListener('dragleave', function (e) { if (!e.relatedTarget) document.body.classList.remove('depot-actif'); });
+  window.addEventListener('drop', function (e) {
+    if (!e.dataTransfer || !e.dataTransfer.files.length) return;
+    e.preventDefault(); document.body.classList.remove('depot-actif');
+    if (etat.scan.lotEnCours) return;
+    choisirFichiers(e.dataTransfer.files);
+  });
+
+  function recommencerScan() {
+    var s = etat.scan;
+    if (s.apercu) URL.revokeObjectURL(s.apercu);
+    etat.scan = { type: s.type, fournisseur: s.fournisseur, fichier: null, apercu: null, statut: 'choix', erreur: null, lot: null, lotEnCours: false, lotFini: false };
+  }
+
+  function ecranScanner() {
+    var s = etat.scan;
+    var contenu = [el('div', { style: 'display:flex;flex-direction:column;gap:2px' },
+      el('h1', { texte: 'Scanner' }),
+      el('span', { classe: 'sous-titre', texte: 'Une facture, un ticket ou un tarif fournisseur.' }))];
+
+    if (s.statut === 'envoye') {
+      contenu.push(el('section', { classe: 'carte section-carte', 'aria-label': 'Document envoyé' },
+        el('div', { style: 'display:flex;align-items:center;gap:14px' },
+          el('span', { classe: 'resultat-tuile', style: 'background:#2DBE7E', 'aria-hidden': 'true' }, icone(ICONE_OK, 28, '#17171C', 2.6)),
+          el('h2', { classe: 'titre-resultat', style: 'padding:0', texte: 'C\'est envoyé.' })),
+        el('p', { style: 'margin:0;font-size:16px;line-height:1.45', texte: 'Mercuriale lit votre document. D\'ici une minute, il apparaît dans Aujourd\'hui, rubrique « À valider ». Une fois la lecture validée, les hausses apparaissent juste en dessous.' })));
+      contenu.push(el('a', { classe: 'bouton principal', href: '#/', style: 'justify-content:center;text-decoration:none' }, 'Retour à Aujourd\'hui'));
+      contenu.push(el('button', { type: 'button', classe: 'lien-texte', onclick: function () { recommencerScan(); afficher(); } }, 'Scanner un autre document'));
+      return contenu;
+    }
+
+    var types = [['Facture', 'Facture'], ['Mercuriale, catalogue ou devis', 'Tarif ou devis']];
+    // En envoi groupé : le type se choisit fichier par fichier, et le fournisseur est lu sur chaque document
+    if (s.statut !== 'lot') {
+    contenu.push(el('span', { classe: 'etiquette-champ', texte: 'Quel document ? (choisissez l\'un ou l\'autre)' }));
+    contenu.push(el('div', { classe: 'segments', role: 'group', 'aria-label': 'Type de document', style: 'grid-template-columns:repeat(2,minmax(0,1fr))' }, types.map(function (t) {
+      return el('button', { type: 'button', 'aria-pressed': s.type === t[0] ? 'true' : 'false', onclick: function () { s.type = t[0]; afficher(); } }, t[1]);
+    })));
+    contenu.push(el('div', { classe: 'champ' },
+      el('label', { for: 'champ-fournisseur', texte: 'Fournisseur (facultatif)' }),
+      el('input', { id: 'champ-fournisseur', type: 'text', autocomplete: 'organization', placeholder: 'Laissez vide : Mercuriale le lit sur le document', value: s.fournisseur, oninput: function (e) { s.fournisseur = e.target.value; } })));
+    }
+
+    // Deux entrées cachées : l'une ouvre l'appareil photo arrière du téléphone, l'autre la galerie ou les fichiers
+    var photo = el('input', { type: 'file', accept: 'image/*', capture: 'environment', classe: 'cache', id: 'entree-photo', tabindex: '-1', 'aria-hidden': 'true', onchange: function (e) { choisirFichier(e.target.files[0]); } });
+    var importer = el('input', { type: 'file', accept: 'image/*,application/pdf', multiple: true, classe: 'cache', id: 'entree-import', tabindex: '-1', 'aria-hidden': 'true', onchange: function (e) { choisirFichiers(e.target.files); } });
+    contenu.push(photo, importer);
+
+    if (s.erreur) contenu.push(el('div', { classe: 'alerte-erreur', role: 'alert', texte: s.erreur }));
+
+    if (s.statut === 'choix') {
+      contenu.push(el('button', { type: 'button', classe: 'grand-bouton jaune', onclick: function () { photo.click(); } },
+        icone(ICONE_PHOTO, 28, '#17171C'),
+        el('span', null, 'Prendre en photo', el('span', { classe: 'detail', style: 'color:#4A3A00', texte: 'Ouvre l\'appareil photo' }))));
+      contenu.push(el('button', { type: 'button', classe: 'grand-bouton blanc', onclick: function () { importer.click(); } },
+        icone(ICONE_IMPORT, 28, '#17171C'),
+        el('span', null, 'Importer des fichiers', el('span', { classe: 'detail', texte: 'Un ou plusieurs : photos ou PDF' }))));
+      contenu.push(el('div', { classe: 'zone-depot', 'aria-hidden': 'true', texte: 'Sur ordinateur : glissez ici un ou plusieurs fichiers' }));
+      contenu.push(el('p', { classe: 'note-demo', style: 'margin:4px 0 0', texte: 'Astuce : facture bien à plat, sans reflet, entière dans le cadre.' }));
+      return contenu;
+    }
+
+    if (s.statut === 'lot') return contenu.concat(blocLot(s));
+
+    var f = s.fichier;
+    var taille = f.size > 1048576 ? nb((f.size / 1048576).toFixed(1)) + ' Mo' : Math.max(1, Math.round(f.size / 1024)) + ' Ko';
+    contenu.push(el('section', { classe: 'carte apercu', 'aria-label': 'Document choisi' },
+      s.apercu ? el('img', { src: s.apercu, alt: 'Aperçu de la photo' }) : el('span', { classe: 'pdf', 'aria-hidden': 'true', texte: 'PDF' }),
+      el('span', { classe: 'rang-texte' },
+        el('span', { classe: 'rang-titre', style: 'font-size:16px;word-break:break-word', texte: f.name || 'Photo' }),
+        el('span', { classe: 'rang-sous', texte: taille + ' · ' + (s.type === 'Facture' ? 'Facture' : 'Tarif ou devis') }))));
+    var envoi = s.statut === 'envoi';
+    contenu.push(el('button', { type: 'button', classe: 'bouton principal', style: 'justify-content:center', disabled: envoi, 'aria-busy': envoi ? 'true' : null, onclick: envoyerDocument }, envoi ? 'Envoi en cours…' : 'Envoyer à Mercuriale'));
+    contenu.push(el('button', { type: 'button', classe: 'lien-texte', disabled: envoi, onclick: function () { recommencerScan(); afficher(); } }, 'Changer de document'));
+    return contenu;
+  }
+
+  // ---------- Navigation ----------
+  function route() {
+    var h = location.hash.replace(/^#/, '') || '/';
+    var m = h.match(/^\/decision\/(\d+)/);
+    if (m) return { nom: 'decision', id: m[1] };
+    var v = h.match(/^\/valider\/(\d+)/);
+    if (v) return { nom: 'valider', id: v[1] };
+    if (h.indexOf('/prix') === 0) return { nom: 'prix' };
+    if (h.indexOf('/scanner') === 0) return { nom: 'scanner' };
+    return { nom: 'aujourdhui' };
+  }
+  function afficher() {
+    var r = route();
+    var focus = document.activeElement && document.activeElement.id === 'champ-fournisseur';
+    var contenu = etat.acces ? ecranAcces() : r.nom === 'valider' ? ecranValider(r.id) : r.nom === 'decision' ? ecranDecision(r.id) : r.nom === 'prix' ? ecranPrix() : r.nom === 'scanner' ? ecranScanner() : ecranAujourdhui();
+    ecran.replaceChildren();
+    ajouter(ecran, contenu);
+    // Comme sur la maquette, l'écran Décision n'a pas de barre d'onglets
+    var sansNav = etat.acces || r.nom === 'decision' || r.nom === 'valider';
+    document.querySelector('.nav-zone').hidden = sansNav;
+    ecran.style.paddingBottom = sansNav ? '32px' : '';
+    document.querySelectorAll('[data-onglet]').forEach(function (o) {
+      var nom = o.getAttribute('data-onglet');
+      var actif = nom === r.nom || (nom === 'aujourdhui' && (r.nom === 'decision' || r.nom === 'valider'));
+      if (actif) o.setAttribute('aria-current', 'page'); else o.removeAttribute('aria-current');
+    });
+    if (focus) { var champ = document.getElementById('champ-fournisseur'); if (champ) champ.focus(); }
+    document.title = r.nom === 'prix' ? 'Mes prix · Mercuriale' : r.nom === 'decision' ? 'Décision · Mercuriale' : r.nom === 'valider' ? 'À valider · Mercuriale' : r.nom === 'scanner' ? 'Scanner · Mercuriale' : 'Mercuriale';
+  }
+  var derniereRoute = '';
+  window.addEventListener('hashchange', function () {
+    var r = location.hash;
+    if (r !== derniereRoute) { window.scrollTo(0, 0); etat.copie = false; }
+    derniereRoute = r;
+    afficher();
+  });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) charger(true); });
+  afficher();
+  charger();
+})();
+</script>
+</body>
+</html>

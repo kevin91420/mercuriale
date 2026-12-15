@@ -1,0 +1,20 @@
+# Fichiers du Mac
+.DS_Store
+
+# Lien local avec Vercel (propre à chaque ordinateur)
+.vercel/
+
+# Dépendances et fichiers de clés, au cas où il y en aurait un jour
+node_modules/
+.env
+.env.*
+
+# Vidéos : trop lourdes pour le dépôt (107 Mo). Elles restent sur le Mac.
+*.mp4
+*.mov
+
+# Étude d'un cabinet extérieur : elle ne nous appartient pas, on la cite seulement.
+/Rapport complet_Etude_Boulangeries_2022_vf_2.pdf
+
+# Photos prises en cours (tableau, diapos, personnes dans la salle)
+/WhatsApp Ima*.jpeg

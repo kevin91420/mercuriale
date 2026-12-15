@@ -1,0 +1,33 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "nouvelle-app-demo",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8790",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "/Users/kevinaubouin/agent ia boulangerie/pour-gemini-ux-ui/code-gemini"
+      ],
+      "port": 8790
+    },
+    {
+      "name": "proposition-2026",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8791",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "/Users/kevinaubouin/agent ia boulangerie/pour-gemini-ux-ui/proposition-2026"
+      ],
+      "port": 8791
+    }
+  ]
+}
