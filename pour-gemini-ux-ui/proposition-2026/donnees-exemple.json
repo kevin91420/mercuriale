@@ -565,7 +565,7 @@
    "source": "app",
    "qualite_image": "nette",
    "avertissement": null,
-   "informations": "Frais de livraison de 12,00 € HT sur la facture : ils ne sont pas comptés dans vos prix au kilo.",
+   "informations": "Type lu : Facture. Frais de livraison de 12,00 € HT sur la facture : ils ne sont pas comptés dans vos prix au kilo.",
    "attendre": null,
    "recu_le": "2026-12-14T08:12:00Z",
    "id": 31,

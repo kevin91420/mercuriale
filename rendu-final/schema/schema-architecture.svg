@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif">
+  <defs>
+    <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#17171C"/>
+    </marker>
+    <marker id="flg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6B6A66"/>
+    </marker>
+    <style>
+      .t { fill:#17171C; }
+      .s { fill:#55534E; }
+      .titre { font-size:30px; font-weight:800; letter-spacing:-0.5px; }
+      .h { font-size:19px; font-weight:800; }
+      .p { font-size:15px; }
+      .pp { font-size:13px; }
+      .etape { font-size:15px; font-weight:700; }
+      .qui { font-size:12px; font-weight:800; letter-spacing:0.6px; }
+      .lien { stroke:#17171C; stroke-width:2.2; fill:none; marker-end:url(#fl); }
+      .lieng { stroke:#6B6A66; stroke-width:1.8; fill:none; stroke-dasharray:6 5; marker-end:url(#flg); }
+    </style>
+  </defs>
+
+  <rect width="1600" height="1000" fill="#F4F3EF"/>
+
+  <!-- Titre -->
+  <text x="48" y="62" class="t titre">Mercuriale · schéma d'architecture</text>
+  <text x="48" y="92" class="s p">L'IA lit et écrit, le code calcule, le boulanger décide. Version du 17/12/2026.</text>
+
+  <!-- Légende -->
+  <g transform="translate(1035,40)">
+    <rect x="0" y="0" width="22" height="22" rx="6" fill="#E3E8F2" stroke="#2B3A55" stroke-width="1.5"/>
+    <text x="30" y="16" class="t pp">Code (calcule, contrôle)</text>
+    <rect x="200" y="0" width="22" height="22" rx="6" fill="#FBE3EA" stroke="#B51B4C" stroke-width="1.5"/>
+    <text x="230" y="16" class="t pp">IA Gemini (lit, rédige)</text>
+    <rect x="390" y="0" width="22" height="22" rx="6" fill="#FFC93C" stroke="#17171C" stroke-width="1.5"/>
+    <text x="420" y="16" class="t pp">Humain (décide)</text>
+    <line x1="0" y1="44" x2="40" y2="44" class="lien"/>
+    <text x="50" y="49" class="t pp">appel principal</text>
+    <line x1="200" y1="44" x2="240" y2="44" class="lieng"/>
+    <text x="250" y="49" class="t pp">secondaire / planifié</text>
+  </g>
+
+  <!-- Colonne gauche : boulanger et app -->
+  <rect x="48" y="140" width="290" height="300" rx="22" fill="#17171C"/>
+  <text x="72" y="178" font-size="19" font-weight="800" fill="#FFC93C">Boulanger</text>
+  <text x="72" y="202" font-size="14" fill="#E9E6DE">sur son téléphone</text>
+  <rect x="72" y="222" width="242" height="196" rx="16" fill="#2A2A31"/>
+  <text x="90" y="252" font-size="17" font-weight="800" fill="#FFFFFF">Mini-app Mercuriale</text>
+  <text x="90" y="276" font-size="13" fill="#E9E6DE">1 fichier HTML + JS, sans framework</text>
+  <text x="90" y="298" font-size="13" fill="#E9E6DE">Hébergée sur Vercel (gratuit)</text>
+  <text x="90" y="326" font-size="13" fill="#FFFFFF">• Scanner (photo, PDF)</text>
+  <text x="90" y="346" font-size="13" fill="#FFFFFF">• Valider la lecture</text>
+  <text x="90" y="366" font-size="13" fill="#FFFFFF">• Décider (Négocier / Changer / Garder)</text>
+  <text x="90" y="386" font-size="13" fill="#FFFFFF">• Mes prix, Historique</text>
+  <text x="90" y="406" font-size="12" fill="#C9C5BB">Clé envoyée en en-tête X-Cle-Boulangerie</text>
+
+  <rect x="48" y="470" width="290" height="96" rx="18" fill="#FFFFFF" stroke="#D8D5CC"/>
+  <text x="70" y="502" class="t h">Gmail</text>
+  <text x="70" y="526" class="s pp">Tarifs fournisseurs reçus par e-mail,</text>
+  <text x="70" y="545" class="s pp">relevés toutes les 5 min (désactivé à l'export)</text>
+
+  <rect x="48" y="596" width="290" height="150" rx="18" fill="#FFFFFF" stroke="#D8D5CC"/>
+  <text x="70" y="628" class="t h">Ce que fait le boulanger</text>
+  <text x="70" y="654" class="t pp">1. Envoie une facture, un devis</text>
+  <text x="88" y="672" class="t pp">ou une mercuriale</text>
+  <text x="70" y="694" class="t pp">2. Valide la lecture et le type</text>
+  <text x="70" y="716" class="t pp">3. Choisit quoi faire de la hausse</text>
+  <text x="70" y="738" class="t pp">4. Envoie lui-même le message</text>
+
+  <!-- Flèches app <-> n8n -->
+  <path d="M338 270 L420 270" class="lien"/>
+  <text x="345" y="258" class="t pp">webhooks</text>
+  <path d="M420 330 L338 330" class="lien"/>
+  <text x="352" y="352" class="s pp">JSON</text>
+  <path d="M338 518 L420 518" class="lieng"/>
+
+  <!-- Bloc n8n -->
+  <rect x="420" y="140" width="760" height="800" rx="26" fill="#FFFFFF" stroke="#17171C" stroke-width="2"/>
+  <text x="448" y="180" class="t h">n8n Cloud · 1 workflow « Mercuriale – factures et prix fournisseurs »</text>
+  <text x="448" y="204" class="s pp">117 nœuds nommés en français et numérotés · vérifie la clé (coffre n8n) et l'origine (CORS) · 14 envois max / 24 h</text>
+
+  <!-- Étapes -->
+  <g>
+    <rect x="448" y="226" width="704" height="52" rx="12" fill="#E3E8F2" stroke="#2B3A55"/>
+    <text x="466" y="249" class="qui" fill="#2B3A55">CODE</text>
+    <text x="530" y="249" class="t etape">0-1 · Réglages et contrôle du fichier</text>
+    <text x="530" y="268" class="s pp">PDF ou image, 10 Mo max, vrai type vérifié dans les premiers octets</text>
+
+    <rect x="448" y="290" width="704" height="52" rx="12" fill="#FBE3EA" stroke="#B51B4C"/>
+    <text x="466" y="313" class="qui" fill="#B51B4C">IA</text>
+    <text x="530" y="313" class="t etape">2 · Lecture du document (Gemini)</text>
+    <text x="530" y="332" class="s pp">recopie les lignes en JSON + type (facture, devis, mercuriale) + qualité + « suspect »</text>
+
+    <rect x="448" y="354" width="704" height="52" rx="12" fill="#E3E8F2" stroke="#2B3A55"/>
+    <text x="466" y="377" class="qui" fill="#2B3A55">CODE</text>
+    <text x="530" y="377" class="t etape">3-4 · Contrôle du JSON, du type, normalisation au kg / L / unité</text>
+    <text x="530" y="396" class="s pp">quantité × prix = montant, lignes « à vérifier », doublons, 2e essai si JSON cassé</text>
+
+    <rect x="448" y="418" width="704" height="58" rx="12" fill="#FFC93C" stroke="#17171C" stroke-width="2"/>
+    <text x="466" y="442" class="qui" fill="#17171C">HUMAIN</text>
+    <text x="530" y="442" class="t etape">5 · Point de contrôle : le boulanger valide la lecture et le type</text>
+    <text x="530" y="463" class="t pp">Le workflow s'arrête (nœud Wait, 7 jours max). Valider, corriger ou refuser. Jamais validé seul.</text>
+
+    <rect x="448" y="488" width="704" height="52" rx="12" fill="#E3E8F2" stroke="#2B3A55"/>
+    <text x="466" y="511" class="qui" fill="#2B3A55">CODE</text>
+    <text x="530" y="511" class="t etape">6 · Enregistrement</text>
+    <text x="530" y="530" class="s pp">facture → lignes_facture · devis et mercuriale → prix_fournisseurs</text>
+
+    <rect x="448" y="552" width="704" height="52" rx="12" fill="#E3E8F2" stroke="#2B3A55"/>
+    <text x="466" y="575" class="qui" fill="#2B3A55">CODE</text>
+    <text x="530" y="575" class="t etape">7 · Comparaison et alertes (factures seulement)</text>
+    <text x="530" y="594" class="s pp">ancien prix, autres fournisseurs, marché sur la même durée · seuil +3 % et 5 €/mois</text>
+
+    <rect x="448" y="616" width="704" height="52" rx="12" fill="#FBE3EA" stroke="#B51B4C"/>
+    <text x="466" y="639" class="qui" fill="#B51B4C">IA</text>
+    <text x="530" y="639" class="t etape">8 · Rédaction de l'alerte et du brouillon de message (Gemini)</text>
+    <text x="530" y="658" class="s pp">reprend les chiffres déjà calculés, ne calcule rien</text>
+
+    <rect x="448" y="680" width="704" height="52" rx="12" fill="#E3E8F2" stroke="#2B3A55"/>
+    <text x="466" y="703" class="qui" fill="#2B3A55">CODE</text>
+    <text x="530" y="703" class="t etape">8 · Garde-fou : aucun chiffre inventé, aucun lien, e-mail ou IBAN</text>
+    <text x="530" y="722" class="s pp">sinon le texte de Gemini est remplacé par un texte modèle</text>
+
+    <rect x="448" y="744" width="704" height="58" rx="12" fill="#FFC93C" stroke="#17171C" stroke-width="2"/>
+    <text x="466" y="768" class="qui" fill="#17171C">HUMAIN</text>
+    <text x="530" y="768" class="t etape">9 · Décision : Négocier, Changer de fournisseur ou Garder</text>
+    <text x="530" y="789" class="t pp">Mercuriale n'envoie rien au fournisseur. Le boulanger envoie lui-même le message.</text>
+
+    <rect x="448" y="814" width="340" height="104" rx="12" fill="#F4F3EF" stroke="#D8D5CC"/>
+    <text x="466" y="840" class="t etape">Chaque jour à 6 h</text>
+    <text x="466" y="862" class="s pp">cache du marché INSEE + BCE</text>
+    <text x="466" y="882" class="s pp">effacement des fichiers de + de 8 jours</text>
+
+    <rect x="812" y="814" width="340" height="104" rx="12" fill="#F4F3EF" stroke="#D8D5CC"/>
+    <text x="830" y="840" class="t etape">10 · Chaque lundi à 7 h</text>
+    <text x="830" y="862" class="s pp">totaux en code, résumé rédigé par</text>
+    <text x="830" y="882" class="s pp">Gemini, vérifié, affiché dans l'app</text>
+  </g>
+
+  <!-- Flèches internes -->
+  <path d="M800 278 L800 290" class="lien"/>
+  <path d="M800 342 L800 354" class="lien"/>
+  <path d="M800 406 L800 418" class="lien"/>
+  <path d="M800 476 L800 488" class="lien"/>
+  <path d="M800 540 L800 552" class="lien"/>
+  <path d="M800 604 L800 616" class="lien"/>
+  <path d="M800 668 L800 680" class="lien"/>
+  <path d="M800 732 L800 744" class="lien"/>
+
+  <!-- Colonne droite -->
+  <rect x="1240" y="250" width="312" height="150" rx="20" fill="#FBE3EA" stroke="#B51B4C" stroke-width="1.5"/>
+  <text x="1262" y="284" class="t h">Google Gemini API</text>
+  <text x="1262" y="308" class="t p">gemini-3.5-flash-lite</text>
+  <text x="1262" y="332" class="s pp">3 nœuds : lecture (2), alertes (8),</text>
+  <text x="1262" y="350" class="s pp">résumé du lundi (10). Aucun outil :</text>
+  <text x="1262" y="368" class="s pp">ne peut ni écrire en base, ni envoyer.</text>
+  <text x="1262" y="388" class="s pp">Clé AI Studio rangée dans n8n.</text>
+
+  <rect x="1240" y="440" width="312" height="200" rx="20" fill="#E9F5EF" stroke="#0F6B46" stroke-width="1.5"/>
+  <text x="1262" y="474" class="t h">Supabase (Postgres)</text>
+  <text x="1262" y="498" class="t p">AWS eu-west-2 (Londres)</text>
+  <text x="1262" y="522" class="s pp">7 tables : lignes_facture,</text>
+  <text x="1262" y="540" class="s pp">prix_fournisseurs, alertes, decisions,</text>
+  <text x="1262" y="558" class="s pp">a_valider, a_valider_fichiers, marche_cache</text>
+  <text x="1262" y="584" class="s pp">RLS activée sans règle : seul n8n</text>
+  <text x="1262" y="602" class="s pp">lit et écrit. L'app ne parle jamais</text>
+  <text x="1262" y="620" class="s pp">à la base.</text>
+
+  <rect x="1240" y="680" width="312" height="130" rx="20" fill="#FFFFFF" stroke="#D8D5CC" stroke-width="1.5"/>
+  <text x="1262" y="714" class="t h">INSEE (BDM) + BCE</text>
+  <text x="1262" y="738" class="s pp">33 séries de prix du marché français</text>
+  <text x="1262" y="756" class="s pp">et taux euro-dollar. Gratuites,</text>
+  <text x="1262" y="774" class="s pp">sans clé, lues une fois par jour.</text>
+  <text x="1262" y="794" class="s pp">Données publiques.</text>
+
+  <!-- Flèches vers la droite -->
+  <path d="M1152 316 L1240 316" class="lien"/>
+  <path d="M1152 642 C1200 642 1200 360 1240 360" class="lien"/>
+  <path d="M1152 514 L1240 514" class="lien"/>
+  <path d="M1152 578 L1240 578" class="lien"/>
+  <path d="M1152 866 C1200 866 1200 745 1240 745" class="lieng"/>
+
+  <!-- Pied -->
+  <text x="48" y="975" class="s pp">Coût de fonctionnement de la démo : 0 € (essai n8n, Gemini gratuit, Supabase et Vercel gratuits). En production : Gemini payant obligatoire pour des utilisateurs en Europe (voir AI Disclosure).</text>
+</svg>

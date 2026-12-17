@@ -2391,6 +2391,19 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
 @media (prefers-reduced-motion: reduce) { .btn-mini { transition: none; } }
 .pied-ligne-duo.sans-nom { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); }
 .scan-fiche { padding: 13px 16px; }
+.bloc-type { display: flex; flex-direction: column; gap: 11px; padding: 16px; }
+.bloc-type.a-confirmer { box-shadow: inset 0 0 0 2px var(--ambre-vif), 0 14px 30px -22px rgba(154, 52, 18, 0.55); }
+.bloc-type-tete { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.bloc-type-titre { margin: 0; font-size: 18px; letter-spacing: -0.02em; }
+.bloc-type-msg { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.45; color: var(--texte); }
+.bloc-type-aide { margin: 0; font-size: 14px; line-height: 1.42; color: var(--texte-sec); }
+.bloc-type-aide.manque { font-weight: 700; color: var(--ambre); }
+.bloc-type .segments button { padding: 0 4px; }
+.bloc-type.rappel { animation: rappel-type 520ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+@keyframes rappel-type { 10%, 90% { transform: translate3d(-2px, 0, 0); } 20%, 80% { transform: translate3d(4px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-6px, 0, 0); } 40%, 60% { transform: translate3d(6px, 0, 0); } }
+@media (prefers-reduced-motion: reduce) { .bloc-type.rappel { animation: none; } }
+@media (max-width: 350px) { .bloc-type { padding: 14px 12px; } .bloc-type .segments button { font-size: 14px; } }
+.scan-formats { margin-top: 6px; font-size: 14px; color: var(--texte-sec); }
 </style>
 </head>
 <body>
@@ -2550,6 +2563,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     validations: {},
     corrections: {},
     dates: {},
+    types: {},
     apercus: {},
     resultats: {},
     copie: false,
@@ -2929,6 +2943,41 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     if (n.length === 1) return n[0];
     return n.slice(0, -1).join(', ') + ' et ' + n[n.length - 1];
   }
+  // Type du document : Mercuriale le lit (« Type lu : Devis. » en tête des informations) et, en cas de doute,
+  // demande de le confirmer (phrase en tête de l'avertissement). Le patron le confirme ou le corrige à la validation.
+  var TYPES_DOC = { facture: 'Facture', devis: 'Devis', mercuriale: 'Mercuriale' };
+  var RE_TYPE_LU = /^\s*Type\s+lu\s*:\s*(facture|devis|mercuriale)[^.]*\.\s*/i;
+  var RE_TYPE_MSG = /^\s*(Type\s+de\s+document\s+à\s+confirmer\s*:[^]*?\)\.|Vous\s+aviez\s+indiqué[^]*?Vérifiez\s+le\s+type\s+avant\s+de\s+valider\.)\s*/;
+  function typeDocument(v) {
+    var infos = String((v && v.informations) || ''), av = String((v && v.avertissement) || '');
+    var mLu = infos.match(RE_TYPE_LU), mMsg = av.match(RE_TYPE_MSG);
+    // Phrase tournée autrement que prévu : on demande quand même le choix, et l'avertissement reste entier dans le bandeau
+    var demande = !!mMsg || /type\s+de\s+document\s+à\s+confirmer|vous\s+aviez\s+indiqué/i.test(av);
+    return {
+      lu: mLu ? mLu[1].toLowerCase() : null, // null : lecture faite avant la reconnaissance automatique du type
+      montrer: !!(mLu || demande),
+      aConfirmer: demande,
+      message: mMsg ? mMsg[1].replace(/\s+/g, ' ') : null,
+      informations: (mLu ? infos.slice(mLu[0].length) : infos).trim() || null,
+      avertissement: (mMsg ? av.slice(mMsg[0].length) : av).trim() || null
+    };
+  }
+  function libelleType(v) {
+    var t = typeDocument(v), choisi = v && etat.types[v.id];
+    if (TYPES_DOC[choisi]) return TYPES_DOC[choisi];
+    if (t.aConfirmer) return 'Type à confirmer';
+    return TYPES_DOC[t.lu] || (v && v.type_document === 'facture' ? 'Facture' : 'Tarif');
+  }
+  // Ce qu'on envoie au serveur : le type affiché comme choisi (proposé puis confirmé, ou corrigé par le patron)
+  function typeAEnvoyer(id) {
+    var d = etat.donnees;
+    var v = d && (d.a_valider || []).filter(function (x) { return String(x.id) === String(id); })[0];
+    var t = typeDocument(v), choisi = etat.types[id];
+    if (!t.montrer) return null; // ancienne lecture : rien n'est envoyé, le serveur garde son type
+    if (TYPES_DOC[choisi]) return choisi;
+    return t.aConfirmer ? null : t.lu;
+  }
+
   function estSuspect(v) {
     if (!v) return false;
     if (v.avertissement && /suspect|piég|caché/i.test(String(v.avertissement))) return true;
@@ -2975,7 +3024,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     a_valider: [
       {
         id: 31, source: 'app', qualite_image: 'nette', avertissement: null,
-        informations: 'Frais de livraison de 12,00 € HT sur la facture : ils ne sont pas comptés dans vos prix au kilo.',
+        informations: 'Type lu : Facture. Frais de livraison de 12,00 € HT sur la facture : ils ne sont pas comptés dans vos prix au kilo.',
         attendre: null, fournisseur: 'Grossiste Leduc', type_document: 'facture', numero_document: 'F-2026-1310',
         date_document: '2026-12-12', nb_lignes: 2, nb_doutes: 1,
         lignes: [
@@ -3234,7 +3283,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
   }
   function suiviResumeDoc(v) {
     if (!v) return 'Document lu.';
-    var texte = (v.type_document === 'facture' ? 'Facture' : 'Tarif') + (v.fournisseur ? ' ' + v.fournisseur : '');
+    var texte = (typeDocument(v).aConfirmer ? 'Document' : libelleType(v)) + (v.fournisseur ? ' ' + v.fournisseur : '');
     if (v.nb_lignes) texte += ', ' + v.nb_lignes + ' ligne' + (v.nb_lignes > 1 ? 's' : '');
     if (v.nb_doutes) texte += ', dont ' + v.nb_doutes + ' à vérifier';
     texte += '.';
@@ -3415,6 +3464,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     corps.set('reponse', reponse);
     if (extra && extra.corrections && extra.corrections.length) corps.set('corrections', JSON.stringify(extra.corrections));
     if (extra && extra.date_document) corps.set('date_document', extra.date_document);
+    if (extra && extra.type_document) corps.set('type_document', extra.type_document);
     return appeler(API_VALIDATION, { method: 'POST', body: corps })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   }
@@ -3423,7 +3473,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     fermerSheet();
     etat.validations[id] = { statut: 'envoi' };
     afficher();
-    var extra = reponse === 'valider' ? { corrections: correctionsAEnvoyer(id), date_document: etat.dates[id] || null } : null;
+    var extra = reponse === 'valider' ? { corrections: correctionsAEnvoyer(id), date_document: etat.dates[id] || null, type_document: typeAEnvoyer(id) } : null;
     repondre(id, reponse, extra)
       .then(function (rep) {
         if (rep && rep.ok === false && rep.erreur && !rep.deja_traitee) {
@@ -3867,13 +3917,14 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
           : v.attendre ? el('span', { classe: 'pastille neutre', texte: 'En attente' })
           : floue ? el('span', { classe: 'pastille ambre', texte: 'Photo floue' })
           : v.nb_doutes ? el('span', { classe: 'pastille ambre', texte: v.nb_doutes + ' à vérifier' })
+          : typeDocument(v).aConfirmer ? el('span', { classe: 'pastille ambre', texte: 'Type à confirmer' })
           : el('span', { classe: 'pastille baisse', texte: 'Lisible' });
 
         var classeTuile = suspect ? 'tuile danger' : (floue || v.nb_doutes) ? 'tuile ambre' : 'tuile pistache';
         var classeRang = 'rang' + (suspect ? ' etat-danger' : (floue || v.nb_doutes) ? ' etat-ambre' : '');
         // La date et le nombre de lignes d'abord ; le numéro en dernier : il passe entier à la ligne si la place manque, jamais coupé
         var meta = el('span', { classe: 'meta-doc-in' },
-          el('span', { texte: (v.type_document === 'facture' ? 'Facture' : 'Tarif') + (v.date_document ? ' du ' + dateCourte(v.date_document) : '') + ' ' }),
+          el('span', { texte: (typeDocument(v).aConfirmer && !etat.types[v.id] ? 'Document' : libelleType(v)) + (v.date_document ? ' du ' + dateCourte(v.date_document) : '') + ' ' }),
           el('span', { texte: v.nb_lignes + ' ligne' + (v.nb_lignes > 1 ? 's' : '') + ' ' }),
           v.numero_document ? el('span', { texte: 'n° ' + v.numero_document }) : null);
 
@@ -4401,12 +4452,15 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     var floue = v.qualite_image && v.qualite_image !== 'nette';
     var suspect = estSuspect(v);
     var attendre = v.attendre;
+    var typ = typeDocument(v);
+    var typeChoisi = TYPES_DOC[etat.types[id]] ? etat.types[id] : (typ.aConfirmer ? null : typ.lu);
+    var typeManque = typ.montrer && !typeChoisi;
 
     var barre = el('div', { classe: 'barre-haut' },
       retour,
       el('div', { classe: 'barre-titre' },
         el('b', { texte: v.fournisseur || 'Fournisseur inconnu' }),
-        el('span', { classe: 'barre-doc' }, el('span', { texte: (v.type_document === 'facture' ? 'Facture' : 'Tarif') + (v.numero_document ? ' n° ' + v.numero_document : '') }), el('span', { classe: 'sep', texte: ' · ' }), el('span', { texte: dateCourte(v.date_document) }))),
+        el('span', { classe: 'barre-doc' }, el('span', { texte: libelleType(v) + (v.numero_document ? ' n° ' + v.numero_document : '') }), el('span', { classe: 'sep', texte: ' · ' }), el('span', { texte: dateCourte(v.date_document) }))),
       el('span', { classe: 'barre-espace', 'aria-hidden': 'true' }));
 
     var resumeBadge = suspect
@@ -4424,8 +4478,8 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
       resumeBadge);
 
     var alertesHaut = [];
-    if (v.avertissement) alertesHaut.push(bandeauDanger('Attention', v.avertissement));
-    if (v.avertissement && /date/i.test(v.avertissement)) {
+    if (typ.avertissement) alertesHaut.push(bandeauDanger('Attention', typ.avertissement));
+    if (typ.avertissement && /date/i.test(typ.avertissement)) {
       alertesHaut.push(el('div', { classe: 'carte carte-interne', style: 'padding:14px 16px' },
         el('div', { classe: 'champ' },
           el('label', { for: 'champ-date', texte: 'Date imprimée sur le document' }),
@@ -4441,9 +4495,30 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
         el('p', { classe: 'encadre-info-msg', texte: 'Validez d\'abord ' + (v.type_document === 'facture' ? 'la facture' : 'le tarif') + (attendre.numero_document ? ' n° ' + attendre.numero_document : '') + ' du ' + dateFr(attendre.date_document) + ' de ce fournisseur : sinon la hausse entre les deux ne serait pas vue.' }),
         el('a', { classe: 'btn-texte gauche', href: '#/valider/' + attendre.id }, 'Ouvrir le document plus ancien')));
     }
-    var infoDocument = v.informations ? el('div', { classe: 'encadre-info' },
+    var infoDocument = typ.informations ? el('div', { classe: 'encadre-info' },
       el('span', { classe: 'encadre-info-titre' }, icone(ICONE_INFO, 15, 'currentColor'), 'Bon à savoir'),
-      el('p', { classe: 'encadre-info-msg', texte: v.informations })) : null;
+      el('p', { classe: 'encadre-info-msg', texte: typ.informations })) : null;
+
+    // Type du document : proposé par Mercuriale, confirmé ou corrigé ici, avant tout enregistrement
+    var AIDE_TYPE = {
+      facture: 'Facture : ce que vous avez payé. Vos prix et vos alertes de hausse sont mis à jour.',
+      devis: 'Devis : des prix proposés par un fournisseur. Ils servent à comparer avec ce que vous payez.',
+      mercuriale: 'Mercuriale : la liste de prix d\'un fournisseur. Elle sert à comparer avec ce que vous payez.'
+    };
+    var blocType = typ.montrer ? el('section', { id: 'bloc-type', classe: 'carte carte-interne bloc-type' + (typeManque ? ' a-confirmer' : ''), 'aria-label': 'Type du document' },
+      el('div', { classe: 'bloc-type-tete' },
+        el('h2', { id: 'type-titre', classe: 'bloc-type-titre', texte: 'Type du document' }),
+        typeManque ? el('span', { classe: 'pastille ambre', texte: 'À confirmer' })
+          : typeChoisi !== typ.lu || typ.aConfirmer ? el('span', { classe: 'pastille neutre', texte: 'Choisi par vous' })
+          : el('span', { classe: 'pastille baisse', texte: 'Reconnu' })),
+      typ.message ? el('p', { classe: 'bloc-type-msg', texte: typ.message }) : null,
+      el('div', { classe: 'segments trois', role: 'group', 'aria-labelledby': 'type-titre' }, ['facture', 'devis', 'mercuriale'].map(function (k) {
+        return el('button', {
+          type: 'button', 'aria-pressed': typeChoisi === k ? 'true' : 'false', 'data-type': k, 'data-focus': 'type-' + k, disabled: envoi,
+          onclick: function () { etat.types[id] = k; afficher(); }
+        }, TYPES_DOC[k]);
+      })),
+      el('p', { id: 'type-aide', classe: 'bloc-type-aide' + (typeManque ? ' manque' : ''), role: typeManque ? 'status' : null, texte: typeChoisi ? AIDE_TYPE[typeChoisi] : 'Choisissez le type du document pour pouvoir valider.' })) : null;
 
     var corrDoc = etat.corrections[id] || {};
     var rangLigne = function (l) {
@@ -4514,11 +4589,11 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
         barre,
         zoneErr,
         el('div', { classe: 'grille-valider' },
-          el('div', { classe: 'valider-apercu-col' }, enteteLecture, alertesHaut, infoDocument, apercuBlocs),
+          el('div', { classe: 'valider-apercu-col' }, enteteLecture, alertesHaut, blocType, infoDocument, apercuBlocs),
           el('div', { classe: 'grille-col' }, listeLignes))
       ];
     } else {
-      corps = [barre, zoneErr, enteteLecture].concat(alertesHaut, apercuBlocs, [listeLignes, infoDocument]);
+      corps = [barre, zoneErr, enteteLecture].concat(alertesHaut, [blocType], apercuBlocs, [listeLignes, infoDocument]);
     }
 
     // Pied d'action fixe adapté au niveau de risque (suspect / floue / normal)
@@ -4527,7 +4602,21 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
       classe: (floue || suspect ? 'btn' : 'btn btn-principal') + ' btn-plein',
       disabled: envoi || !!attendre,
       'aria-busy': envoi ? 'true' : null,
-      onclick: function () { envoyerValidation(id, 'valider'); }
+      onclick: function () {
+        // Type à confirmer : on ne valide pas sans le choix du patron, et on lui montre où choisir
+        if (typeManque) {
+          var bt = document.getElementById('bloc-type');
+          if (bt) {
+            bt.classList.remove('rappel'); void bt.offsetWidth; bt.classList.add('rappel');
+            defiler(bt, 'center');
+            var premier = bt.querySelector('.segments button');
+            if (premier) premier.focus({ preventScroll: true });
+          }
+          annoncer('Choisissez le type du document avant de valider.');
+          return;
+        }
+        envoyerValidation(id, 'valider');
+      }
     }, envoi ? 'Envoi…' : (floue || suspect) ? 'Valider quand même' : 'Valider la lecture');
 
     var btnRefuser = el('button', {
@@ -4889,14 +4978,17 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     });
   }
 
-  // On ne demande plus le type de document : facture par défaut, tarif ou devis si le nom du fichier le dit.
-  function typeSelonNom(nom) { return /mercuriale|tarif|catalogue|devis/i.test(nom || '') ? TYPE_TARIF : 'Facture'; }
+  // Le type n'est plus choisi ni deviné ici : on envoie « auto », Mercuriale le reconnaît (facture, devis, mercuriale)
+  // et le patron le confirme sur l'écran de validation.
+  function typeSelonNom() { return 'auto'; }
+  var RE_TABLEUR = /\.(csv|tsv|xlsx?|xlsm|ods|numbers)$/i;
+  var MSG_TABLEUR = 'Les fichiers Excel et CSV ne sont pas encore lus. Envoyez une photo ou un PDF du document.';
 
   function choisirFichier(fichier, origine) {
     if (!fichier) return;
     var s = etat.scan;
     if (!/^image\//.test(fichier.type) && fichier.type !== 'application/pdf') {
-      s.erreur = 'Ce format n\'est pas pris en charge. Envoyez une photo ou un PDF.';
+      s.erreur = RE_TABLEUR.test(fichier.name || '') ? MSG_TABLEUR : 'Ce format n\'est pas pris en charge. Envoyez une photo ou un PDF.';
       afficher();
       return;
     }
@@ -4919,7 +5011,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     var tous = Array.prototype.slice.call(liste || []);
     var fichiers = tous.filter(function (f) { return /^image\//.test(f.type) || (f.type === 'application/pdf' && f.size <= TAILLE_MAX); });
     if (!fichiers.length) {
-      etat.scan.erreur = 'Format non pris en charge ou PDF de plus de 10 Mo. Envoyez des photos ou des PDF plus légers.';
+      etat.scan.erreur = tous.some(function (f) { return RE_TABLEUR.test(f.name || ''); }) ? MSG_TABLEUR : 'Format non pris en charge ou PDF de plus de 10 Mo. Envoyez des photos ou des PDF plus légers.';
       if (route().nom !== 'scanner') location.hash = '#/scanner'; else afficher();
       return;
     }
@@ -4931,7 +5023,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
       return { fichier: f, type: typeSelonNom(f.name), statut: 'attente', message: null };
     });
     s.statut = 'lot';
-    s.erreur = ecartes ? ecartes + ' fichier' + (ecartes > 1 ? 's' : '') + ' écarté' + (ecartes > 1 ? 's' : '') + ' (format non pris en charge ou PDF de plus de 10 Mo).' : null;
+    s.erreur = ecartes ? ecartes + ' fichier' + (ecartes > 1 ? 's' : '') + ' écarté' + (ecartes > 1 ? 's' : '') + (tous.some(function (f) { return RE_TABLEUR.test(f.name || ''); }) ? ' : les fichiers Excel et CSV ne sont pas encore lus, envoyez une photo ou un PDF.' : ' (format non pris en charge ou PDF de plus de 10 Mo).') : null;
     s.lotEnCours = false;
     s.lotFini = false;
     if (route().nom !== 'scanner') location.hash = '#/scanner'; else afficher();
@@ -4940,11 +5032,13 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
   function demoAjouterDocument(nomFichier, typeDoc, fournisseur) {
     if (!demoData) return;
     var nouvId = Math.floor(Date.now() % 100000);
+    // En démonstration, le type « lu » vient du nom du fichier (devis, offre, tarif…), comme si Mercuriale l'avait reconnu
+    var typeDemo = /devis|offre/i.test(nomFichier || '') ? 'Devis' : /mercuriale|tarif|catalogue/i.test(nomFichier || '') ? 'Mercuriale' : 'Facture';
     demoData.a_valider = demoData.a_valider || [];
     demoData.a_valider.push({
-      id: nouvId, source: 'app', qualite_image: 'nette', avertissement: null, informations: null, attendre: null,
+      id: nouvId, source: 'app', qualite_image: 'nette', avertissement: null, informations: 'Type lu : ' + typeDemo + '.', attendre: null,
       fournisseur: fournisseur || 'Fournisseur démo',
-      type_document: typeDoc === TYPE_TARIF ? 'tarif' : 'facture',
+      type_document: typeDemo === 'Facture' ? 'facture' : 'mercuriale',
       numero_document: 'DEMO-' + String(nouvId).slice(-3),
       date_document: new Date().toISOString().slice(0, 10),
       nb_lignes: 2, nb_doutes: 0, nom_fichier: nomFichier,
@@ -5049,26 +5143,17 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     var marque = { attente: 'En attente', envoi: 'Envoi…', ok: 'Envoyé', erreur: 'Échec' };
 
     var liste = el('section', { classe: 'carte liste', 'aria-label': 'Documents à envoyer' }, s.lot.map(function (x) {
-      var tarif = x.type === TYPE_TARIF;
       var msgStatut = x.statut === 'erreur' && x.message ? x.message : marque[x.statut];
       var coulStatut = x.statut === 'erreur' ? 'color:var(--danger);font-weight:700' : x.statut === 'ok' ? 'color:var(--pistache);font-weight:700' : '';
       return el('div', { classe: 'rang statique', style: 'min-height:60px' },
         el('span', { classe: 'rang-corps' },
           el('span', { classe: 'rang-titre', style: 'font-size:15px;word-break:break-word', texte: x.fichier.name }),
-          el('span', { classe: 'rang-sous', style: coulStatut, texte: msgStatut })),
-        el('button', {
-          type: 'button',
-          classe: 'pastille ' + (tarif ? 'myrtille' : 'neutre'),
-          style: 'border:none;cursor:pointer',
-          disabled: s.lotEnCours || x.statut === 'ok',
-          'aria-label': 'Type : ' + (tarif ? 'tarif' : 'facture') + ', toucher pour changer',
-          onclick: function () { x.type = tarif ? 'Facture' : TYPE_TARIF; afficher(); }
-        }, tarif ? 'Tarif' : 'Facture'));
+          el('span', { classe: 'rang-sous', style: coulStatut, texte: msgStatut })));
     }));
 
     var fini = s.lotFini && !s.lotEnCours;
     var bloc = [
-      el('p', { classe: 'sous-titre', style: 'margin:0', texte: s.lot.length + ' documents, envoyés un par un dans cet ordre. Le type est deviné d\'après le nom du fichier : touchez-le s\'il est faux.' }),
+      el('p', { classe: 'sous-titre', style: 'margin:0', texte: s.lot.length + ' documents, envoyés un par un dans cet ordre. Mercuriale reconnaît seule les factures et les devis : vous confirmez le type à la validation.' }),
       (s.lotEnCours || fini) ? el('div', { classe: 'barre-progres', role: 'progressbar', 'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100 },
         el('span', { style: 'width:' + pct + '%' })) : null,
       liste,
@@ -5249,7 +5334,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     var enApercu = (s.statut === 'pret' || s.statut === 'envoi') && !!f;
     var estImage = enApercu && !!s.apercu;
     var titre = 'Scanner';
-    var sousTitre = 'Facture, ticket ou fiche de prix fournisseur.';
+    var sousTitre = 'Facture, devis ou fiche de prix fournisseur.';
     if (enApercu) {
       titre = estImage ? 'C\'est lisible ?' : 'Prêt à envoyer';
       sousTitre = estImage ? 'Entier, net, sans reflet : envoyez.' : 'Mercuriale lit toutes les pages du PDF.';
@@ -5295,8 +5380,9 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
       zone.appendChild(el('button', { type: 'button', classe: 'btn btn-plein', 'data-focus': 'scan-import', onclick: function () { importer.click(); } },
         icone(ICONE_IMPORT, 20, '#141418'), 'Importer une photo ou un PDF'));
       zone.appendChild(el('div', { classe: 'encadre-info scan-fiche' },
-        el('span', { classe: 'encadre-info-titre' }, icone(ICONE_INFO, 15, 'currentColor'), 'Fiche de prix d\'un fournisseur'),
-        el('p', { classe: 'encadre-info-msg', texte: 'Vous pouvez aussi importer la fiche de prix (le tarif) d\'un fournisseur. Mercuriale compare ses prix avec ceux que vous payez aujourd\'hui et avec les prix du marché français.' })));
+        el('span', { classe: 'encadre-info-titre' }, icone(ICONE_INFO, 15, 'currentColor'), 'Devis et fiches de prix'),
+        el('p', { classe: 'encadre-info-msg', texte: 'Importez aussi le devis ou la fiche de prix d\'un fournisseur, au même endroit. Mercuriale reconnaît seule si c\'est une facture ou un devis, et vous le confirmez avant l\'enregistrement. Elle compare ensuite ces prix avec ceux que vous payez aujourd\'hui et avec les prix du marché français.' }),
+        el('p', { classe: 'encadre-info-msg scan-formats', texte: 'Formats lus : photo ou PDF. Pas encore Excel ni CSV.' })));
       zone.appendChild(el('ul', { classe: 'scan-astuces', 'aria-label': 'Pour une bonne photo' },
         ['Bien à plat', 'Sans reflet', 'Entière dans le cadre'].map(function (t) {
           return el('li', null, icone(ICONE_OK, 14, '#0F6B46', 2.8), t);
@@ -5313,7 +5399,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
       envoi ? el('span', { classe: 'viseur-balayage', 'aria-hidden': 'true' }) : null,
       el('figcaption', null,
         el('span', { classe: 'scan-apercu-nom', texte: f.name || 'Photo' }),
-        el('span', { classe: 'scan-apercu-poids', texte: taille + (s.type === TYPE_TARIF ? ' · tarif' : '') }))));
+        el('span', { classe: 'scan-apercu-poids', texte: taille }))));
     zone.appendChild(el('div', { classe: 'scan-actions' },
       el('button', {
         type: 'button', classe: 'btn', disabled: envoi, 'data-focus': 'scan-reprendre',
