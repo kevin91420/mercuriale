@@ -2371,6 +2371,26 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
 .verdict.ambre { color: var(--texte); }
 .verdict.ambre::before { background: var(--ambre); }
 .histo-resume { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 2px 0; }
+.face-sous { font-size: 13px; font-weight: 600; line-height: 1.3; letter-spacing: -0.005em; white-space: nowrap; color: var(--texte-sec); }
+.face.hausse .face-sous { color: var(--framboise); }
+.face.baisse .face-sous { color: var(--pistache); }
+.chiffre-euros { font-family: var(--font-titre); font-size: 15px; font-weight: 700; letter-spacing: -0.015em; color: var(--texte); }
+.marche-case.hausse .chiffre-euros { color: var(--framboise); }
+/* Négocier / Changer de fournisseur, sous le produit */
+.face-sous b { font-weight: 700; color: var(--texte); }
+.rang-actions { display: grid; grid-template-columns: auto minmax(0, auto); justify-content: start; gap: 8px; padding: 0 16px 14px 73px; margin-top: -3px; }
+.rang-actions + .rang { position: relative; }
+.rang-actions + .rang::before { content: ''; position: absolute; top: 0; left: 73px; right: 16px; height: 1px; background: var(--trait); }
+.btn-mini { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; min-height: 44px; padding: 5px 15px 5px 13px; border-radius: 22px; border: 1px solid rgba(40, 28, 8, 0.14); background: #fff; font: inherit; font-size: 14.5px; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; text-align: left; color: var(--texte); cursor: pointer; box-shadow: inset 0 1px 0 #fff, 0 6px 14px -10px rgba(60, 40, 10, 0.45); transition: transform var(--t-normal) var(--ressort), background var(--t-rapide), border-color var(--t-rapide); -webkit-tap-highlight-color: transparent; }
+.btn-mini svg { flex: none; }
+.btn-mini[data-direct="negocier"] { background: var(--beurre-clair); border-color: #F1DC9A; color: var(--beurre-encre); }
+.btn-mini:active { transform: scale(0.955); }
+@media (hover: hover) { .btn-mini:hover { border-color: rgba(40, 28, 8, 0.3); transform: translateY(-1px); } .btn-mini[data-direct="negocier"]:hover { background: #FFEFC0; border-color: var(--beurre); } }
+.btn-mini.fait, .btn-mini.fait[data-direct="negocier"] { background: var(--pistache-clair); border-color: transparent; color: var(--pistache); box-shadow: none; }
+@media (max-width: 350px) { .rang-actions { padding: 0 12px 12px 62px; gap: 6px; } .rang-actions + .rang::before { left: 62px; right: 12px; } .rang-actions.sous-creme { padding-left: 12px; } .rang-actions.sous-creme + .rang::before { left: 12px; } .btn-mini { padding: 5px 12px 5px 10px; font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { .btn-mini { transition: none; } }
+.pied-ligne-duo.sans-nom { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); }
+.scan-fiche { padding: 13px 16px; }
 </style>
 </head>
 <body>
@@ -2526,6 +2546,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     toutVoir: false,
     toutMarche: false,
     voirFamilles: false,
+    directe: null,
     validations: {},
     corrections: {},
     dates: {},
@@ -2853,6 +2874,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
   var RETOUR = 'm15 6-6 6 6 6';
   var ICONE_NEGO = 'M20 11.5a7.5 7.5 0 0 1-11.2 6.5L4.5 19.5l1.4-4A7.5 7.5 0 1 1 20 11.5z';
   var ICONE_CHANGER = 'M4 8h13 M14 4.5 17.5 8 14 11.5 M20 16H7 M10 12.5 6.5 16l3.5 3.5';
+  var ICONE_CHANGER = 'M4 8h13 M13.5 4.5 17 8l-3.5 3.5 M20 16H7 M10.5 12.5 7 16l3.5 3.5';
   var ICONE_GARDER = 'M12 20s-7-4.4-7-9.6A4 4 0 0 1 12 8a4 4 0 0 1 7 2.4C19 15.6 12 20 12 20z';
   var ICONE_ACTUALISER = 'M20 11a8 8 0 1 0-2.3 5.7 M20 4v7h-7';
   var ICONE_PHOTO = 'M4 9a2 2 0 0 1 2-2h1.6l1.2-1.8h6.4L16.4 7H18a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z M15.2 13a3.2 3.2 0 1 1-6.4 0 3.2 3.2 0 0 1 6.4 0z';
@@ -3780,10 +3802,22 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
       ? 'Hausses cette semaine : +' + eur0(s.hausse_mensuelle) + '/mois (' + listeNaturelle(s.produits).toLowerCase() + ').'
       : 'Aucune hausse cette semaine.';
 
-    var texteChiffre = eur0(gagner);
-    var chiffreEl = gagner > 0
+    // « Prix stables » seulement quand rien ne monte. Une hausse déjà décidée reste une hausse : on la montre.
+    var hausseMois = Number(s.hausse_mensuelle) || 0;
+    var enHausse = (d.prix || []).filter(function (p) { return Number(p.variation_pct) > 0; });
+    var mode = gagner > 0 ? 'gagner' : hausseMois > 0 ? 'hausses' : enHausse.length ? 'enHausse' : 'stables';
+    var suite = nbDec > 0 ? 'Vos alertes sont juste en dessous.' : 'Rien à décider pour l\'instant.';
+    var detail = mode === 'gagner' ? hausses
+      : mode === 'hausses' ? (s.produits && s.produits.length ? listeNaturelle(s.produits) + '. ' : '') + suite
+      : mode === 'enHausse' ? listeNaturelle(enHausse.slice(0, 3).map(function (p) { return p.produit; })) + (enHausse.length > 3 ? ' et ' + (enHausse.length - 3) + ' autre' + (enHausse.length > 4 ? 's' : '') : '') + ', depuis la facture d\'avant. ' + suite
+      : 'Aucune hausse, rien à négocier. Mercuriale surveille chaque nouvelle facture.';
+
+    var texteChiffre = mode === 'hausses' ? '+' + eur0(hausseMois) : eur0(gagner);
+    var chiffreEl = mode === 'gagner' || mode === 'hausses'
       ? el('span', { classe: 'hero-chiffre', 'data-long': texteChiffre.length > 8 ? 'l' : 'c', texte: texteChiffre })
-      : el('span', { classe: 'hero-chiffre mots' }, 'Prix ', el('em', { texte: 'stables' }));
+      : mode === 'enHausse'
+        ? el('span', { classe: 'hero-chiffre mots' }, enHausse.length + ' prix ', el('em', { texte: 'en hausse' }))
+        : el('span', { classe: 'hero-chiffre mots' }, 'Prix ', el('em', { texte: 'stables' }));
     if (gagner > 0 && doitAnimer && !REDUIT.matches) {
       chiffreEl.textContent = eur0(depart || 0);
       setTimeout(function () { if (chiffreEl.isConnected) animerCompteur(chiffreEl, gagner, depart || 0); }, entreeFaite ? 20 : 240);
@@ -3807,14 +3841,14 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
         nbDec + ' à décider'));
     }
 
-    return el('section', { classe: 'carte-hero' + (gagner > 0 ? '' : ' calme'), 'aria-label': 'Résumé des prix' },
+    return el('section', { classe: 'carte-hero' + (mode === 'gagner' || mode === 'hausses' ? '' : ' calme'), 'data-mode': mode, 'aria-label': 'Résumé des prix' },
       el('span', { classe: 'hero-braise', 'aria-hidden': 'true' }),
       el('span', { classe: 'hero-eclat', 'aria-hidden': 'true' }),
-      el('span', { classe: 'hero-label', texte: gagner > 0 ? 'À gagner en agissant sur vos alertes' : 'Vos prix fournisseurs' }),
+      el('span', { classe: 'hero-label', texte: mode === 'gagner' ? 'À gagner en agissant sur vos alertes' : mode === 'hausses' ? 'Hausses cette semaine' : 'Vos prix fournisseurs' }),
       el('div', { classe: 'hero-valeur' },
         chiffreEl,
-        gagner > 0 ? el('span', { classe: 'hero-unite', texte: 'par mois' }) : null),
-      el('p', { classe: 'hero-detail', texte: gagner > 0 ? hausses : 'Aucune hausse, rien à négocier. Mercuriale surveille chaque nouvelle facture.' }),
+        mode === 'gagner' || mode === 'hausses' ? el('span', { classe: 'hero-unite', texte: 'par mois' }) : null),
+      el('p', { classe: 'hero-detail', texte: detail }),
       raccourcis.length ? el('div', { classe: 'hero-raccourcis' }, raccourcis) : null);
   }
 
@@ -3863,7 +3897,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
         el('h2', { texte: 'À décider' }),
         liste.length ? el('span', { classe: 'compteur', texte: liste.length + ' alerte' + (liste.length > 1 ? 's' : '') }) : null),
       el('div', { classe: 'carte liste' }, liste.length ? liste.map(function (a) {
-        return el('a', {
+        return [el('a', {
           classe: 'rang',
           href: '#/decision/' + a.id,
           onclick: function () { etat.origineRetour = '#/'; }
@@ -3875,7 +3909,8 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
               pastilleAlerte(a)),
             el('span', { classe: 'rang-ligne2' },
               el('span', { classe: 'rang-sous', texte: sousTitreAlerte(a) }))),
-          icone(CHEVRON, 17, '#666570', 2.3));
+          icone(CHEVRON, 17, '#666570', 2.3)),
+          actionsDirectes({ alerte: a, id: a.id, choix: null }, '#/')];
       }) : el('div', { classe: 'vide', texte: 'Rien à décider pour l\'instant. Scannez une facture pour mettre vos prix à jour.' })));
   }
 
@@ -3998,9 +4033,18 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
       el('b', { style: n >= 1 ? 'color:var(--framboise)' : n <= -1 ? 'color:var(--pistache)' : '', texte: signe(n) }));
   }
 
+  // « +1,10 €/kg » : l'écart entre l'ancien et le nouveau prix d'une alerte
+  function ecartEnEuros(a) {
+    if (a.ancien_prix === null || a.ancien_prix === undefined) return null;
+    var e = Number(a.nouveau_prix) - Number(a.ancien_prix);
+    return Math.abs(e) >= 0.005 ? (e > 0 ? '+' : '−') + eur(Math.abs(e)) + '/' + unite(a.unite) : null;
+  }
+
   function blocMarcheDecision(a, hausse) {
     var m = a.marche_france;
     if (!m) return null;
+    var baisse = Number(a.variation_pct) < 0;
+    var enEuros = ecartEnEuros(a);
     var r = a.marche_au_rythme;
     var u = unite(a.unite);
     var evoComparable = r ? Number(r.evolution_marche) : Number(m.evolution_3_mois);
@@ -4010,6 +4054,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     var phrases = [];
     if (hausse && ecartFort) phrases.push('Sur une durée comparable, le marché a bougé de ' + signe(evoComparable) + ', ' + court(a.fournisseur) + ' de ' + signe(a.variation_pct) + '. L\'écart n\'est pas expliqué par le marché : c\'est un argument pour négocier.');
     else if (hausse) phrases.push('Cette hausse suit à peu près le marché (' + signe(evoComparable) + ' ' + periode + ').');
+    else if (baisse) phrases.push('Votre prix a baissé de ' + signe(a.variation_pct).replace('−', '') + '. Le marché est à ' + signe(evoComparable) + ' ' + periode + '.');
     else phrases.push('Votre prix est stable. Le marché est à ' + signe(evoComparable) + ' ' + periode + '.');
 
     var am = m.amont;
@@ -4071,10 +4116,12 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
         el('span', { texte: 'INSEE · ' + m.mois })),
       el('div', { classe: 'marche-duo' },
         el('div', { classe: 'marche-case' + (hausse ? ' hausse' : '') },
-          el('span', { classe: 'chiffre', style: hausse ? 'color:var(--framboise)' : '', texte: hausse ? signe(a.variation_pct) : 'stable' }),
+          el('span', { classe: 'chiffre', style: hausse ? 'color:var(--framboise)' : baisse ? 'color:var(--pistache)' : '', texte: hausse || baisse ? signe(a.variation_pct) : 'stable' }),
+          (hausse || baisse) && enEuros ? el('span', { classe: 'chiffre-euros', texte: enEuros }) : null,
           el('span', { classe: 'legende', texte: 'chez ' + court(a.fournisseur) + (a.date_ancien_prix ? ', depuis ' + moisDe(a.date_ancien_prix) : '') })),
         el('div', { classe: 'marche-case' + (evoComparable >= 1 ? ' hausse' : evoComparable <= -1 ? ' baisse' : '') },
           el('span', { classe: 'chiffre', style: evoComparable >= 1 ? 'color:var(--framboise)' : evoComparable <= -1 ? 'color:var(--pistache)' : '', texte: signe(evoComparable) }),
+          r && Number(r.prix_kg) > 0 ? el('span', { classe: 'chiffre-euros', texte: '≈ ' + prixU(r.prix_kg, a.unite) }) : null,
           el('span', { classe: 'legende', texte: 'le marché, ' + periode }))),
       el('p', { classe: 'marche-verdict', texte: phrases.join(' ') }),
       accord);
@@ -4139,6 +4186,10 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     var u = unite(a.unite);
     var hausse = Number(a.variation_pct) > 0 && Number(a.impact_mensuel) > 0;
     var ailleurs = a.fournisseur_moins_cher && Number(a.ecart_pct) > 0;
+    // Le prix monte dès que le % est positif, même si l'on ne sait pas encore ce que ça pèse par mois
+    var monte = Number(a.variation_pct) > 0;
+    var avant = a.ancien_prix === null || a.ancien_prix === undefined ? null : Number(a.ancien_prix);
+    var ecartEuros = ecartEnEuros(a);
 
     var barre = el('div', { classe: 'barre-haut' },
       retour,
@@ -4152,10 +4203,12 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
       el('div', { style: 'display:flex;flex-direction:column;gap:4px' },
         el('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px' },
           el('p', { classe: 'prix-geant' }, nb(Number(a.nouveau_prix).toFixed(2)) + '\u00A0€', el('small', { texte: '/' + u })),
-          hausse
-            ? el('span', { classe: 'pastille hausse', style: 'font-size:15px;padding:6px 12px' }, icone(FLECHE_HAUT, 15, '#B51B4C', 2.6), '+' + nb(a.variation_pct) + '\u00A0%')
-            : el('span', { classe: 'pastille neutre', texte: 'Prix stable' })),
-        hausse ? el('span', { classe: 'rang-sous', texte: nb(Number(a.ancien_prix).toFixed(2)) + '\u00A0€/' + u + ' ' + moisDe(a.date_ancien_prix) }) : null));
+          monte
+            ? el('span', { classe: 'pastille hausse', style: 'font-size:15px;padding:6px 12px' }, icone(FLECHE_HAUT, 15, '#B51B4C', 2.6), '+' + nb(a.variation_pct) + '\u00A0%' + (ecartEuros ? ' · ' + ecartEuros : ''))
+            : Number(a.variation_pct) < 0
+              ? el('span', { classe: 'pastille baisse', texte: signe(a.variation_pct) + (ecartEuros ? ' · ' + ecartEuros : '') })
+              : el('span', { classe: 'pastille neutre', texte: 'Prix stable' })),
+        avant !== null && Number(a.variation_pct) !== 0 ? el('span', { classe: 'rang-sous', texte: nb(avant.toFixed(2)) + '\u00A0€/' + u + ' ' + moisDe(a.date_ancien_prix) }) : null));
 
     if (hausse) {
       cartePrix.appendChild(el('div', { classe: 'separe', style: 'display:flex;flex-direction:column;gap:2px' },
@@ -4229,7 +4282,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     }
 
     // Cas 3 : Alerte à décider (ou changement d'avis)
-    var blocMarche = blocMarcheDecision(a, hausse);
+    var blocMarche = blocMarcheDecision(a, monte);
     var blocDoutes = a.doutes ? el('div', { id: 'bloc-doutes', classe: 'encadre-info' },
       el('span', { classe: 'encadre-info-titre' }, icone(ICONE_INFO, 15, 'currentColor'), 'À savoir avant de changer'),
       el('p', { classe: 'encadre-info-msg', texte: a.doutes })) : null;
@@ -4249,7 +4302,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     var piedInterne = el('div', { classe: 'pied-action-interne' });
 
     var btnNego = el('button', {
-      type: 'button', classe: 'btn btn-principal btn-plein btn-double-ligne',
+      type: 'button', classe: 'btn btn-principal btn-plein btn-double-ligne', 'data-choix': 'negocier',
       onclick: function (e) { envoyerDecision(a, 'Négocier', e.currentTarget, changer); }
     },
       el('span', { classe: 'btn-ligne' }, icone(ICONE_NEGO, 20, '#141418'), 'Négocier avec ' + court(a.fournisseur)),
@@ -4260,26 +4313,22 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
       onclick: function (e) { envoyerDecision(a, 'Garder', e.currentTarget, changer); }
     }, icone(ICONE_GARDER, 19, '#141418'), 'Garder');
 
-    if (ailleurs) {
-      var btnPasser = el('button', {
-        type: 'button', classe: 'btn btn-plein btn-double-ligne',
-        onclick: function (e) {
-          if (a.doutes) ouvrirSheetChanger(a, changer, e.currentTarget);
-          else envoyerDecision(a, 'Changer de fournisseur', e.currentTarget, changer);
-        }
-      },
-        el('span', { texte: 'Passer chez ' + court(a.fournisseur_moins_cher) }),
-        Number(a.economie_mensuelle) > 0 ? el('span', { classe: 'btn-sous', texte: '−' + eur0(a.economie_mensuelle) + '/mois' }) : null);
-
-      if (estMobile()) {
-        piedInterne.appendChild(el('div', { classe: 'pied-ligne-actions' },
-          btnNego,
-          el('div', { classe: 'pied-ligne-duo' }, btnPasser, btnGarder)));
-      } else {
-        piedInterne.appendChild(el('div', { classe: 'pied-ligne-actions desktop-ligne' }, btnNego, btnPasser, btnGarder));
+    var btnPasser = el('button', {
+      type: 'button', classe: 'btn btn-plein btn-double-ligne', 'data-choix': 'changer',
+      onclick: function (e) {
+        if (ailleurs && a.doutes) ouvrirSheetChanger(a, changer, e.currentTarget);
+        else envoyerDecision(a, 'Changer de fournisseur', e.currentTarget, changer);
       }
+    },
+      el('span', { texte: ailleurs ? 'Passer chez ' + court(a.fournisseur_moins_cher) : 'Changer de fournisseur' }),
+      ailleurs && Number(a.economie_mensuelle) > 0 ? el('span', { classe: 'btn-sous', texte: '−' + eur0(a.economie_mensuelle) + '/mois' }) : null);
+
+    if (estMobile()) {
+      piedInterne.appendChild(el('div', { classe: 'pied-ligne-actions' },
+        btnNego,
+        el('div', { classe: 'pied-ligne-duo' + (ailleurs ? '' : ' sans-nom') }, btnPasser, btnGarder)));
     } else {
-      piedInterne.appendChild(el('div', { classe: 'pied-ligne-actions desktop-ligne' }, btnNego, btnGarder));
+      piedInterne.appendChild(el('div', { classe: 'pied-ligne-actions desktop-ligne' }, btnNego, btnPasser, btnGarder));
     }
     return { contenu: corpsPrincipal, pied: piedInterne, piedCourt: true };
   }
@@ -4551,11 +4600,66 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     return blocs;
   }
 
+  // ---------- Négocier / Changer de fournisseur en un geste, depuis une liste ----------
+  // L'alerte d'un produit : celle qui attend une décision, sinon celle de sa décision la plus récente
+  function suiviDuProduit(d, produit) {
+    var a = (d.a_decider || []).filter(function (x) { return x.produit === produit; })[0];
+    if (a) return { alerte: a, id: a.id, choix: null };
+    var x = (d.decisions || []).filter(function (y) { return y.produit === produit && y.alerte; })
+      .sort(function (m, n) { return String(n.date).localeCompare(String(m.date)) || Number(n.decision_id) - Number(m.decision_id); })[0];
+    return x ? { alerte: x.alerte, id: x.alerte_id, choix: x.choix } : null;
+  }
+
+  function actionsDirectes(suivi, origine) {
+    if (!suivi) return null;
+    var a = suivi.alerte, id = suivi.id;
+    function bouton(choix, libelle, cle, ico) {
+      var fait = suivi.choix === choix;
+      return el('button', {
+        type: 'button', classe: 'btn-mini' + (fait ? ' fait' : ''), 'data-direct': cle, 'data-focus': 'direct-' + cle + '-' + id,
+        'aria-label': libelle + (fait ? ' (déjà choisi)' : '') + ' : ' + a.produit,
+        onclick: function () {
+          etat.origineRetour = origine;
+          if (fait) { location.hash = '#/decision/' + id; return; }
+          // Le choix part dès l'arrivée sur l'écran de l'alerte (voir afficher) : un seul geste depuis la liste
+          etat.directe = { id: String(id), choix: choix };
+          location.hash = '#/decision/' + id + (suivi.choix ? '/changer' : '');
+        }
+      }, icone(fait ? ICONE_OK : ico, 16, fait ? '#0F6B46' : cle === 'negocier' ? '#4A3800' : '#141418', fait ? 2.8 : 2), el('span', { texte: libelle }));
+    }
+    return el('div', { classe: 'rang-actions' + (origine === '#/prix' ? ' sous-creme' : ''), role: 'group', 'aria-label': 'Agir sur ' + a.produit },
+      bouton('Négocier', 'Négocier', 'negocier', ICONE_NEGO),
+      bouton('Changer de fournisseur', 'Changer de fournisseur', 'changer', ICONE_CHANGER));
+  }
+
+  // Appelé une fois l'écran de l'alerte affiché : envoie le choix fait depuis la liste
+  function lancerDirecte(id, choix, veutChanger) {
+    var d = etat.donnees;
+    if (!d || etat.resultats[id]) return;
+    var a = (d.a_decider || []).filter(function (x) { return String(x.id) === String(id); })[0];
+    var decidee = !a ? (d.decisions || []).filter(function (x) { return String(x.alerte_id) === String(id) && x.alerte; })[0] : null;
+    if (decidee) a = decidee.alerte;
+    if (!a) return;
+    var changer = !!(decidee && veutChanger);
+    if (decidee && !changer) return;
+    var ailleurs = a.fournisseur_moins_cher && Number(a.ecart_pct) > 0;
+    var btn = piedAction.querySelector('[data-choix="' + (choix === 'Négocier' ? 'negocier' : 'changer') + '"]');
+    if (choix === 'Changer de fournisseur' && ailleurs && a.doutes) ouvrirSheetChanger(a, changer, btn);
+    else envoyerDecision(a, choix, btn, changer);
+  }
+
   // Votre prix face au marché français : même ligne, même produit
-  function faceAuMarche(p) {
+  function faceAuMarche(p, alerte) {
     var v = p.variation_pct === null || p.variation_pct === undefined ? null : Number(p.variation_pct);
     var mf = p.marche_france;
     var m = mf && mf.evolution_3_mois !== null && mf.evolution_3_mois !== undefined ? Number(mf.evolution_3_mois) : null;
+    var m1 = mf && mf.evolution_1_mois !== null && mf.evolution_1_mois !== undefined ? Number(mf.evolution_1_mois) : null;
+    // En euros : l'écart avec le prix d'avant (celui de l'alerte quand elle porte sur ce prix, sinon retrouvé depuis le %),
+    // et ce que la hausse pèse par mois quand l'alerte l'a chiffré
+    var memePrix = alerte && alerte.ancien_prix !== null && alerte.ancien_prix !== undefined && Math.abs(Number(alerte.nouveau_prix) - Number(p.prix)) < 0.005;
+    var ecart = v === null || v === 0 ? null : memePrix ? Number(alerte.nouveau_prix) - Number(alerte.ancien_prix) : Number(p.prix) - Number(p.prix) / (1 + v / 100);
+    var ecartTxt = ecart !== null && Math.abs(ecart) >= 0.005 ? (ecart > 0 ? '+' : '−') + eur(Math.abs(ecart)) + '/' + unite(p.unite) : null;
+    var moisTxt = memePrix && v > 0 && Number(alerte.impact_mensuel) > 0 ? '+' + eur0(alerte.impact_mensuel) + '/mois' : null;
     var verdict = null;
     if (v !== null && m !== null) {
       if (v > 0 && v - m >= 2) verdict = { ton: 'hausse', texte: 'Votre prix monte plus vite que le marché' };
@@ -4571,10 +4675,14 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
       el('span', { classe: 'face-a-face' },
         el('span', { classe: 'face vous' + (v > 0 ? ' hausse' : v < 0 ? ' baisse' : '') },
           el('span', { classe: 'face-nom', texte: 'Vous' }),
-          el('span', { classe: 'face-val', texte: vous })),
+          el('span', { classe: 'face-val', texte: vous }),
+          ecartTxt ? el('span', { classe: 'face-sous', 'data-euros': 'ecart', texte: ecartTxt }) : null,
+          moisTxt ? el('span', { classe: 'face-sous', 'data-euros': 'mois', texte: moisTxt }) : null),
         el('span', { classe: 'face marche' },
           el('span', { classe: 'face-nom', texte: 'Marché' }),
-          el('span', { classe: 'face-val', texte: m === null ? '—' : (m >= 2 ? '↗ ' : m <= -2 ? '↘ ' : '') + signe(m) }))),
+          el('span', { classe: 'face-val', texte: m === null ? '—' : (m >= 2 ? '↗ ' : m <= -2 ? '↘ ' : '') + signe(m) }),
+          m === null ? null : el('span', { classe: 'face-sous', texte: 'sur 3 mois' }),
+          m1 === null ? null : el('span', { classe: 'face-sous', 'data-mois': '1' }, '1 mois ', el('b', { texte: signe(m1) })))),
       verdict ? el('span', { classe: 'verdict ' + verdict.ton, texte: verdict.texte }) : null);
   }
 
@@ -4636,8 +4744,8 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
 
     if ((d.prix || []).length) {
       contenu.push(el('p', { classe: 'legende-prix' },
-        el('b', { texte: 'Vous' }), ' : votre prix depuis la facture d\'avant. ',
-        el('b', { texte: 'Marché' }), ' : les prix français sur 3 mois (INSEE).'));
+        el('b', { texte: 'Vous' }), ' : votre prix depuis la facture d\'avant, en % et en euros. ',
+        el('b', { texte: 'Marché' }), ' : les prix français sur 3 mois et sur 1 mois (INSEE).'));
     }
 
     contenu.push(el('div', { classe: 'carte liste' }, lignes.length ? lignes.map(function (p) {
@@ -4646,17 +4754,19 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
         ? { classe: 'rang haut', href: '#/decision/' + alerte.id, onclick: function () { etat.origineRetour = '#/prix'; } }
         : { classe: 'rang statique haut' };
 
-      return el(alerte ? 'a' : 'div', attrs,
+      var suivi = suiviDuProduit(d, p.produit);
+      return [el(alerte ? 'a' : 'div', attrs,
         el('span', { classe: 'tuile creme', 'aria-hidden': 'true' }, logoProduit(p.produit)),
         el('span', { classe: 'rang-corps' },
           el('span', { classe: 'rang-ligne1' },
             el('span', { classe: 'rang-titre', texte: sansOrphelin(p.produit) }),
             el('span', { classe: 'rang-valeur', texte: prixU(p.prix, p.unite) })),
           el('span', { classe: 'rang-sous', texte: court(p.fournisseur) + ' · ' + dateCourte(p.date) }),
-          faceAuMarche(p),
+          faceAuMarche(p, suivi ? suivi.alerte : null),
           p.moins_cher ? el('span', { classe: 'rang-ligne2', style: 'margin-top:6px' },
             el('span', { classe: 'pastille baisse', style: 'padding:3px 9px;font-size:13px', texte: 'Moins cher : ' + court(p.moins_cher.fournisseur) + ' à ' + eur(p.moins_cher.prix) })) : null),
-        alerte ? icone(CHEVRON, 17, '#666570', 2.3) : el('span', { classe: 'rang-place', 'aria-hidden': 'true' }));
+        alerte ? icone(CHEVRON, 17, '#666570', 2.3) : el('span', { classe: 'rang-place', 'aria-hidden': 'true' })),
+        actionsDirectes(suivi, '#/prix')];
     }) : el('div', { classe: 'vide', texte: q ? 'Aucun produit ne correspond à « ' + etat.recherchePrix + ' ».' : etat.filtre === 'hausse' ? 'Aucune hausse en ce moment.' : 'Aucun prix pour l\'instant. Scannez une facture.' })));
 
     if (lignes.length < total) {
@@ -5139,7 +5249,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     var enApercu = (s.statut === 'pret' || s.statut === 'envoi') && !!f;
     var estImage = enApercu && !!s.apercu;
     var titre = 'Scanner';
-    var sousTitre = 'Facture, ticket ou tarif fournisseur.';
+    var sousTitre = 'Facture, ticket ou fiche de prix fournisseur.';
     if (enApercu) {
       titre = estImage ? 'C\'est lisible ?' : 'Prêt à envoyer';
       sousTitre = estImage ? 'Entier, net, sans reflet : envoyez.' : 'Mercuriale lit toutes les pages du PDF.';
@@ -5184,6 +5294,9 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
         el('span', { classe: 'viseur-action' }, icone(ICONE_PHOTO, 22, '#141418'), 'Prendre en photo')));
       zone.appendChild(el('button', { type: 'button', classe: 'btn btn-plein', 'data-focus': 'scan-import', onclick: function () { importer.click(); } },
         icone(ICONE_IMPORT, 20, '#141418'), 'Importer une photo ou un PDF'));
+      zone.appendChild(el('div', { classe: 'encadre-info scan-fiche' },
+        el('span', { classe: 'encadre-info-titre' }, icone(ICONE_INFO, 15, 'currentColor'), 'Fiche de prix d\'un fournisseur'),
+        el('p', { classe: 'encadre-info-msg', texte: 'Vous pouvez aussi importer la fiche de prix (le tarif) d\'un fournisseur. Mercuriale compare ses prix avec ceux que vous payez aujourd\'hui et avec les prix du marché français.' })));
       zone.appendChild(el('ul', { classe: 'scan-astuces', 'aria-label': 'Pour une bonne photo' },
         ['Bien à plat', 'Sans reflet', 'Entière dans le cadre'].map(function (t) {
           return el('li', null, icone(ICONE_OK, 14, '#0F6B46', 2.8), t);
@@ -5536,6 +5649,13 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     }
     finitions();
     premierRenduFait = true;
+
+    // Un choix fait depuis une liste (Négocier / Changer de fournisseur) part ici, une fois l'écran de l'alerte en place
+    if (etat.directe) {
+      var directe = etat.directe;
+      etat.directe = null;
+      if (!etat.acces && r.nom === 'decision' && String(r.id) === directe.id) lancerDirecte(r.id, directe.choix, r.changer);
+    }
 
     document.title = r.nom === 'prix' ? 'Mes prix · Mercuriale'
       : r.nom === 'historique' ? 'Historique · Mercuriale'
