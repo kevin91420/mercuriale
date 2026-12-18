@@ -1,6 +1,6 @@
 # Mercuriale · Vidéo de démo
 
-**Lien :** VIDEO_URL
+**Lien :** https://youtu.be/DjU4kUkNBpg
 
 **Durée :** 3 minutes au plus.
 
