@@ -32,7 +32,7 @@ A 2:50 screen recording in English (French UI, English voice-over or subtitles):
 | 1:25 – 1:55 | **À décider** : l'alerte beurre, « 8,20 → 9,30 €/kg, +13,4 %, 242 € de plus par mois », fournisseur moins cher à 8,35 €/kg, marché français +1,1 % | "The code converts to price per kilo and compares: butter is up 13.4 %, that's 242 euros a month. Another supplier sells it at 8.35, and the French market only moved 1.1 % over the same period." | 242 € de plus par mois. |
 | 1:55 – 2:20 | **Décision** : Négocier, le brouillon signé « Fournil Varenne », bouton « Envoyer le message » qui ouvre le partage du téléphone | "The baker decides: negotiate, switch supplier or keep. Gemini drafted the message, the code checked every number in it. Mercuriale never sends anything: the baker does." | C'est le boulanger qui envoie. |
 | 2:20 – 2:40 | **n8n** : l'exécution qu'on vient de faire. Montrer le nœud Wait « 5 · Attendre la validation », un nœud Code de calcul, le nœud Gemini, le garde-fou « 8 · Vérifier que les chiffres n'ont pas bougé » | "Behind it, one n8n workflow: Gemini only reads and writes, code nodes do every calculation, and a final check replaces any AI text with an invented number." | Un workflow n8n, Gemini + code + validation humaine. |
-| 2:40 – 2:50 | Écran **Mes prix** puis logo | "45 minutes of checking become 6. Mercuriale: purchase prices under control, the baker in charge." | 45 min → 6 min par contrôle. |
+| 2:40 – 2:50 | Écran **Mes prix** puis logo | "Thirty minutes of checking a week become six. Mercuriale: purchase prices under control, the baker in charge." | 30 min → 6 min par semaine. |
 
 ## Conseils de tournage
 

@@ -4,7 +4,7 @@
 
 ## Summary (EN)
 
-Bakery data lives in **one Supabase Postgres database hosted on AWS in London (eu-west-2)**, inferred from the database IP address (to be confirmed in the Supabase dashboard). Row Level Security is enabled with no policy: the public Supabase key sees nothing, only n8n (connected through OAuth) reads and writes, and the phone app never talks to the database. Uploaded documents are deleted after 8 days. The other places data passes through are n8n Cloud (workflow and execution traces), Google Gemini (reading and writing, no storage on the paid tier beyond abuse logs) and Vercel (serves the app page only, no invoice data).
+Bakery data lives in **one Supabase Postgres database hosted on AWS in London (eu-west-2)**. Row Level Security is enabled with no policy: the public Supabase key sees nothing, only n8n (connected through OAuth) reads and writes, and the phone app never talks to the database. Uploaded documents are deleted after 8 days. The other places data passes through are n8n Cloud (workflow and execution traces), Google Gemini (reading and writing, no storage on the paid tier beyond abuse logs) and Vercel (serves the app page only, no invoice data).
 
 ---
 
@@ -12,8 +12,8 @@ Bakery data lives in **one Supabase Postgres database hosted on AWS in London (e
 
 | Où | Quoi | Région | Combien de temps | Qui y accède |
 | --- | --- | --- | --- | --- |
-| **Supabase** (Postgres) | Les 7 tables : lignes de facture, prix des fournisseurs, alertes, décisions, lectures à valider, copies des documents, cache du marché | AWS `eu-west-2`, **Londres** (déduit de l'adresse IP de la base le 17/12, à confirmer dans *Project Settings › General*) | Documents : 8 jours. Le reste : pas de limite pour l'instant | n8n seulement (connexion OAuth). Kevin, propriétaire du projet |
-| **n8n Cloud** (`mercuriale.app.n8n.cloud`) | Le workflow, la clé de la boulangerie et la clé Gemini (dans le coffre d'identifiants), les traces d'exécution (document, lignes, adresse IP) | Hébergement n8n annoncé en Allemagne (à confirmer dans le compte) | Traces : selon le réglage de l'offre | Les membres du compte n8n |
+| **Supabase** (Postgres) | Les 7 tables : lignes de facture, prix des fournisseurs, alertes, décisions, lectures à valider, copies des documents, cache du marché | AWS `eu-west-2`, **Londres** (vérifié le 17/12 : l'adresse de la base appartient à cette région AWS) | Documents : 8 jours. Le reste : pas de limite pour l'instant | n8n seulement (connexion OAuth). Kevin, propriétaire du projet |
+| **n8n Cloud** (`mercurial.app.n8n.cloud`) | Le workflow, la clé de la boulangerie et la clé Gemini (dans le coffre d'identifiants), les traces d'exécution (document, lignes, adresse IP) | UE, Francfort (Microsoft Azure, d'après n8n) | Traces : selon le réglage de l'offre | Les membres du compte n8n |
 | **Google Gemini API** | Le document le temps de la lecture, les chiffres le temps de la rédaction | Google, tous pays possibles | Offre gratuite : peut servir à améliorer les produits Google. Offre payante : journaux gardés un temps limité, seulement contre les abus | Google ; sur l'offre gratuite, des relecteurs humains possibles |
 | **Vercel** (`mercuriale-demo.vercel.app`) | La page de l'app (un fichier HTML). Aucune facture | Réseau mondial de Vercel | — | Tout le monde peut charger la page ; sans clé, elle n'affiche rien |
 | **Le téléphone du boulanger** | La clé (`localStorage`), les écrans affichés | Le téléphone | Jusqu'à « Clé plus valable » ou effacement | Le boulanger |

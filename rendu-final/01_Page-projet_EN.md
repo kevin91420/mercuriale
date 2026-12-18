@@ -4,7 +4,7 @@
 
 > **The AI reads and writes. The code calculates. The baker decides.**
 
-**Try it:** https://mercuriale-demo.vercel.app/?demo=1 (interface with sample data) · live agent: jury link on request (see *Try it out*) · **Video (≤ 3 min):** *[YouTube link to add]* · **Workflow & install guide:** `rendu-final/workflow/` and `rendu-final/04_Installation-et-export-workflow.md` in the repository.
+**Try it:** https://mercuriale-demo.vercel.app/?demo=1 (interface with sample data) · live agent: private jury link · **Code, workflow & install guide:** https://github.com/kevin91420/mercuriale (folder `rendu-final/`).
 
 Detailed documentation is in French in the `rendu-final/` folder; every file starts with an English summary.
 
@@ -12,7 +12,7 @@ Detailed documentation is in French in the `rendu-final/` folder; every file sta
 
 ## Inspiration
 
-Raw materials are about **28 % of a French bakery's revenue** (FranceAgriMer / Agrex Consulting, 2022). They are bought from millers and wholesalers who change prices often, in small steps, on different pack sizes: a 25 kg sack, a 2 kg butter sheet, a 10 L egg bag-in-box. To know whether a price really went up, you have to dig out the old invoice, convert everything to price per kilo and compare with other suppliers. A baker we interviewed works with several suppliers and negotiates herself, but nobody has 45 minutes, three times a week, for that. So price rises go unnoticed.
+Raw materials are about **28 % of a French bakery's revenue** (FranceAgriMer / Agrex Consulting, 2022). They are bought from millers and wholesalers who change prices often, in small steps, on different pack sizes: a 25 kg sack, a 2 kg butter sheet, a 10 L egg bag-in-box. To know whether a price really went up, you have to dig out the old invoice, convert everything to price per kilo and compare with other suppliers. A baker we interviewed works with several suppliers and negotiates herself, but checking every invoice this way takes time each week, so it rarely gets done and price rises go unnoticed.
 
 ## What it does
 
@@ -58,16 +58,16 @@ The agent never saves a price, picks a decision, contacts a supplier, or validat
 
 | | By hand | With Mercuriale |
 | --- | --- | --- |
-| One invoice check | 45 min | 6 min |
-| Per week (3 checks) | 2 h 15 | 18 min |
-| Per month | 9 h 45 | 1 h 18 |
+| Checking a week's invoices | 30 min | 6 min |
+| Per month | 2 h 10 | 26 min |
+| Per year | 26 h | 5 h 12 |
 
-**39 minutes saved per check (87 %), about 8.5 hours a month.** Reasoned estimate, task by task, not yet timed with real bakers (protocol ready). The bigger gain is money: one hidden rise like the butter one costs €242 a month. Details and pricing (€29 excl. VAT per month proposed): `08_Time-saved-et-pricing.md`.
+**24 minutes saved a week (−80 %), 20 h 48 a year**, worth €332.80 at €16 an hour (minimum wage including employer contributions). Cautious estimate, not yet timed with real bakers (protocol ready). The bigger gain is money: one hidden rise like the butter one costs €242 a month. With a €300,000-revenue bakery saving 2 % on raw materials (€1,680 a year), Mercuriale is worth about €2,013 a year; we propose 15 % of that, **€25 excl. VAT per month**. Details: `08_Time-saved-et-pricing.md`.
 
 ## AI disclosure
 
 - **In the agent**: Google **Gemini 3.5 Flash-Lite**, Gemini API free tier (AI Studio key in n8n). Three uses: reading (1 call per document, sometimes 1 retry), alert writing (1 call per document with alerts), Monday summary (1 call a week). **1 to 3 calls and ≈ 4,000–7,000 tokens per document**, ≈ 0.5 US cent on the paid tier.
-- **To build it**: **Claude (Anthropic, Claude Opus 5.5) via Claude Code** for the app, the n8n workflow, SQL, tests and documents; **Gemini** (Google app) for three critical reviews; **ElevenLabs** and **Kling 3.0** (via Higgsfield) for the voice and some ambience shots of our first video. Every output was reviewed and tested by the team. Full statement: `06_AI-Disclosure-Statement.md`.
+- **To build it**: **Claude (Anthropic, Claude Opus 5.5) via Claude Code** for the app, the n8n workflow, SQL, tests and documents; **Gemini** (Google app) for three critical reviews; **ElevenLabs** and **Kling 3.0** (via Higgsfield) for the voice and some ambience shots of our November presentation video. Every output was reviewed and tested by the team. Full statement: `06_AI-Disclosure-Statement.md`.
 
 ## Challenges we ran into
 
@@ -80,7 +80,7 @@ The agent never saves a price, picks a decision, contacts a supplier, or validat
 ## Accomplishments we're proud of
 
 - A complete agent that works end to end on a phone, with a real human checkpoint, not a "click OK" formality.
-- 6 quality thresholds met on our 13-document test set: reading, flagged errors, exact price per kilo, every rise above 3 % detected, no invented number, nothing saved without validation and every duplicate blocked.
+- On our reference invoice, all 6 quality thresholds met: 5/5 lines read, 4/4 prices per kilo exact to the cent, 2/2 rises detected, no false alert, no invented number, nothing saved without validation. On the 13-document test set: cream (+6.1 %), sugar (+5.4 %) and butter (+13.4 %, €242/month) found exactly; a +2 % rise below the threshold correctly ignored; re-sent invoices, double validation and double decision blocked.
 - Explainable by design: anyone can open the n8n workflow and see, node by node, what the AI did and what the code did.
 
 ## What we learned

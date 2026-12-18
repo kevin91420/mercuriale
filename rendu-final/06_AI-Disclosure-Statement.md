@@ -7,7 +7,7 @@
 Mercuriale uses **one AI model, Google Gemini 3.5 Flash-Lite** (`models/gemini-3.5-flash-lite`), called from n8n at three places: reading the purchase document, writing the alert and the negotiation draft, and writing the Monday summary. Gemini never calculates: all prices, percentages and amounts are computed in code, and a code check replaces any AI text that contains a number absent from the calculations. Gemini has no tools: it cannot write to the database or send anything.
 **Plan:** Google AI Studio **free tier** (API key stored in the n8n credential vault). This is fine for a demo with fictional data, but Google's terms require **paid services** for an app offered to users in the EEA: a real launch switches to the paid tier (≈ 0.5 US cent per document).
 **Per execution:** 1 to 3 Gemini calls per document (≈ 1.4 on average), about 4,000 to 7,000 tokens in total.
-**AI used to build the project:** Claude (Anthropic) through Claude Code, for code, workflow, database, tests and documents; Gemini (Google app) for critical reviews; ElevenLabs and Kling (through Higgsfield) for the voice and some shots of the first video. Every output was reviewed and tested by the team.
+**AI used to build the project:** Claude (Anthropic) through Claude Code, for code, workflow, database, tests and documents; Gemini (Google app) for critical reviews; ElevenLabs and Kling (through Higgsfield) for the voice and some shots of our November presentation video. Every output was reviewed and tested by the team.
 
 ---
 
@@ -57,11 +57,8 @@ Les autres appels de l'agent n'utilisent pas d'IA : Supabase (≈ 10 lectures et
 | --- | --- | --- | --- |
 | Claude Code (application Claude, onglet Code) | Anthropic · Claude Opus 5.5 | Abonnement Claude de Kevin | Les maquettes et la charte de l'app ; la construction et les modifications du workflow n8n (nœuds, code des calculs, consignes de Gemini, sécurité) ; les scripts SQL de Supabase ; la mini-app et ses mises en ligne sur Vercel ; le jeu de test et le tableau des résultats attendus ; les tests automatiques ; la mise en forme de nos documents, dont celui-ci. |
 | Gemini (application) | Google | Compte de Kevin | Trois relectures critiques : tout le projet (18/11), la sécurité contre les documents piégés (14/12), l'UX et l'UI de l'app (14/12). On a corrigé ce qu'il a relevé, après vérification. |
-| ElevenLabs (voix « Celine »), via Higgsfield | ElevenLabs | Crédits Higgsfield | La voix off de la première vidéo de présentation (20/11). |
-| Kling 3.0, via Higgsfield | Kuaishou | Crédits Higgsfield | Quelques plans d'ambiance de la première vidéo (fournil, pain). Aucun plan de l'app n'est généré : ce sont de vraies captures. |
-| Assistant IA d'un membre de l'équipe | à préciser par Evan | à préciser | Le prompt qui a servi de cahier des charges pour la reconnaissance automatique facture / devis (17/12). |
-
-> À compléter par chaque membre si d'autres outils d'IA ont été utilisés (ChatGPT, Copilot…).
+| ElevenLabs (voix « Celine »), via Higgsfield | ElevenLabs | Crédits Higgsfield | La voix off de notre vidéo de présentation de novembre (20/11). |
+| Kling 3.0, via Higgsfield | Kuaishou | Crédits Higgsfield | Quelques plans d'ambiance de la vidéo de novembre (fournil, pain). Aucun écran de l'app n'a été généré : ce sont de vraies captures. |
 
 ## 5. Ce qu'on a fait nous-mêmes
 

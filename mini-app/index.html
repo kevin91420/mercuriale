@@ -2370,6 +2370,20 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
 .verdict.baisse { color: var(--pistache); }
 .verdict.ambre { color: var(--texte); }
 .verdict.ambre::before { background: var(--ambre); }
+.doc-histo + .doc-histo { border-top: 1px solid var(--trait); }
+.doc-histo-tete { width: 100%; text-align: left; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.doc-histo-tete > svg:last-child { transition: transform var(--t-normal) var(--ressort); }
+.doc-histo.ouvert .doc-histo-tete > svg:last-child { transform: rotate(90deg); }
+.doc-lignes { padding: 0 16px 14px 73px; }
+.doc-ligne { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--trait); }
+.doc-ligne-nom { display: grid; gap: 2px; min-width: 0; }
+.doc-ligne-produit { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.doc-ligne-libelle { font-size: 13px; line-height: 1.35; color: var(--texte-sec); overflow-wrap: anywhere; }
+.doc-ligne-prix { flex: none; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.doc-lignes-note { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--texte-sec); }
+.histo-titre { margin-top: 6px; }
+@media (max-width: 350px) { .doc-lignes { padding-left: 16px; } }
+@media (prefers-reduced-motion: reduce) { .doc-histo-tete > svg:last-child { transition: none; } }
 .histo-resume { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 2px 0; }
 .face-sous { font-size: 13px; font-weight: 600; line-height: 1.3; letter-spacing: -0.005em; white-space: nowrap; color: var(--texte-sec); }
 .face.hausse .face-sous { color: var(--framboise); }
@@ -2404,6 +2418,54 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
 @media (prefers-reduced-motion: reduce) { .bloc-type.rappel { animation: none; } }
 @media (max-width: 350px) { .bloc-type { padding: 14px 12px; } .bloc-type .segments button { font-size: 14px; } }
 .scan-formats { margin-top: 6px; font-size: 14px; color: var(--texte-sec); }
+/* ---------- 18/12 : Bilan immédiat après validation + Historique enrichi ---------- */
+.bilan-tete { display: flex; align-items: center; gap: 14px; }
+.bilan-sous { margin: 2px 0 0; font-size: 14px; color: var(--texte-sec); }
+.bilan-resume { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.45; color: var(--texte); }
+.bilan-attente { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: var(--r-md); background: var(--surface-alt); font-size: 14px; font-weight: 600; color: var(--texte-sec); }
+.bilan-attente.pret { background: var(--framboise-clair); color: var(--framboise); }
+.bilan-point { width: 9px; height: 9px; border-radius: 50%; background: var(--beurre); flex: none; box-shadow: 0 0 0 4px rgba(255, 201, 60, 0.28); }
+.bilan-attente.pret .bilan-point { background: var(--framboise); box-shadow: none; }
+.bilan-groupe { display: flex; flex-direction: column; gap: 8px; }
+.bilan-groupe-titre { margin: 0; padding: 0 4px; font-family: var(--font-mono); font-size: 12.5px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texte-sec); }
+.bilan-ligne { display: flex; align-items: flex-start; gap: 12px; padding: 13px 16px; }
+.bilan-ligne + .bilan-ligne { border-top: 1px solid var(--trait); }
+.bilan-ligne-corps { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.bilan-compact { padding: 12px 16px; font-size: 14px; line-height: 1.48; color: var(--texte-sec); }
+.bilan-compact b { color: var(--texte); }
+.doc-bilan-badge { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 6px; }
+.doc-ligne-delta { display: inline-flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 13px; font-weight: 600; color: var(--texte-sec); }
+.doc-ligne-delta.hausse { color: var(--framboise); }
+.doc-ligne-delta.baisse { color: var(--pistache); }
+.doc-lien-alerte { margin-top: 10px; }
+.bloc-type.compact { padding: 12px 16px; gap: 8px; }
+.bloc-type.compact .bloc-type-tete { flex-wrap: wrap; }
+.bloc-type.compact .segments.trois { gap: 6px; }
+.bloc-type.compact .segments.trois button { min-height: 38px; padding: 0 14px; font-size: 14px; }
+.bloc-type.compact .segments.trois button { min-height: 44px; }
+.bilan-tete h1 { margin: 0; }
+.bilan-attente { margin-top: 2px; }
+/* ---------- 18/12 : Chercher ailleurs, pistes fournisseurs et suivi de recherche ---------- */
+.suite-decision-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.suite-decision-col > .btn { max-width: 430px; }
+.piste-ligne { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 11px 0; border-top: 1px solid var(--trait); }
+.piste-ligne:first-of-type { border-top: none; padding-top: 2px; }
+.piste-ligne:last-of-type { padding-bottom: 0; }
+.piste-corps { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.piste-nom { font-size: 15.5px; font-weight: 700; color: var(--texte); }
+.piste-detail { font-size: 13.5px; line-height: 1.38; color: var(--texte-sec); }
+.btn-mini.en-cours { background: var(--ambre-clair); border-color: #F4C495; color: var(--ambre); box-shadow: none; }
+@media (hover: hover) { .btn-mini.en-cours:hover { border-color: var(--ambre-bord); } }
+.carte.en-recherche[aria-label="Votre décision"] { background: linear-gradient(135deg, rgba(255, 236, 216, 0.92), rgba(255, 255, 255, 0.90) 60%); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(234, 88, 12, 0.18), var(--ombre-sm); }
+.carte.en-recherche[aria-label="Votre décision"] > .rang-sous:first-child { color: var(--ambre); }
+.carte.en-recherche[aria-label="Votre décision"] > .rang-sous:first-child::before { background: var(--ambre-bord); }
+.carte.a-contacter[aria-label="Votre décision"] { background: linear-gradient(135deg, rgba(237, 240, 244, 0.96), rgba(255, 255, 255, 0.92) 60%); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(43, 58, 85, 0.16), var(--ombre-sm); }
+.carte.a-contacter[aria-label="Votre décision"] > .rang-sous:first-child { color: var(--myrtille); }
+.carte.a-contacter[aria-label="Votre décision"] > .rang-sous:first-child::before { background: var(--myrtille); }
+.bilan-recherche { background: linear-gradient(145deg, rgba(255, 236, 216, 0.85), rgba(255, 255, 255, 0.92) 65%); border: 1px solid rgba(234, 88, 12, 0.22); border-radius: var(--r-lg); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--ombre-sm); }
+.bilan-recherche-titre { font-family: var(--font-mono); font-size: 13px; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ambre); display: flex; align-items: center; gap: 6px; }
+.bilan-recherche-item { display: flex; flex-direction: column; gap: 4px; }
+.bilan-recherche-item + .bilan-recherche-item { border-top: 1px solid var(--trait); padding-top: 10px; }
 </style>
 </head>
 <body>
@@ -2496,11 +2558,11 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
   'use strict';
 
   // Adresses n8n (workflow « Mercuriale – factures et prix fournisseurs »)
-  var API = 'https://mercuriale.app.n8n.cloud/webhook/mercuriale/app';
-  var API_DECISION = 'https://mercuriale.app.n8n.cloud/webhook/mercuriale/app-decision';
-  var API_VALIDATION = 'https://mercuriale.app.n8n.cloud/webhook/mercuriale/app-validation';
-  var API_DOCUMENT = 'https://mercuriale.app.n8n.cloud/webhook/mercuriale/app-document';
-  var API_APERCU = 'https://mercuriale.app.n8n.cloud/webhook/mercuriale/app-apercu';
+  var API = 'https://mercurial.app.n8n.cloud/webhook/mercuriale/app';
+  var API_DECISION = 'https://mercurial.app.n8n.cloud/webhook/mercuriale/app-decision';
+  var API_VALIDATION = 'https://mercurial.app.n8n.cloud/webhook/mercuriale/app-validation';
+  var API_DOCUMENT = 'https://mercurial.app.n8n.cloud/webhook/mercuriale/app-document';
+  var API_APERCU = 'https://mercurial.app.n8n.cloud/webhook/mercuriale/app-apercu';
   var BOULANGERIE = 'Fournil Varenne';
   var TAILLE_MAX = 10 * 1024 * 1024; // n8n refuse au-delà de 10 Mo
 
@@ -2564,6 +2626,8 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     corrections: {},
     dates: {},
     types: {},
+    docsOuverts: {},
+    docsTous: false,
     apercus: {},
     resultats: {},
     copie: false,
@@ -2945,7 +3009,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
   }
   // Type du document : Mercuriale le lit (« Type lu : Devis. » en tête des informations) et, en cas de doute,
   // demande de le confirmer (phrase en tête de l'avertissement). Le patron le confirme ou le corrige à la validation.
-  var TYPES_DOC = { facture: 'Facture', devis: 'Devis', mercuriale: 'Mercuriale' };
+  var TYPES_DOC = { facture: 'Facture', devis: 'Devis' }; // une liste de tarifs (mercuriale) suit le chemin du devis
   var RE_TYPE_LU = /^\s*Type\s+lu\s*:\s*(facture|devis|mercuriale)[^.]*\.\s*/i;
   var RE_TYPE_MSG = /^\s*(Type\s+de\s+document\s+à\s+confirmer\s*:[^]*?\)\.|Vous\s+aviez\s+indiqué[^]*?Vérifiez\s+le\s+type\s+avant\s+de\s+valider\.)\s*/;
   function typeDocument(v) {
@@ -2954,7 +3018,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     // Phrase tournée autrement que prévu : on demande quand même le choix, et l'avertissement reste entier dans le bandeau
     var demande = !!mMsg || /type\s+de\s+document\s+à\s+confirmer|vous\s+aviez\s+indiqué/i.test(av);
     return {
-      lu: mLu ? mLu[1].toLowerCase() : null, // null : lecture faite avant la reconnaissance automatique du type
+      lu: mLu ? (mLu[1].toLowerCase() === 'facture' ? 'facture' : 'devis') : null, // null : lecture faite avant la reconnaissance automatique du type
       montrer: !!(mLu || demande),
       aConfirmer: demande,
       message: mMsg ? mMsg[1].replace(/\s+/g, ' ') : null,
@@ -2966,7 +3030,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     var t = typeDocument(v), choisi = v && etat.types[v.id];
     if (TYPES_DOC[choisi]) return TYPES_DOC[choisi];
     if (t.aConfirmer) return 'Type à confirmer';
-    return TYPES_DOC[t.lu] || (v && v.type_document === 'facture' ? 'Facture' : 'Tarif');
+    return TYPES_DOC[t.lu] || (v && v.type_document === 'facture' ? 'Facture' : 'Devis');
   }
   // Ce qu'on envoie au serveur : le type affiché comme choisi (proposé puis confirmé, ou corrigé par le patron)
   function typeAEnvoyer(id) {
@@ -3160,6 +3224,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
       .then(function () {
         clearTimeout(minuteurCoupe);
         etat.chargement = false;
+        bilanVerifier();
         afficher({ silencieux: !!silencieux });
         suiviVerifier();
       });
@@ -3299,7 +3364,19 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     if (etat.attenteJusqua === sv.attente) etat.attenteJusqua = sv.attenteAvant > Date.now() ? sv.attenteAvant : 0;
     if (etat.scan.suivi !== sv) return;
     majScanEnvoye(true);
-    if (route().nom === 'scanner' && !etat.acces) annoncer(suiviAnnonce(r));
+    if (route().nom === 'scanner' && !etat.acces) {
+      annoncer(suiviAnnonce(r));
+      // Si le boulanger attend devant le Scanner et que le document est lu, on ouvre la vérification tout seul
+      if (r.genre === 'valider' && !etat.sheet) {
+        setTimeout(function () {
+          if (route().nom === 'scanner' && !etat.acces && !etat.sheet && etat.scan.suivi === sv) {
+            etat.origineRetour = '#/';
+            etat.gardeJusqua = Date.now() + 1000;
+            location.hash = '#/valider/' + r.id;
+          }
+        }, 550);
+      }
+    }
   }
   // Appelée après chaque lecture des données, d'où qu'elle vienne (suivi, retour sur l'onglet, écran Aujourd'hui)
   function suiviVerifier() {
@@ -3452,7 +3529,22 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
             demoData.infos = (demoData.infos || []).filter(function (m) { return String(m.id) !== String(id); });
             if (demoData.resume_semaine && String(demoData.resume_semaine.id) === String(id)) demoData.resume_semaine = null;
           } else {
+            var doc = (demoData.a_valider || []).filter(function (v) { return String(v.id) === String(id); })[0];
             demoData.a_valider = (demoData.a_valider || []).filter(function (v) { return String(v.id) !== String(id); });
+            if (reponse === 'valider' && doc) {
+              var tDoc = (extra && extra.type_document) || (doc.type_document === 'facture' ? 'facture' : 'devis');
+              demoData.documents = demoData.documents || [];
+              demoData.documents.unshift({
+                type_document: tDoc === 'facture' ? 'facture' : 'devis',
+                fournisseur: doc.fournisseur, numero_document: doc.numero_document,
+                date_document: (extra && extra.date_document) || doc.date_document,
+                importe_le: new Date().toISOString(),
+                nb_lignes: (doc.lignes || []).length,
+                lignes: (doc.lignes || []).map(function (l) {
+                  return { produit: l.produit, libelle: l.libelle_exact, prix: Number(l.prix_par_unite_base || 0), unite: l.unite_base || 'kg' };
+                })
+              });
+            }
           }
           etat.donnees = cloner(demoData);
           resolve({ ok: true });
@@ -3470,10 +3562,16 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
   }
 
   function envoyerValidation(id, reponse, reprendre) {
+    if (etat.gardeJusqua && Date.now() < etat.gardeJusqua) return;   // écran ouvert tout seul il y a moins d'une seconde
     fermerSheet();
+    var docValide = etat.donnees && (etat.donnees.a_valider || []).filter(function (x) { return String(x.id) === String(id); })[0];
+    var typeFait = typeAEnvoyer(id) || (docValide && docValide.type_document === 'facture' ? 'facture' : 'devis');
+    var bilan = (reponse === 'valider' && docValide) ? calculerBilanDocument(etat.donnees, docValide, typeFait, etat.corrections[id], etat.dates[id]) : null;
+    var extra = reponse === 'valider' ? { corrections: correctionsAEnvoyer(id), date_document: etat.dates[id] || null, type_document: typeAEnvoyer(id) } : null;
+
     etat.validations[id] = { statut: 'envoi' };
     afficher();
-    var extra = reponse === 'valider' ? { corrections: correctionsAEnvoyer(id), date_document: etat.dates[id] || null, type_document: typeAEnvoyer(id) } : null;
+
     repondre(id, reponse, extra)
       .then(function (rep) {
         if (rep && rep.ok === false && rep.erreur && !rep.deja_traitee) {
@@ -3489,16 +3587,17 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
         etat.validations[id] = {
           statut: deja ? 'validee' : (reponse === 'valider' ? 'validee' : 'refusee'),
           deja: deja,
+          type: typeFait,
+          bilan: deja ? null : bilan,
+          suiviFini: MODE_DEMO || deja || !bilan || bilan.type !== 'facture',
           expiree: deja && rep.statut === 'expiree',
           reprendre: !!reprendre
         };
         afficher({ navigation: true });
-        annoncer(reponse === 'valider' ? 'Lecture validée.' : 'Lecture refusée.');
-        if (!MODE_DEMO) {
-          attendreDuNouveau();
-          setTimeout(function () { charger(true); }, 4000);
-          setTimeout(function () { charger(true); }, 12000);
-        }
+        annoncer(reponse === 'valider' ? (typeFait === 'facture' ? 'Facture enregistrée.' : 'Devis enregistré.') : 'Document refusé.');
+        // Quelques regards espacés pour voir arriver l'alerte (au lieu d'un regard toutes les 10 s pendant 3 minutes)
+        if (reponse === 'valider' && !deja) lancerSuiviBilan(id);
+        else if (!MODE_DEMO) setTimeout(function () { charger(true); }, 3000);
       })
       .catch(function () {
         delete etat.validations[id];
@@ -3855,11 +3954,13 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     // « Prix stables » seulement quand rien ne monte. Une hausse déjà décidée reste une hausse : on la montre.
     var hausseMois = Number(s.hausse_mensuelle) || 0;
     var enHausse = (d.prix || []).filter(function (p) { return Number(p.variation_pct) > 0; });
+    var sansPrix = !(d.prix || []).length && !nbVal && !nbDec; // base vide : rien n'a encore été importé
     var mode = gagner > 0 ? 'gagner' : hausseMois > 0 ? 'hausses' : enHausse.length ? 'enHausse' : 'stables';
     var suite = nbDec > 0 ? 'Vos alertes sont juste en dessous.' : 'Rien à décider pour l\'instant.';
     var detail = mode === 'gagner' ? hausses
       : mode === 'hausses' ? (s.produits && s.produits.length ? listeNaturelle(s.produits) + '. ' : '') + suite
       : mode === 'enHausse' ? listeNaturelle(enHausse.slice(0, 3).map(function (p) { return p.produit; })) + (enHausse.length > 3 ? ' et ' + (enHausse.length - 3) + ' autre' + (enHausse.length > 4 ? 's' : '') : '') + ', depuis la facture d\'avant. ' + suite
+      : sansPrix ? 'Aucun document pour l\'instant. Scannez une facture ou un devis : vos prix s\'afficheront ici.'
       : 'Aucune hausse, rien à négocier. Mercuriale surveille chaque nouvelle facture.';
 
     var texteChiffre = mode === 'hausses' ? '+' + eur0(hausseMois) : eur0(gagner);
@@ -3867,6 +3968,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
       ? el('span', { classe: 'hero-chiffre', 'data-long': texteChiffre.length > 8 ? 'l' : 'c', texte: texteChiffre })
       : mode === 'enHausse'
         ? el('span', { classe: 'hero-chiffre mots' }, enHausse.length + ' prix ', el('em', { texte: 'en hausse' }))
+        : sansPrix ? el('span', { classe: 'hero-chiffre mots' }, 'Tout est ', el('em', { texte: 'prêt' }))
         : el('span', { classe: 'hero-chiffre mots' }, 'Prix ', el('em', { texte: 'stables' }));
     if (gagner > 0 && doitAnimer && !REDUIT.matches) {
       chiffreEl.textContent = eur0(depart || 0);
@@ -3880,7 +3982,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
         onclick: function () { var elSec = document.getElementById('sec-valider'); defiler(elSec, 'start'); }
       },
         el('span', { classe: 'hero-pilule-point', style: 'background:' + (aSuspect ? 'var(--danger-vif)' : 'var(--ambre-vif)'), 'aria-hidden': 'true' }),
-        nbVal + ' à valider'));
+        nbVal + (nbVal > 1 ? ' documents à vérifier' : ' document à vérifier')));
     }
     if (nbDec > 0) {
       raccourcis.push(el('button', {
@@ -3905,9 +4007,9 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
   function blocAValider(d) {
     var liste = d.a_valider || [];
     if (!liste.length) return null;
-    return el('section', { id: 'sec-valider', classe: 'section-bloc', 'aria-label': 'À valider' },
+    return el('section', { id: 'sec-valider', classe: 'section-bloc', 'aria-label': 'Documents à vérifier' },
       el('div', { classe: 'section-tete' },
-        el('h2', { texte: 'À valider' }),
+        el('h2', { texte: 'Documents à vérifier' }),
         el('span', { classe: 'compteur', texte: liste.length + ' document' + (liste.length > 1 ? 's' : '') })),
       el('p', { classe: 'section-note', texte: liste.length > 1 ? 'Les plus anciens d\'abord, avant le calcul des hausses.' : 'Vérifiez ce que Mercuriale a lu.' }),
       el('div', { classe: 'carte liste' }, liste.map(function (v) {
@@ -3961,8 +4063,8 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
             el('span', { classe: 'rang-ligne2' },
               el('span', { classe: 'rang-sous', texte: sousTitreAlerte(a) }))),
           icone(CHEVRON, 17, '#666570', 2.3)),
-          actionsDirectes({ alerte: a, id: a.id, choix: null }, '#/')];
-      }) : el('div', { classe: 'vide', texte: 'Rien à décider pour l\'instant. Scannez une facture pour mettre vos prix à jour.' })));
+          actionsDirectes({ alerte: alerteAJour(d, a), id: a.id, choix: null, decision: null }, '#/')];
+      }) : el('div', { classe: 'vide', texte: 'Scannez une facture ou un devis : Mercuriale vous dit tout de suite ce qui change.' })));
   }
 
   function blocsMessages(d, garder) {
@@ -3998,10 +4100,17 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
 
   function blocDernieresDecisions(d) {
     if (!(d.decisions || []).length) return null;
-    var CHOIX_COURT = { 'Négocier': 'À négocier', 'Changer de fournisseur': 'Changement', 'Garder': 'Gardé' };
+    var CHOIX_COURT = { 'Négocier': { texte: 'À négocier', ton: 'neutre' }, 'Garder': { texte: 'Gardé', ton: 'neutre' } };
     return el('section', { classe: 'section-bloc', 'aria-label': 'Dernières décisions' },
       el('div', { classe: 'section-tete' }, el('h2', { texte: 'Dernières décisions' })),
       el('div', { classe: 'carte liste' }, d.decisions.map(function (x) {
+        var ch = x.choix === 'Changer de fournisseur' ? etatChangement(d, x) : null;
+        var past = ch ? { texte: ch.badge, ton: ch.ton } : (CHOIX_COURT[x.choix] || { texte: x.choix, ton: 'neutre' });
+        var sous = ch && ch.etat === 'a-contacter'
+          ? court(x.fournisseur) + ' → ' + court(ch.cible) + ' · ' + dateFr(x.date)
+          : ch && ch.etat === 'fait'
+            ? court(x.fournisseur) + ' → ' + court(ch.nouveauFournisseur) + ' · ' + dateFr(x.date)
+            : court(x.fournisseur) + ' · ' + dateFr(x.date);
         var cliquable = !!x.alerte;
         var attrs = cliquable
           ? { classe: 'rang', href: '#/decision/' + x.alerte_id, style: 'min-height:60px', onclick: function () { etat.origineRetour = '#/'; } }
@@ -4010,8 +4119,8 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
           el('span', { classe: 'rang-corps' },
             el('span', { classe: 'rang-ligne1' },
               el('span', { classe: 'rang-titre', style: 'font-size:16px', texte: sansOrphelin(x.produit) }),
-              el('span', { classe: 'pastille neutre', texte: CHOIX_COURT[x.choix] || x.choix })),
-            el('span', { classe: 'rang-sous', texte: court(x.fournisseur) + ' · ' + dateFr(x.date) })),
+              el('span', { classe: 'pastille ' + past.ton, texte: past.texte })),
+            el('span', { classe: 'rang-sous', texte: sous })),
           cliquable ? icone(CHEVRON, 16, '#666570', 2.3) : null);
       })));
   }
@@ -4180,10 +4289,167 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
 
   // Message de négociation : une seule rangée dans le pied fixe (« Envoyer » ouvre le partage du téléphone, « Copier » à côté).
   // Jamais de pile de boutons : le pied ne doit pas manger l'écran.
-  function boutonsPartageMessage(a) {
+  // ---------- Suivi « Chercher ailleurs » / « Passer chez X » (18/12) ----------
+  function familleProduit(nom) {
+    var n = cleTexte(nom);
+    for (var i = 0; i < REGLES_ICONES.length; i++) {
+      if (REGLES_ICONES[i][0].test(n)) return REGLES_ICONES[i][1];
+    }
+    return n.split(' ')[0] || '';
+  }
+
+  function libelleTarifUnite(u) {
+    if (u === 'kg') return 'au kg';
+    if (u === 'L') return 'au litre';
+    if (u === 'unite') return 'à l\'unité';
+    return 'par ' + unite(u);
+  }
+
+  // Demande de devis générée avec les seules données de l'alerte (sans dévoiler le prix payé aujourd'hui)
+  function messageDemandeDevis(a) {
+    var q = Number(a.quantite_30j);
+    var vol = q > 0 ? ' (environ ' + nb(Math.round(q * 10) / 10) + '\u00A0' + unite(a.unite) + ' par mois)' : '';
+    return 'Bonjour,\n\n' +
+      'Nous sommes la boulangerie ' + BOULANGERIE + ' et nous cherchons un fournisseur pour : ' + a.produit + vol + '.\n\n' +
+      'Pourriez-vous nous envoyer votre tarif ' + libelleTarifUnite(a.unite) + ', le conditionnement proposé, votre minimum de commande (franco) et vos délais de livraison ?\n\n' +
+      'Merci d\'avance,\nCordialement,\n' + BOULANGERIE;
+  }
+
+  // Prise de contact vers le fournisseur moins cher déjà repéré
+  function messagePassageFournisseur(a, cible, prixCible) {
+    var q = Number(a.quantite_30j);
+    var vol = q > 0 ? ' (besoin d\'environ ' + nb(Math.round(q * 10) / 10) + '\u00A0' + unite(a.unite) + ' par mois)' : '';
+    var p = prixCible !== undefined && prixCible !== null ? Number(prixCible) : Number(a.prix_moins_cher);
+    var tarif = p > 0 ? ' de ' + prixU(p, a.unite) : '';
+    return 'Bonjour,\n\n' +
+      'Nous sommes la boulangerie ' + BOULANGERIE + '. Nous avons noté votre tarif' + tarif + ' pour ' + a.produit + vol + '.\n\n' +
+      'Avant de passer une commande d\'essai, pourriez-vous nous confirmer que ce tarif est toujours valable, ainsi que le conditionnement, le franco de port et vos délais de livraison ?\n\n' +
+      'Merci d\'avance,\nCordialement,\n' + BOULANGERIE;
+  }
+
+  // Statut réel d'une décision « Changer de fournisseur » (d'après les décisions et Mes prix, sans localStorage)
+  // Une alerte peut dater d'avant un devis. Si Mes prix connaît depuis un fournisseur moins cher pour ce produit,
+  // l'alerte le reprend (mêmes calculs que le serveur), pour que boutons et écrans disent la même chose que Mes prix.
+  function alerteAJour(d, a) {
+    if (!a || !d || (a.fournisseur_moins_cher && Number(a.ecart_pct) > 0)) return a;
+    var p = (d.prix || []).filter(function (x) { return cleTexte(x.produit) === cleTexte(a.produit) && cleTexte(x.fournisseur) === cleTexte(a.fournisseur); })[0];
+    var mc = p && p.moins_cher;
+    var prix = Number(a.nouveau_prix);
+    if (!mc || !mc.fournisseur || !(Number(mc.prix) > 0) || !(prix > 0)) return a;
+    if (Math.abs(Number(p.prix) - prix) >= 0.01 || prix - Number(mc.prix) < 0.01 || cleTexte(mc.fournisseur) === cleTexte(a.fournisseur)) return a;
+    var b = cloner(a);
+    var q = Number(a.quantite_30j);
+    b.fournisseur_moins_cher = mc.fournisseur;
+    b.prix_moins_cher = Number(mc.prix);
+    b.ecart_pct = Math.round(((prix - Number(mc.prix)) / Number(mc.prix)) * 1000) / 10;
+    b.economie_mensuelle = q > 0 ? Math.round((prix - Number(mc.prix)) * q) : null;
+    return b;
+  }
+
+  function etatChangement(d, decision) {
+    if (!decision || decision.choix !== 'Changer de fournisseur') return null;
+    var a = decision.alerte || {};
+    var cleP = cleTexte(decision.produit);
+    var cleF = cleTexte(decision.fournisseur);
+    var dateDec = jourDe(decision.date);
+    var pAct = ((d && d.prix) || []).filter(function (p) { return cleTexte(p.produit) === cleP; })[0];
+    // Fait : une facture datée du jour de la décision ou d'après vient d'un autre fournisseur
+    if (pAct && pAct.fournisseur && cleTexte(pAct.fournisseur) !== cleF && dateDec && jourDe(pAct.date) >= dateDec) {
+      return { etat: 'fait', nouveauFournisseur: pAct.fournisseur, badge: 'Changé', ton: 'baisse' };
+    }
+    if (a.fournisseur_moins_cher && Number(a.ecart_pct) > 0) {
+      return { etat: 'a-contacter', cible: a.fournisseur_moins_cher, prixCible: Number(a.prix_moins_cher), badge: 'À contacter', ton: 'myrtille' };
+    }
+    // Un devis est arrivé depuis la recherche : Mes prix connaît maintenant un fournisseur moins cher
+    var mc = pAct && cleTexte(pAct.fournisseur) === cleF ? pAct.moins_cher : null;
+    if (mc && mc.fournisseur && Number(mc.prix) > 0 && cleTexte(mc.fournisseur) !== cleF) {
+      return { etat: 'a-contacter', depuisDevis: true, cible: mc.fournisseur, prixCible: Number(mc.prix), badge: 'Devis reçu', ton: 'baisse' };
+    }
+    return { etat: 'recherche', cible: null, badge: 'Recherche en cours', ton: 'ambre' };
+  }
+
+  // Retourne la recherche en cours pour un produit si sa décision la plus récente est « Changer de fournisseur » non encore réalisée
+  function recherchePourProduit(d, produit) {
+    var cleP = cleTexte(produit);
+    var dec = ((d && d.decisions) || [])
+      .filter(function (x) { return cleTexte(x.produit) === cleP; })
+      .sort(function (m, n) { return String(n.date).localeCompare(String(m.date)) || Number(n.decision_id) - Number(m.decision_id); })[0];
+    if (!dec || dec.choix !== 'Changer de fournisseur') return null;
+    var st = etatChangement(d, dec);
+    return st && st.etat !== 'fait' ? { decision: dec, statut: st } : null;
+  }
+
+  // Autres fournisseurs déjà présents dans les documents du patron pour ce produit ou un produit de la même famille
+  function fournisseursPistes(d, a) {
+    var docs = (d && d.documents) || [];
+    var cleP = cleTexte(a.produit);
+    var cleF = cleTexte(a.fournisseur);
+    var uRef = unite(a.unite);
+    var fam = familleProduit(a.produit);
+    var parFourn = {};
+
+    docs.forEach(function (doc) {
+      if (!doc || !doc.fournisseur) return;
+      var kF = cleTexte(doc.fournisseur);
+      if (!kF || kF === cleF) return;
+      var dt = jourDe(doc.date_document);
+      var typeDoc = doc.type_document === 'facture' ? 'Facture' : 'Devis';
+      (doc.lignes || []).forEach(function (l) {
+        if (!l || !l.produit) return;
+        var exact = cleTexte(l.produit) === cleP && unite(l.unite) === uRef;
+        var proche = !exact && fam && familleProduit(l.produit) === fam;
+        if (!exact && !proche) return;
+        var ent = parFourn[kF];
+        if (!ent) {
+          ent = parFourn[kF] = { fournisseur: doc.fournisseur, exact: null, proches: [], dateProche: '', typeProche: typeDoc };
+        }
+        if (exact && Number(l.prix) > 0) {
+          if (!ent.exact || dt > ent.exact.date || (dt === ent.exact.date && Number(l.prix) < ent.exact.prix)) {
+            ent.exact = { prix: Number(l.prix), unite: l.unite, date: dt, type: typeDoc };
+          }
+        } else if (proche) {
+          if (ent.proches.indexOf(l.produit) === -1 && ent.proches.length < 2) ent.proches.push(l.produit);
+          if (!ent.dateProche || dt > ent.dateProche) { ent.dateProche = dt; ent.typeProche = typeDoc; }
+        }
+      });
+    });
+
+    return Object.keys(parFourn).map(function (k) { return parFourn[k]; }).sort(function (x, y) {
+      if (!!x.exact !== !!y.exact) return x.exact ? -1 : 1;
+      if (x.exact && y.exact) return x.exact.prix - y.exact.prix;
+      return String(y.dateProche).localeCompare(String(x.dateProche));
+    }).slice(0, 3);
+  }
+
+  function blocPistesFournisseurs(d, a) {
+    var pistes = fournisseursPistes(d, a);
+    if (!pistes.length) return null;
+    return el('section', { classe: 'carte carte-interne', 'aria-label': 'Fournisseurs déjà dans vos documents' },
+      el('div', { style: 'display:flex;flex-direction:column;gap:4px' },
+        el('h2', { style: 'font-size:18px', texte: 'Déjà dans vos documents' }),
+        el('span', { classe: 'rang-sous', texte: 'D\'autres fournisseurs déjà présents dans votre historique pour ce produit ou un produit proche :' })),
+      el('div', null, pistes.map(function (p) {
+        var detail = p.exact
+          ? sansOrphelin(a.produit) + ' à ' + prixU(p.exact.prix, p.exact.unite) + ' · ' + p.exact.type + (p.exact.date ? ' du ' + dateFr(p.exact.date) : '')
+          : 'Vend aussi : ' + p.proches.join(', ') + ' · ' + p.typeProche + (p.dateProche ? ' du ' + dateFr(p.dateProche) : '');
+        var ecart = p.exact && Number(a.nouveau_prix) > 0 ? p.exact.prix - Number(a.nouveau_prix) : null;
+        return el('div', { classe: 'piste-ligne' },
+          el('span', { classe: 'piste-corps' },
+            el('span', { classe: 'piste-nom', texte: p.fournisseur }),
+            el('span', { classe: 'piste-detail', texte: detail })),
+          ecart !== null && ecart <= -0.01
+            ? el('span', { classe: 'pastille baisse', texte: '−' + prixU(Math.abs(ecart), p.exact.unite) })
+            : null);
+      })));
+  }
+
+  function boutonsPartageMessage(a, texteForce, libEnvoyer) {
+    var texte = texteForce !== undefined ? texteForce : (a && a.message_negociation);
+    if (!texte) return null;
+    var lib = libEnvoyer || 'Envoyer le message';
     var copier = function () {
       var fini = function () { etat.copie = true; afficher(); annoncer('Message copié.'); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(a.message_negociation).then(fini, fini);
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texte).then(fini, fini);
       else fini();
     };
     var partage = !!navigator.share;
@@ -4200,8 +4466,8 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     return el('div', { classe: 'pied-ligne-message' },
       el('button', {
         type: 'button', classe: 'btn btn-principal', 'data-focus': 'envoyer-message',
-        onclick: function () { navigator.share({ text: a.message_negociation }).catch(function () {}); }
-      }, icone(ICONE_NEGO, 20, '#141418'), 'Envoyer le message'),
+        onclick: function () { navigator.share({ text: texte }).catch(function () {}); }
+      }, icone(ICONE_NEGO, 20, '#141418'), lib),
       btnCopier);
   }
 
@@ -4211,14 +4477,12 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     var a = resultat ? resultat.alerte : (d && (d.a_decider || []).filter(function (x) { return String(x.id) === String(id); })[0]);
     var decidee = !resultat && !a && d ? (d.decisions || []).filter(function (x) { return String(x.alerte_id) === String(id) && x.alerte; })[0] : null;
     if (decidee) a = decidee.alerte;
+    if (!resultat) a = alerteAJour(d, a);
 
-    // « Changer d'avis » est une étape à part (#/decision/<id>/changer) : la flèche, comme le retour du téléphone,
-    // ramène à la décision prise. Un faux clic se rattrape, et rien n'est gardé en mémoire d'une visite à l'autre.
     var changer = !!(decidee && veutChanger);
     var retourHref = changer ? '#/decision/' + id : (etat.origineRetour || '#/');
     var retour = el('a', {
       classe: 'bouton-rond', href: retourHref, 'aria-label': changer ? 'Retour à votre décision' : 'Retour',
-      // Venu par le bouton « Changer d'avis » : la flèche défait cette étape, pour que le retour du téléphone ne ramène pas ensuite sur les choix
       onclick: changer ? function (e) { if (etat.venuDeDecision === String(id)) { e.preventDefault(); history.back(); } } : null
     }, icone(RETOUR, 21, '#141418', 2.4));
 
@@ -4236,8 +4500,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
 
     var u = unite(a.unite);
     var hausse = Number(a.variation_pct) > 0 && Number(a.impact_mensuel) > 0;
-    var ailleurs = a.fournisseur_moins_cher && Number(a.ecart_pct) > 0;
-    // Le prix monte dès que le % est positif, même si l'on ne sait pas encore ce que ça pèse par mois
+    var ailleurs = !!(a.fournisseur_moins_cher && Number(a.ecart_pct) > 0);
     var monte = Number(a.variation_pct) > 0;
     var avant = a.ancien_prix === null || a.ancien_prix === undefined ? null : Number(a.ancien_prix);
     var ecartEuros = ecartEnEuros(a);
@@ -4249,7 +4512,6 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
         el('span', { texte: a.fournisseur })),
       el('span', { classe: 'barre-espace', 'aria-hidden': 'true' }));
 
-    // Carte principale : Prix + Impact + Comparatif (avec unité!)
     var cartePrix = el('section', { classe: 'carte carte-interne', 'aria-label': 'Prix actuel et comparatif' },
       el('div', { style: 'display:flex;flex-direction:column;gap:4px' },
         el('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px' },
@@ -4287,49 +4549,94 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
 
     // Cas 1 : Décision tout juste prise
     if (resultat) {
-      var conf = {
-        'Négocier': { titre: 'Message prêt à envoyer', texte: 'Voici un message pour votre commercial ' + court(a.fournisseur) + '. Relisez-le et envoyez-le vous-même : Mercuriale ne contacte jamais vos fournisseurs.', fond: 'var(--beurre)', icone: ICONE_NEGO },
-        'Changer de fournisseur': { titre: court(a.fournisseur_moins_cher || 'Nouveau fournisseur') + ', pour ce produit', texte: 'C\'est noté. Avant de changer, vérifiez la qualité, le conditionnement, le franco de port et les délais de livraison. Testez une fournée.', fond: 'var(--pistache-vif)', icone: ICONE_CHANGER },
-        'Garder': { titre: 'Vous gardez ' + court(a.fournisseur), texte: 'C\'est noté. Mercuriale vous reparlera de ce produit seulement si son prix bouge encore.', fond: 'var(--surface-alt)', icone: ICONE_GARDER }
-      }[resultat.choix];
+      var msgPret = null, libEnv = null, pistesRes = null, btnScan = null;
+      var conf;
+      if (resultat.choix === 'Négocier') {
+        conf = { titre: 'Message prêt à envoyer', texte: 'Voici un message pour votre commercial ' + court(a.fournisseur) + '. Relisez-le et envoyez-le vous-même : Mercuriale ne contacte jamais vos fournisseurs.', fond: 'var(--beurre)', icone: ICONE_NEGO, couleurIco: '#141418' };
+        msgPret = a.message_negociation || null;
+        libEnv = 'Envoyer le message';
+      } else if (resultat.choix === 'Changer de fournisseur' && ailleurs) {
+        conf = { titre: 'Prêt à contacter ' + court(a.fournisseur_moins_cher), texte: 'C\'est noté. Envoyez ce message à ' + a.fournisseur_moins_cher + ' pour confirmer le tarif (' + prixU(a.prix_moins_cher, a.unite) + '), la qualité et la livraison, puis testez une fournée.', fond: 'var(--pistache-vif)', icone: ICONE_CHANGER, couleurIco: '#141418' };
+        msgPret = messagePassageFournisseur(a);
+        libEnv = 'Envoyer à ' + court(a.fournisseur_moins_cher);
+      } else if (resultat.choix === 'Changer de fournisseur') {
+        conf = { titre: 'Recherche lancée', texte: 'Aucun devis récent ne propose ce produit moins cher. Envoyez cette demande de devis aux fournisseurs de votre choix, puis scannez leur réponse ici.', fond: 'var(--ambre-clair)', icone: ICONE_CHERCHER, couleurIco: '#9A3412' };
+        msgPret = messageDemandeDevis(a);
+        libEnv = 'Envoyer la demande';
+        pistesRes = blocPistesFournisseurs(d, a);
+        btnScan = el('a', { classe: 'btn btn-plein', href: '#/scanner', onclick: function () { recommencerScan(); } }, icone(ICONE_PHOTO, 19, '#141418'), 'Scanner un devis reçu');
+      } else {
+        conf = { titre: 'Vous gardez ' + court(a.fournisseur), texte: 'C\'est noté. Mercuriale vous reparlera de ce produit seulement si son prix bouge encore.', fond: 'var(--surface-alt)', icone: ICONE_GARDER, couleurIco: '#141418' };
+      }
 
       var carteRes = el('section', { classe: 'carte carte-interne', 'aria-label': 'Votre décision' },
         el('div', { classe: 'resultat-tete' },
-          el('span', { classe: 'resultat-tuile', style: 'background:' + conf.fond, 'aria-hidden': 'true' }, icone(conf.icone, 26, '#141418')),
+          el('span', { classe: 'resultat-tuile', style: 'background:' + conf.fond, 'aria-hidden': 'true' }, icone(conf.icone, 26, conf.couleurIco)),
           el('h2', { style: 'font-size:22px', texte: conf.titre })),
         el('p', { style: 'margin:0;font-size:16px;line-height:1.48', texte: conf.texte }),
-        resultat.choix === 'Négocier' && a.message_negociation ? el('div', { classe: 'message-box', texte: a.message_negociation }) : null);
+        msgPret ? el('div', { classe: 'message-box', texte: msgPret }) : null,
+        msgPret && resultat.choix === 'Changer de fournisseur' ? el('p', { classe: 'rang-sous', style: 'margin:0', texte: 'Relisez-le et envoyez-le vous-même : Mercuriale ne contacte jamais vos fournisseurs.' }) : null);
 
-      // Pied fixe : une seule rangée. Le lien de retour passe dans la page, sous la carte.
-      var negoRes = resultat.choix === 'Négocier' && a.message_negociation;
       var actionsPiedRes = el('div', { classe: 'pied-action-interne' },
-        negoRes ? boutonsPartageMessage(a) : el('a', { classe: 'btn btn-principal btn-plein', href: '#/' }, 'Retour à Aujourd\'hui'));
-      var suiteRes = negoRes ? el('div', { classe: 'suite-decision' }, el('a', { classe: 'btn-texte', href: '#/' }, 'Retour à Aujourd\'hui')) : null;
+        msgPret ? boutonsPartageMessage(a, msgPret, libEnv) : el('a', { classe: 'btn btn-principal btn-plein', href: '#/' }, 'Retour à Aujourd\'hui'));
+      var suiteRes = msgPret ? el('div', { classe: 'suite-decision-col' },
+        btnScan,
+        el('a', { classe: 'btn-texte', href: '#/' }, 'Retour à Aujourd\'hui')) : null;
 
-      return { contenu: [barre, cartePrix, carteRes, suiteRes], pied: actionsPiedRes, piedCourt: true };
+      return { contenu: [barre, cartePrix, carteRes, pistesRes, suiteRes], pied: actionsPiedRes, piedCourt: true };
     }
 
-    // Cas 2 : Décision déjà prise (relue depuis Dernières décisions)
+    // Cas 2 : Décision déjà prise (relue depuis Aujourd'hui, Historique ou Mes prix)
     if (decidee && !changer) {
-      var carteDeja = el('section', { classe: 'carte carte-interne', 'aria-label': 'Votre décision' },
-        el('span', { classe: 'rang-sous', texte: 'Votre décision du ' + dateFr(decidee.date) }),
-        el('h2', { style: 'font-size:22px', texte: decidee.choix === 'Négocier' ? 'Négocier avec ' + court(a.fournisseur) : decidee.choix === 'Garder' ? 'Garder ' + court(a.fournisseur) : 'Passer chez ' + court(a.fournisseur_moins_cher || 'un autre fournisseur') }),
-        decidee.choix === 'Négocier' && a.message_negociation
-          ? [el('p', { classe: 'rang-sous', style: 'margin:0', texte: 'Relisez-le et envoyez-le vous-même : Mercuriale ne contacte jamais vos fournisseurs.' }),
-             el('div', { classe: 'message-box', texte: a.message_negociation })]
-          : null);
+      var ch = decidee.choix === 'Changer de fournisseur' ? etatChangement(d, decidee) : null;
+      var msgDeja = null, libEnvDeja = null, introDeja = null, pistesDeja = null, btnScanDeja = null;
+      var titreDeja = '';
+      var classeCarteDeja = 'carte carte-interne';
 
-      // Pied fixe seulement s'il y a un message à envoyer, et sur une seule rangée.
-      // « Changer d'avis » est dans la page, sous la carte ; la flèche en haut suffit pour revenir.
-      var negoDeja = decidee.choix === 'Négocier' && a.message_negociation;
-      var suiteDeja = el('div', { classe: 'suite-decision' },
+      if (decidee.choix === 'Négocier') {
+        titreDeja = 'Négocier avec ' + court(a.fournisseur);
+        if (a.message_negociation) {
+          introDeja = 'Relisez-le et envoyez-le vous-même : Mercuriale ne contacte jamais vos fournisseurs.';
+          msgDeja = a.message_negociation;
+          libEnvDeja = 'Envoyer le message';
+        }
+      } else if (decidee.choix === 'Garder') {
+        titreDeja = 'Garder ' + court(a.fournisseur);
+      } else if (ch && ch.etat === 'fait') {
+        titreDeja = 'Passé chez ' + court(ch.nouveauFournisseur);
+        introDeja = 'Vous achetez maintenant ce produit chez ' + ch.nouveauFournisseur + '.';
+      } else if (ch && ch.etat === 'a-contacter') {
+        classeCarteDeja += ' a-contacter';
+        titreDeja = ch.depuisDevis ? 'Devis reçu de ' + court(ch.cible) : 'Passer chez ' + court(ch.cible);
+        introDeja = (ch.depuisDevis ? ch.cible + ' propose ce produit à ' + prixU(ch.prixCible, a.unite) + '. ' : '')
+          + 'Envoyez ce message pour confirmer le tarif et les conditions de livraison. Mercuriale ne contacte jamais vos fournisseurs.';
+        msgDeja = messagePassageFournisseur(a, ch.cible, ch.prixCible);
+        libEnvDeja = 'Envoyer à ' + court(ch.cible);
+      } else {
+        classeCarteDeja += ' en-recherche';
+        titreDeja = 'Recherche d\'un autre fournisseur';
+        introDeja = 'Aucun devis récent ne propose ce produit moins cher. Utilisez cette demande de devis, puis scannez la réponse reçue.';
+        msgDeja = messageDemandeDevis(a);
+        libEnvDeja = 'Envoyer la demande';
+        pistesDeja = blocPistesFournisseurs(d, a);
+        btnScanDeja = el('a', { classe: 'btn btn-plein', href: '#/scanner', onclick: function () { recommencerScan(); } }, icone(ICONE_PHOTO, 19, '#141418'), 'Scanner un devis reçu');
+      }
+
+      var carteDeja = el('section', { classe: classeCarteDeja, 'aria-label': 'Votre décision' },
+        el('span', { classe: 'rang-sous', texte: 'Votre décision du ' + dateFr(decidee.date) }),
+        el('h2', { style: 'font-size:22px', texte: titreDeja }),
+        introDeja ? el('p', { classe: 'rang-sous', style: 'margin:0', texte: introDeja }) : null,
+        msgDeja ? el('div', { classe: 'message-box', texte: msgDeja }) : null);
+
+      var suiteDeja = el('div', { classe: 'suite-decision-col' },
+        btnScanDeja,
         el('button', {
-          type: 'button', classe: negoDeja ? 'btn-texte' : 'btn btn-plein', 'data-focus': 'changer-avis',
+          type: 'button', classe: (msgDeja || btnScanDeja) ? 'btn-texte' : 'btn btn-plein', 'data-focus': 'changer-avis',
           onclick: function () { etat.venuDeDecision = String(id); location.hash = '#/decision/' + id + '/changer'; }
         }, 'Changer d\'avis'));
-      var piedDeja = negoDeja ? el('div', { classe: 'pied-action-interne' }, boutonsPartageMessage(a)) : null;
+      var piedDeja = msgDeja ? el('div', { classe: 'pied-action-interne' }, boutonsPartageMessage(a, msgDeja, libEnvDeja)) : null;
 
-      return { contenu: [barre, cartePrix, carteDeja, suiteDeja], pied: piedDeja, piedCourt: true };
+      return { contenu: [barre, cartePrix, carteDeja, pistesDeja, suiteDeja], pied: piedDeja, piedCourt: true };
     }
 
     // Cas 3 : Alerte à décider (ou changement d'avis)
@@ -4340,16 +4647,16 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     var blocSources = a.sources ? el('p', { classe: 'note-bas', texte: 'Sources : ' + a.sources }) : null;
     var zoneErr = el('div', { classe: 'bandeau-danger', role: 'alert', 'data-erreur': true, hidden: true });
 
-    // Changement d'avis : une ligne rappelle la décision en cours (sinon l'écran ressemble à une alerte neuve)
-    var rappelChanger = changer ? el('p', { classe: 'rang-sous rappel-changer', texte: 'Vous changez d\'avis. Décision actuelle : '
-      + (decidee.choix === 'Négocier' ? 'négocier avec ' + court(a.fournisseur) : decidee.choix === 'Garder' ? 'garder ' + court(a.fournisseur) : 'passer chez ' + court(a.fournisseur_moins_cher || 'un autre fournisseur')) + '.' }) : null;
+    var rappelChanger = changer ? el('p', { classe: 'rang-sous rappel-changer', texte: 'Vous changez d\'avis. Décision actuelle\u00A0: '
+      + (decidee.choix === 'Négocier' ? 'négocier avec ' + court(a.fournisseur)
+        : decidee.choix === 'Garder' ? 'garder ' + court(a.fournisseur)
+        : (decidee.alerte.fournisseur_moins_cher && Number(decidee.alerte.ecart_pct) > 0) ? 'passer chez ' + court(decidee.alerte.fournisseur_moins_cher) : 'chercher un autre fournisseur') + '.' }) : null;
     var corpsPrincipal = !estMobile()
       ? [barre, zoneErr, rappelChanger, el('div', { classe: 'grille-decision' },
           el('div', { classe: 'grille-col' }, cartePrix, blocDoutes, blocSources),
           el('div', { classe: 'grille-col' }, blocMarche))]
       : [barre, zoneErr, rappelChanger, cartePrix, blocMarche, blocDoutes, blocSources];
 
-    // Pied d'action fixe, le plus court possible : les doutes s'affichent au moment où l'on choisit de changer
     var piedInterne = el('div', { classe: 'pied-action-interne' });
 
     var btnNego = el('button', {
@@ -4364,15 +4671,20 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
       onclick: function (e) { envoyerDecision(a, 'Garder', e.currentTarget, changer); }
     }, icone(ICONE_GARDER, 19, '#141418'), 'Garder');
 
-    var btnPasser = el('button', {
-      type: 'button', classe: 'btn btn-plein btn-double-ligne', 'data-choix': 'changer',
-      onclick: function (e) {
-        if (ailleurs && a.doutes) ouvrirSheetChanger(a, changer, e.currentTarget);
-        else envoyerDecision(a, 'Changer de fournisseur', e.currentTarget, changer);
-      }
-    },
-      el('span', { texte: ailleurs ? 'Passer chez ' + court(a.fournisseur_moins_cher) : 'Changer de fournisseur' }),
-      ailleurs && Number(a.economie_mensuelle) > 0 ? el('span', { classe: 'btn-sous', texte: '−' + eur0(a.economie_mensuelle) + '/mois' }) : null);
+    var btnPasser = ailleurs
+      ? el('button', {
+          type: 'button', classe: 'btn btn-plein btn-double-ligne', 'data-choix': 'changer',
+          onclick: function (e) {
+            if (a.doutes) ouvrirSheetChanger(a, changer, e.currentTarget);
+            else envoyerDecision(a, 'Changer de fournisseur', e.currentTarget, changer);
+          }
+        },
+          el('span', { texte: 'Passer chez ' + court(a.fournisseur_moins_cher) }),
+          Number(a.economie_mensuelle) > 0 ? el('span', { classe: 'btn-sous', texte: '−' + eur0(a.economie_mensuelle) + '/mois' }) : null)
+      : el('button', {
+          type: 'button', classe: 'btn btn-plein', 'data-choix': 'changer',
+          onclick: function (e) { envoyerDecision(a, 'Changer de fournisseur', e.currentTarget, changer); }
+        }, icone(ICONE_CHERCHER, 18, '#141418'), 'Chercher ailleurs');
 
     if (estMobile()) {
       piedInterne.appendChild(el('div', { classe: 'pied-ligne-actions' },
@@ -4404,37 +4716,375 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     return [bouton, corps];
   }
 
-  function ecranValider(id) {
-    var d = etat.donnees;
-    var retour = el('a', { classe: 'bouton-rond', href: '#/', 'aria-label': 'Retour' }, icone(RETOUR, 21, '#141418', 2.4));
+  // ---------- Bilan immédiat d'un document (18/12) : calculé dans l'app, sans appel au serveur ----------
+  function cleTexte(s) {
+    return String(s || '').toLowerCase().replace(/œ/g, 'oe').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+  }
+  function jourDe(x) { return String(x || '').slice(0, 10); }
+  function plusGrandIdAlerte(d) {
+    var max = 0;
+    ((d && d.a_decider) || []).forEach(function (a) { var n = Number(a && a.id); if (n > max) max = n; });
+    ((d && d.decisions) || []).forEach(function (x) { var n = Number(x && x.alerte_id); if (n > max) max = n; });
+    return max;
+  }
+  function ecartPrix(avant, apres) {
+    var diff = apres - avant;
+    return { diff: diff, pct: avant > 0 ? Math.round((diff / avant) * 1000) / 10 : 0 };
+  }
+  // Hausse, baisse ou stable : en dessous d'un centime ou de 0,5 %, on dit « stable »
+  function sensPrix(e) { return (e.diff >= 0.01 && e.pct >= 0.5) ? 'hausse' : (e.diff <= -0.01 && e.pct <= -0.5) ? 'baisse' : 'stable'; }
+
+  // Même règle que le serveur : le dernier prix payé chez CE fournisseur, sur une facture PLUS ANCIENNE.
+  // opts.sauf : un document à ne pas compter (lui-même, dans l'Historique) ; opts.sansPrixActuels : ne pas lire Mes prix.
+  function prixPrecedentFacture(d, produit, uBase, fournisseur, dateDoc, opts) {
+    opts = opts || {};
+    var cleP = cleTexte(produit), cleF = cleTexte(fournisseur), uRef = unite(uBase), dateRef = jourDe(dateDoc);
+    var avant = null, plusRecent = null, ailleurs = null;
+    function voir(prix, fourn, date) {
+      prix = Number(prix); date = jourDe(date);
+      if (!(prix > 0)) return;
+      var vu = { prix: prix, fournisseur: fourn, date: date };
+      if (cleTexte(fourn) !== cleF) { if (!ailleurs || date > ailleurs.date) ailleurs = vu; return; }
+      if (!dateRef || !date || date >= dateRef) { if (!plusRecent || date > plusRecent.date) plusRecent = vu; return; }
+      if (!avant || date > avant.date) avant = vu;
+    }
+    ((d && d.documents) || []).forEach(function (doc) {
+      if (doc === opts.sauf || doc.type_document !== 'facture') return;
+      (doc.lignes || []).forEach(function (l) {
+        if (cleTexte(l.produit) === cleP && unite(l.unite) === uRef) voir(l.prix, doc.fournisseur, doc.date_document);
+      });
+    });
+    if (!opts.sansPrixActuels) {
+      ((d && d.prix) || []).forEach(function (p) {
+        if (cleTexte(p.produit) === cleP && unite(p.unite) === uRef) voir(p.prix, p.fournisseur, p.date);
+      });
+    }
+    return { avant: avant, plusRecent: plusRecent, ailleurs: ailleurs };
+  }
+
+  // Ce qu'un document (facture ou devis) change, par rapport à ce que l'app connaît déjà
+  function calculerBilanDocument(d, v, typeFait, correctionsDoc, dateChoisie) {
+    var estFacture = typeFait === 'facture';
+    var corr = correctionsDoc || {};
+    var dateDoc = dateChoisie || v.date_document || null;
+    var bilan = {
+      type: estFacture ? 'facture' : 'devis',
+      fournisseur: v.fournisseur || 'Fournisseur inconnu',
+      numero_document: v.numero_document || null,
+      date_document: dateDoc,
+      maxAlerteIdAvant: plusGrandIdAlerte(d),
+      hausses: [], baisses: [], stables: [], nouveaux: [], anterieures: [],
+      moinsChers: [], pasMoinsChers: [], nonAchetes: [],
+      sansPrix: 0, ignorees: 0,
+      alerteAttendue: false
+    };
+
+    var lignes = [];
+    (v.lignes || []).forEach(function (l, idx) {
+      var i = l.i !== undefined ? l.i : idx;
+      var c = corr[i];
+      if (c && c.ignorer) { bilan.ignorees++; return; }
+      var apres = prixApresCorrection(l, c);
+      var prix = apres ? Number(apres.prix) : (l.prix_par_unite_base !== null && l.prix_par_unite_base !== undefined ? Number(l.prix_par_unite_base) : null);
+      if (prix === null || !isFinite(prix) || prix <= 0) { bilan.sansPrix++; return; }
+      lignes.push({ produit: l.produit || 'Produit', prix: prix, unite: (apres ? apres.unite : l.unite_base) || 'kg' });
+    });
+
+    if (estFacture) {
+      lignes.forEach(function (x) {
+        var p = prixPrecedentFacture(d, x.produit, x.unite, bilan.fournisseur, dateDoc);
+        if (!p.avant) {
+          if (p.plusRecent) bilan.anterieures.push({ produit: x.produit, prix: x.prix, unite: x.unite, prixActuel: p.plusRecent.prix, dateActuelle: p.plusRecent.date });
+          else bilan.nouveaux.push({ produit: x.produit, prix: x.prix, unite: x.unite, ailleurs: p.ailleurs });
+          return;
+        }
+        var e = ecartPrix(p.avant.prix, x.prix);
+        var entree = { produit: x.produit, ancien: p.avant.prix, prix: x.prix, diff: e.diff, pct: e.pct, unite: x.unite, dateAvant: p.avant.date };
+        var sens = sensPrix(e);
+        if (sens === 'hausse') { bilan.hausses.push(entree); if (e.pct > 3) bilan.alerteAttendue = true; }
+        else if (sens === 'baisse') bilan.baisses.push(entree);
+        else bilan.stables.push(entree);
+      });
+      bilan.hausses.sort(function (a, b) { return b.pct - a.pct; });
+      return bilan;
+    }
+
+    // Devis : un produit peut avoir plusieurs lignes (paliers de volume). On garde le meilleur prix.
+    var parProduit = {}, ordre = [];
+    lignes.forEach(function (x) {
+      var k = cleTexte(x.produit) + '|' + unite(x.unite);
+      if (!parProduit[k]) { parProduit[k] = { produit: x.produit, prix: x.prix, unite: x.unite, paliers: 1 }; ordre.push(k); }
+      else { parProduit[k].paliers++; if (x.prix < parProduit[k].prix) parProduit[k].prix = x.prix; }
+    });
+    ordre.forEach(function (k) {
+      var x = parProduit[k];
+      var act = ((d && d.prix) || []).filter(function (p) { return cleTexte(p.produit) === cleTexte(x.produit) && unite(p.unite) === unite(x.unite); })[0];
+      if (!act || !(Number(act.prix) > 0)) { bilan.nonAchetes.push(x); return; }
+      var e = ecartPrix(Number(act.prix), x.prix);
+      var entree = { produit: x.produit, prix: x.prix, paliers: x.paliers, prixActuel: Number(act.prix), fournisseurActuel: act.fournisseur, diff: e.diff, pct: e.pct, unite: x.unite };
+      if (e.diff <= -0.01) bilan.moinsChers.push(entree); else bilan.pasMoinsChers.push(entree);
+    });
+    bilan.moinsChers.sort(function (a, b) { return a.pct - b.pct; });
+    return bilan;
+  }
+
+  // Les alertes que le serveur a créées pour la facture qu'on vient d'enregistrer
+  function alertesPourBilan(d, bilan) {
+    if (!d || !bilan || bilan.type !== 'facture') return [];
+    var num = cleTexte(bilan.numero_document), fourn = cleTexte(bilan.fournisseur), dt = jourDe(bilan.date_document);
+    return (d.a_decider || []).filter(function (a) {
+      if (!(Number(a.id) > (bilan.maxAlerteIdAvant || 0))) return false;   // elle existait déjà avant : pas de cette facture
+      if (cleTexte(a.fournisseur) !== fourn) return false;
+      if (num && a.numero_document) return cleTexte(a.numero_document) === num;
+      if (dt && a.date_document && jourDe(a.date_document) === dt) return true;
+      return bilan.hausses.some(function (h) { return cleTexte(h.produit) === cleTexte(a.produit) && Math.abs(Number(a.nouveau_prix) - h.prix) < 0.02; });
+    });
+  }
+
+  // Après l'enregistrement : quelques regards espacés, jamais de boucle (chaque appel au serveur est compté).
+  var RYTHME_ALERTE = [5000, 7000, 10000, 13000];   // une hausse est attendue : 4 regards en 35 s au plus
+  var RYTHME_SANS_HAUSSE = [8000, 17000];           // sinon 2 regards (une alerte « moins cher ailleurs » reste possible)
+  function bilanAffiche(id) { var r = route(); return r.nom === 'valider' && String(r.id) === String(id); }
+  function lancerSuiviBilan(id) {
     var fait = etat.validations[id];
-    var v = d && (d.a_valider || []).filter(function (x) { return String(x.id) === String(id); })[0];
+    if (!fait || MODE_DEMO) return;
+    var b = fait.bilan;
+    if (!b || b.type !== 'facture') { fait.suiviFini = true; setTimeout(function () { charger(true); }, 3500); return; }
+    var rythme = b.alerteAttendue ? RYTHME_ALERTE : RYTHME_SANS_HAUSSE, essai = 0;
+    (function suivant() {
+      if (etat.validations[id] !== fait || fait.suiviFini) return;
+      if (essai >= rythme.length) {
+        // Dernier regard parti : on laisse à la réponse le temps d'arriver avant de conclure
+        fait.minuteur = setTimeout(function () {
+          if (etat.validations[id] !== fait || fait.suiviFini) return;
+          fait.suiviFini = true;
+          if (bilanAffiche(id)) afficher({ silencieux: true });
+        }, 9000);
+        return;
+      }
+      fait.minuteur = setTimeout(function () {
+        if (!document.hidden) charger(true);
+        suivant();
+      }, rythme[essai++]);
+    })();
+  }
+  // Appelée à chaque arrivée de données : dès que l'alerte est là, on arrête de regarder
+  function bilanVerifier() {
+    Object.keys(etat.validations).forEach(function (id) {
+      var fait = etat.validations[id];
+      if (!fait || fait.statut !== 'validee' || !fait.bilan || fait.suiviFini) return;
+      if (!alertesPourBilan(etat.donnees, fait.bilan).length) return;
+      fait.suiviFini = true;
+      clearTimeout(fait.minuteur);
+      if (bilanAffiche(id)) annoncer('L\'alerte est prête.');
+    });
+  }
 
-    if (fait && fait.statut !== 'envoi') {
-      var ok = fait.statut === 'validee';
-      var titre = fait.expiree ? 'Lecture expirée' : fait.deja ? 'Déjà traité' : ok ? 'Lecture validée' : 'Lecture refusée';
-      var texte = fait.expiree ? 'Ce document attendait depuis plus de 7 jours. Renvoyez-le depuis le Scanner.'
-        : fait.deja ? 'Ce document a déjà été validé ou refusé. Rien n\'a été fait une seconde fois.'
-        : ok ? 'Mercuriale enregistre les prix et les compare. S\'il y a une hausse, elle apparaît dans Aujourd\'hui d\'ici quelques secondes.'
-        : fait.reprendre ? 'Rien n\'est enregistré. Reprenez la photo : bien à plat, sans reflet, la page entière dans le cadre.' : 'Rien n\'est enregistré. Vous pouvez renvoyer une meilleure photo depuis le Scanner.';
+  function ecranBilanValidation(id, fait, d, retour) {
+    var ok = fait.statut === 'validee';
+    var b = fait.bilan;
+    var versAujourdhui = function () { etat.origineRetour = '#/'; };
 
-      var piedFait = el('div', { classe: 'pied-action-interne' },
-        fait.reprendre ? el('a', { classe: 'btn btn-principal btn-plein', href: '#/scanner' }, icone(ICONE_PHOTO, 20, '#141418'), 'Reprendre la photo') : null,
-        el('a', { classe: (fait.reprendre ? 'btn-texte' : 'btn btn-principal btn-plein'), href: '#/' }, 'Retour à Aujourd\'hui'));
-
+    if (!ok || fait.deja || !b) {
+      var titreSimple = fait.expiree ? 'Document expiré' : fait.deja ? 'Déjà traité' : ok ? (fait.type === 'facture' ? 'Facture enregistrée' : 'Devis enregistré') : 'Document refusé';
+      var texteSimple = fait.expiree ? 'Ce document attendait depuis plus de 7 jours. Renvoyez-le depuis le Scanner.'
+        : fait.deja ? 'Ce document a déjà été enregistré ou refusé. Rien n\'a été fait une seconde fois.'
+        : ok ? 'Les prix de ce document sont enregistrés.'
+        : fait.reprendre ? 'Rien n\'est enregistré. Reprenez la photo : bien à plat, sans reflet, la page entière dans le cadre.'
+        : 'Rien n\'est enregistré. Vous pouvez renvoyer une meilleure photo depuis le Scanner.';
       return {
         contenu: [
           el('div', { classe: 'barre-haut' }, retour),
           el('section', { classe: 'carte carte-interne', 'aria-label': 'Réponse enregistrée' },
             el('div', { classe: 'resultat-tete' },
               el('span', { classe: 'resultat-tuile', style: 'background:' + (ok ? 'var(--pistache-vif)' : 'var(--surface-alt)'), 'aria-hidden': 'true' }, icone(ok ? ICONE_OK : RETOUR, 26, '#141418', 2.5)),
-              el('h2', { style: 'font-size:22px', texte: titre })),
-            el('p', { style: 'margin:0;font-size:16px;line-height:1.48', texte: texte }))
+              el('h2', { style: 'font-size:22px', texte: titreSimple })),
+            el('p', { style: 'margin:0;font-size:16px;line-height:1.48', texte: texteSimple }))
         ],
-        pied: piedFait,
+        pied: el('div', { classe: 'pied-action-interne' },
+          fait.reprendre ? el('a', { classe: 'btn btn-principal btn-plein', href: '#/scanner' }, icone(ICONE_PHOTO, 20, '#141418'), 'Reprendre la photo') : null,
+          el('a', { classe: (fait.reprendre ? 'btn-texte' : 'btn btn-principal btn-plein'), href: '#/' }, 'Retour à Aujourd\'hui'),
+          ok && !fait.deja && d && Array.isArray(d.documents) ? el('a', { classe: 'btn-texte', href: '#/historique' }, 'Voir le document dans l\'Historique') : null),
         piedCourt: true
       };
     }
+
+    var estFacture = b.type === 'facture';
+    var dansListe = function (liste, produit) { return liste.some(function (x) { return cleTexte(x.produit) === cleTexte(produit); }); };
+    var mot = function (n, un, plusieurs) { return n + ' ' + (n > 1 ? plusieurs : un); };
+
+    var alertes = alertesPourBilan(d, b);
+    var hausses = b.hausses.slice(), ailleurs = [];
+    alertes.forEach(function (a) {
+      if (dansListe(hausses, a.produit)) return;
+      if (Number(a.ancien_prix) > 0 && Number(a.variation_pct) > 0) {
+        hausses.push({ produit: a.produit, ancien: Number(a.ancien_prix), prix: Number(a.nouveau_prix), diff: Number(a.nouveau_prix) - Number(a.ancien_prix), pct: Number(a.variation_pct), unite: a.unite || 'kg' });
+      } else if (a.fournisseur_moins_cher) ailleurs.push(a);
+    });
+    var pasEnHausse = function (x) { return !dansListe(hausses, x.produit); };
+    var baisses = b.baisses.filter(pasEnHausse), stables = b.stables.filter(pasEnHausse), nouveaux = b.nouveaux.filter(pasEnHausse);
+    var alerteDe = function (produit) { return alertes.filter(function (a) { return cleTexte(a.produit) === cleTexte(produit); })[0] || null; };
+    var premiereAlerte = alertes.length ? (hausses.length ? alerteDe(hausses[0].produit) : null) || alertes[0] : null;
+    var attente = estFacture && b.alerteAttendue && !alertes.length && !fait.suiviFini;
+
+    var resume;
+    if (estFacture) {
+      var morceaux = [];
+      if (hausses.length) morceaux.push(hausses.length > 1 ? hausses.length + ' prix ont monté' : '1 prix a monté');
+      if (baisses.length) morceaux.push(baisses.length > 1 ? baisses.length + ' prix ont baissé' : '1 prix a baissé');
+      if (stables.length) morceaux.push(stables.length > 1 ? stables.length + ' prix sont stables' : '1 prix est stable');
+      if (nouveaux.length) morceaux.push(mot(nouveaux.length, 'nouveau produit', 'nouveaux produits'));
+      if (!hausses.length && !baisses.length && !nouveaux.length && stables.length) resume = (stables.length > 1 ? 'Tous les prix sont stables.' : 'Le prix est stable.') + ' Rien à négocier.';
+      else if (!hausses.length && !baisses.length && !stables.length && nouveaux.length) resume = (nouveaux.length > 1 ? nouveaux.length + ' nouveaux produits ajoutés' : '1 nouveau produit ajouté') + ' à Mes prix. Mercuriale surveillera les prochaines factures.';
+      else if (!morceaux.length && b.anterieures.length) resume = 'Cette facture est plus ancienne que vos derniers prix : Mes prix ne change pas.';
+      else if (!morceaux.length) resume = 'Aucun prix à comparer sur ce document.';
+      else resume = (!hausses.length && baisses.length ? 'Bonne nouvelle : ' : '') + morceaux.join(', ') + '.';
+    } else if (b.moinsChers.length) {
+      resume = (b.moinsChers.length > 1 ? b.moinsChers.length + ' produits sont moins chers' : '1 produit est moins cher') + ' que ce que vous payez aujourd\'hui.';
+    } else if (b.pasMoinsChers.length) {
+      resume = 'Aucun prix plus bas que les vôtres sur ce devis. Vos prix actuels restent meilleurs.';
+    } else {
+      resume = 'Vous n\'achetez pas encore ces produits. Les prix sont gardés pour comparer vos prochaines factures.';
+    }
+
+    var refDoc = [b.fournisseur, b.numero_document ? 'n° ' + b.numero_document : null, b.date_document ? 'du ' + dateFr(b.date_document) : null].filter(Boolean).join(' · ');
+    var carteTete = el('section', { classe: 'carte carte-interne', 'aria-label': 'Ce que ce document a changé', 'data-bilan': b.type },
+      el('div', { classe: 'bilan-tete' },
+        el('span', { classe: 'resultat-tuile', style: 'background:' + (hausses.length ? 'var(--framboise-clair)' : 'var(--pistache-vif)'), 'aria-hidden': 'true' },
+          icone(hausses.length ? FLECHE_HAUT : ICONE_OK, 26, hausses.length ? '#B51B4C' : '#141418', 2.6)),
+        el('div', { style: 'min-width:0' },
+          el('h1', { style: 'font-size:24px', texte: estFacture ? 'Facture enregistrée' : 'Devis enregistré' }),
+          el('p', { classe: 'bilan-sous', texte: refDoc }))),
+      el('p', { classe: 'bilan-resume', texte: resume }));
+
+    if (alertes.length) {
+      var impact = alertes.reduce(function (s, a) { return s + (Number(a.impact_mensuel) > 0 ? Number(a.impact_mensuel) : 0); }, 0);
+      carteTete.appendChild(el('div', { classe: 'bilan-attente pret', role: 'status', 'data-bilan-etat': 'pret' },
+        el('span', { classe: 'bilan-point', 'aria-hidden': 'true' }),
+        el('span', { texte: (impact > 0 ? '+' + eur0(impact) + ' par mois · ' : '') + (alertes.length > 1 ? alertes.length + ' alertes prêtes.' : 'Alerte prête.') })));
+    } else if (attente) {
+      carteTete.appendChild(el('div', { classe: 'bilan-attente', role: 'status', 'data-bilan-etat': 'calcul' },
+        el('span', { classe: 'bilan-point', 'aria-hidden': 'true' }),
+        el('span', { texte: 'Calcul de l\'impact par mois en cours…' })));
+    } else if (estFacture && b.alerteAttendue) {
+      carteTete.appendChild(el('div', { classe: 'bilan-attente', role: 'status', 'data-bilan-etat': 'sans-alerte' },
+        el('span', { texte: 'Pas d\'alerte pour l\'instant. Vos prix sont à jour dans Mes prix ; si une alerte arrive, elle sera dans Aujourd\'hui.' })));
+    }
+
+    var corps = [el('div', { classe: 'barre-haut' }, retour), carteTete];
+
+    // Lien direct entre un devis qui arrive et un produit sur lequel le patron cherche un autre fournisseur
+    if (!estFacture) {
+      var matches = [];
+      b.moinsChers.forEach(function (x) { var r = recherchePourProduit(d, x.produit); if (r) matches.push({ x: x, r: r, moinsCher: true }); });
+      b.pasMoinsChers.forEach(function (x) { var r = recherchePourProduit(d, x.produit); if (r) matches.push({ x: x, r: r, moinsCher: false }); });
+      b.nonAchetes.forEach(function (x) { var r = recherchePourProduit(d, x.produit); if (r) matches.push({ x: x, r: r, nonAchete: true }); });
+      if (matches.length) {
+        corps.push(el('section', { classe: 'bilan-recherche', 'aria-label': 'Suite à votre recherche' },
+          el('span', { classe: 'bilan-recherche-titre' }, icone(ICONE_CHERCHER, 15, 'currentColor'), 'Suite à votre recherche'),
+          matches.map(function (m) {
+            var x = m.x;
+            var phrase = m.moinsCher
+              ? 'Vous cherchiez un autre fournisseur pour ' + x.produit + ' : ce devis est à ' + prixU(x.prix, x.unite) + ', soit ' + prixU(Math.abs(x.diff), x.unite) + ' de moins (' + signe(x.pct) + ') que chez ' + court(x.fournisseurActuel) + '.'
+              : !m.nonAchete
+                ? 'Vous cherchiez un autre fournisseur pour ' + x.produit + ' : ce devis est à ' + prixU(x.prix, x.unite) + ' (pas moins cher que vos ' + prixU(x.prixActuel, x.unite) + ' chez ' + court(x.fournisseurActuel) + ').'
+                : 'Vous cherchiez un autre fournisseur pour ' + x.produit + ' : ce devis le propose à ' + prixU(x.prix, x.unite) + '.';
+            return el('div', { classe: 'bilan-recherche-item' },
+              el('p', { style: 'margin:0;font-size:15px;font-weight:600;line-height:1.45', texte: phrase }),
+              m.r.decision.alerte ? el('a', { classe: 'btn-texte gauche', style: 'min-height:44px;font-size:14px', href: '#/decision/' + m.r.decision.alerte_id, onclick: versAujourdhui }, 'Revoir votre recherche') : null);
+          })));
+      }
+    }
+
+    var groupe = function (titre, tuile, liste, rendu) {
+      return el('section', { classe: 'bilan-groupe', 'aria-label': titre },
+        el('h2', { classe: 'bilan-groupe-titre', texte: titre + ' (' + liste.length + ')' }),
+        el('div', { classe: 'carte liste' }, liste.map(function (x) {
+          var r = rendu(x);
+          return el('div', { classe: 'bilan-ligne', 'data-bilan-ligne': r.genre },
+            el('span', { classe: 'tuile ' + tuile, 'aria-hidden': 'true' }, logoProduit(x.produit)),
+            el('div', { classe: 'bilan-ligne-corps' },
+              el('div', { classe: 'rang-ligne1' },
+                el('span', { classe: 'rang-titre', texte: sansOrphelin(x.produit) }),
+                el('span', { classe: 'pastille ' + r.ton, texte: r.pastille })),
+              r.lignes));
+        })));
+    };
+    var compact = function (titre, texte) {
+      return el('div', { classe: 'carte bilan-compact' }, el('b', { texte: titre + ' : ' }), texte);
+    };
+
+    var alerteDevis = !estFacture && b.moinsChers.length ? suiviDuProduit(d, b.moinsChers[0].produit) : null;
+    if (alerteDevis && alerteDevis.choix) alerteDevis = null;
+
+    if (estFacture) {
+      if (hausses.length) corps.push(groupe('En hausse', 'beurre', hausses, function (h) {
+        var a = alerteDe(h.produit);
+        return { genre: 'hausse', ton: 'hausse', pastille: '↗ +' + nb(h.pct) + '\u00A0%', lignes: [
+          el('span', { classe: 'rang-sous', texte: prixU(h.ancien, h.unite) + ' → ' + prixU(h.prix, h.unite) + ' (+' + prixU(h.diff, h.unite) + ')' }),
+          a && Number(a.impact_mensuel) > 0 ? el('span', { classe: 'rang-sous', style: 'color:var(--framboise);font-weight:700', texte: '+' + eur0(a.impact_mensuel) + ' par mois' }) : null] };
+      }));
+      if (baisses.length) corps.push(groupe('En baisse', 'pistache', baisses, function (x) {
+        return { genre: 'baisse', ton: 'baisse', pastille: '↘ ' + signe(x.pct), lignes: [
+          el('span', { classe: 'rang-sous', texte: prixU(x.ancien, x.unite) + ' → ' + prixU(x.prix, x.unite) })] };
+      }));
+      if (nouveaux.length) corps.push(groupe('Nouveaux produits', 'creme', nouveaux, function (x) {
+        return { genre: 'nouveau', ton: 'neutre', pastille: '1er prix', lignes: [
+          el('span', { classe: 'rang-sous', texte: prixU(x.prix, x.unite) + ' · ajouté à Mes prix' }),
+          x.ailleurs ? el('span', { classe: 'rang-sous', texte: 'Jusqu\'ici : ' + prixU(x.ailleurs.prix, x.unite) + ' chez ' + court(x.ailleurs.fournisseur) }) : null] };
+      }));
+      if (stables.length) corps.push(compact('Prix stables (' + stables.length + ')', stables.map(function (x) { return x.produit + ' (' + prixU(x.prix, x.unite) + ')'; }).join(', ')));
+      if (ailleurs.length) corps.push(compact('Moins cher ailleurs', ailleurs.map(function (a) { return a.produit + ' : ' + prixU(a.prix_moins_cher, a.unite) + ' chez ' + court(a.fournisseur_moins_cher); }).join(', ')));
+      if (b.anterieures.length) corps.push(compact('Facture plus ancienne (' + b.anterieures.length + ')', b.anterieures.map(function (x) { return x.produit; }).join(', ') + '. Mes prix garde le prix le plus récent.'));
+    } else {
+      if (b.moinsChers.length) corps.push(groupe('Moins cher sur ce devis', 'pistache', b.moinsChers, function (x) {
+        var suivi = suiviDuProduit(d, x.produit);
+        return { genre: 'moins-cher', ton: 'baisse', pastille: '−' + prixU(Math.abs(x.diff), x.unite), lignes: [
+          el('span', { classe: 'rang-sous', texte: (x.paliers > 1 ? 'Dès ' : '') + prixU(x.prix, x.unite) + ' chez ' + court(b.fournisseur) + ' · vous payez ' + prixU(x.prixActuel, x.unite) + ' chez ' + court(x.fournisseurActuel) + ' (' + signe(x.pct) + ')' }),
+          suivi && !suivi.choix && !(alerteDevis && String(alerteDevis.id) === String(suivi.id)) ? el('a', { classe: 'btn-texte gauche', style: 'min-height:44px;font-size:14px', href: '#/decision/' + suivi.id, onclick: versAujourdhui }, 'Voir l\'alerte de ce produit') : null] };
+      }));
+      if (b.pasMoinsChers.length) corps.push(compact('Pas moins cher (' + b.pasMoinsChers.length + ')', b.pasMoinsChers.map(function (x) {
+        return x.produit + ' (' + prixU(x.prix, x.unite) + (x.diff >= 0.01 ? ', vous payez ' + prixU(x.prixActuel, x.unite) : ', même prix') + ')';
+      }).join(', ')));
+      if (b.nonAchetes.length) corps.push(compact('Pas encore achetés (' + b.nonAchetes.length + ')', mot(b.nonAchetes.length, 'produit gardé', 'produits gardés') + ' dans l\'Historique pour comparer plus tard.'));
+    }
+    if (b.sansPrix) corps.push(el('p', { classe: 'doc-lignes-note', style: 'margin:0 4px', texte: mot(b.sansPrix, 'ligne sans prix n\'a pas été comparée.', 'lignes sans prix n\'ont pas été comparées.') }));
+
+    var versPrix = function () { etat.filtre = 'tout'; etat.recherchePrix = ''; };
+    var principal, second;
+    if (premiereAlerte) {
+      principal = el('a', { classe: 'btn btn-principal btn-plein', 'data-focus': 'bilan-principal', 'data-bilan-action': 'alerte', href: '#/decision/' + premiereAlerte.id, onclick: versAujourdhui }, 'Voir l\'alerte et décider');
+    } else if (attente) {
+      principal = el('button', { type: 'button', classe: 'btn btn-principal btn-plein', 'data-focus': 'bilan-principal', 'data-bilan-action': 'attente', disabled: true, 'aria-busy': 'true' }, 'Préparation de l\'alerte…');
+    } else if (alerteDevis) {
+      principal = el('a', { classe: 'btn btn-principal btn-plein', 'data-focus': 'bilan-principal', 'data-bilan-action': 'alerte', href: '#/decision/' + alerteDevis.id, onclick: versAujourdhui }, 'Voir l\'alerte et négocier');
+    } else if (hausses.length || baisses.length || nouveaux.length || b.moinsChers.length) {
+      principal = el('a', { classe: 'btn btn-principal btn-plein', 'data-focus': 'bilan-principal', 'data-bilan-action': 'prix', href: '#/prix', onclick: versPrix }, 'Voir dans Mes prix');
+    } else {
+      principal = el('a', { classe: 'btn btn-principal btn-plein', 'data-focus': 'bilan-principal', 'data-bilan-action': 'terminer', href: '#/' }, 'Terminer');
+    }
+    second = principal.getAttribute('data-bilan-action') === 'terminer'
+      ? el('a', { classe: 'btn btn-compact btn-plein', href: '#/historique' }, 'Historique')
+      : el('a', { classe: 'btn btn-compact btn-plein', href: '#/' }, 'Aujourd\'hui');
+
+    return {
+      contenu: corps,
+      pied: el('div', { classe: 'pied-action-interne' },
+        principal,
+        el('div', { classe: 'pied-ligne-egal' },
+          el('a', { classe: 'btn btn-compact btn-plein', href: '#/scanner', onclick: function () { recommencerScan(); } }, 'Scanner un autre'),
+          second)),
+      piedCourt: true
+    };
+  }
+
+  function ecranValider(id) {
+    var d = etat.donnees;
+    var retour = el('a', { classe: 'bouton-rond', href: '#/', 'aria-label': 'Retour' }, icone(RETOUR, 21, '#141418', 2.4));
+    var fait = etat.validations[id];
+    var v = d && (d.a_valider || []).filter(function (x) { return String(x.id) === String(id); })[0];
+
+    if (fait && fait.statut !== 'envoi') return ecranBilanValidation(id, fait, d, retour);
 
     if (!d) return { contenu: [el('div', { classe: 'barre-haut' }, retour), squelettes(3, false)], pied: null };
     if (!v) {
@@ -4474,7 +5124,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     var enteteLecture = el('div', { classe: 'valider-resume' },
       el('div', null,
         el('h1', { style: 'font-size:28px', texte: 'J\'ai lu ' + v.nb_lignes + ' ligne' + (v.nb_lignes > 1 ? 's' : '') }),
-        el('span', { classe: 'sous-titre', texte: v.nb_doutes ? 'Vérifiez les lignes signalées avant d\'enregistrer.' : 'Comparez rapidement avec le document.' })),
+        el('span', { classe: 'sous-titre', texte: v.nb_doutes ? 'Vérifiez les lignes signalées avant d\'enregistrer.' : 'Vérifiez rapidement puis enregistrez.' })),
       resumeBadge);
 
     var alertesHaut = [];
@@ -4492,33 +5142,31 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     if (attendre) {
       alertesHaut.push(el('div', { classe: 'encadre-info', role: 'status' },
         el('span', { classe: 'encadre-info-titre' }, icone(ICONE_INFO, 15, 'currentColor'), 'Dans l\'ordre'),
-        el('p', { classe: 'encadre-info-msg', texte: 'Validez d\'abord ' + (v.type_document === 'facture' ? 'la facture' : 'le tarif') + (attendre.numero_document ? ' n° ' + attendre.numero_document : '') + ' du ' + dateFr(attendre.date_document) + ' de ce fournisseur : sinon la hausse entre les deux ne serait pas vue.' }),
+        el('p', { classe: 'encadre-info-msg', texte: 'Enregistrez d\'abord ' + (v.type_document === 'facture' ? 'la facture' : 'le devis') + (attendre.numero_document ? ' n° ' + attendre.numero_document : '') + ' du ' + dateFr(attendre.date_document) + ' de ce fournisseur : sinon la hausse entre les deux ne serait pas vue.' }),
         el('a', { classe: 'btn-texte gauche', href: '#/valider/' + attendre.id }, 'Ouvrir le document plus ancien')));
     }
     var infoDocument = typ.informations ? el('div', { classe: 'encadre-info' },
       el('span', { classe: 'encadre-info-titre' }, icone(ICONE_INFO, 15, 'currentColor'), 'Bon à savoir'),
       el('p', { classe: 'encadre-info-msg', texte: typ.informations })) : null;
 
-    // Type du document : proposé par Mercuriale, confirmé ou corrigé ici, avant tout enregistrement
+    // Bloc Type compact quand il est déjà reconnu, développé seulement si à confirmer
     var AIDE_TYPE = {
-      facture: 'Facture : ce que vous avez payé. Vos prix et vos alertes de hausse sont mis à jour.',
-      devis: 'Devis : des prix proposés par un fournisseur. Ils servent à comparer avec ce que vous payez.',
-      mercuriale: 'Mercuriale : la liste de prix d\'un fournisseur. Elle sert à comparer avec ce que vous payez.'
+      facture: 'Ce que vous avez payé (met à jour Mes prix).',
+      devis: 'Prix proposés (sert à comparer avec vos prix).'
     };
-    var blocType = typ.montrer ? el('section', { id: 'bloc-type', classe: 'carte carte-interne bloc-type' + (typeManque ? ' a-confirmer' : ''), 'aria-label': 'Type du document' },
+    var blocType = typ.montrer ? el('section', { id: 'bloc-type', classe: 'carte carte-interne bloc-type' + (typeManque ? ' a-confirmer' : ' compact'), 'aria-label': 'Type du document' },
       el('div', { classe: 'bloc-type-tete' },
-        el('h2', { id: 'type-titre', classe: 'bloc-type-titre', texte: 'Type du document' }),
+        el('div', { classe: 'segments trois', role: 'group', 'aria-label': 'Type du document' }, ['facture', 'devis'].map(function (k) {
+          return el('button', {
+            type: 'button', 'aria-pressed': typeChoisi === k ? 'true' : 'false', 'data-type': k, 'data-focus': 'type-' + k, disabled: envoi,
+            onclick: function () { etat.types[id] = k; afficher(); }
+          }, TYPES_DOC[k]);
+        })),
         typeManque ? el('span', { classe: 'pastille ambre', texte: 'À confirmer' })
           : typeChoisi !== typ.lu || typ.aConfirmer ? el('span', { classe: 'pastille neutre', texte: 'Choisi par vous' })
           : el('span', { classe: 'pastille baisse', texte: 'Reconnu' })),
       typ.message ? el('p', { classe: 'bloc-type-msg', texte: typ.message }) : null,
-      el('div', { classe: 'segments trois', role: 'group', 'aria-labelledby': 'type-titre' }, ['facture', 'devis', 'mercuriale'].map(function (k) {
-        return el('button', {
-          type: 'button', 'aria-pressed': typeChoisi === k ? 'true' : 'false', 'data-type': k, 'data-focus': 'type-' + k, disabled: envoi,
-          onclick: function () { etat.types[id] = k; afficher(); }
-        }, TYPES_DOC[k]);
-      })),
-      el('p', { id: 'type-aide', classe: 'bloc-type-aide' + (typeManque ? ' manque' : ''), role: typeManque ? 'status' : null, texte: typeChoisi ? AIDE_TYPE[typeChoisi] : 'Choisissez le type du document pour pouvoir valider.' })) : null;
+      el('p', { id: 'type-aide', classe: 'bloc-type-aide' + (typeManque ? ' manque' : ''), role: typeManque ? 'status' : null, texte: typeChoisi ? AIDE_TYPE[typeChoisi] : 'Choisissez Facture ou Devis pour pouvoir enregistrer.' })) : null;
 
     var corrDoc = etat.corrections[id] || {};
     var rangLigne = function (l) {
@@ -4531,7 +5179,6 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
         : !prixManquant ? nb(Number(l.prix_par_unite_base).toFixed(2)) + '\u00A0€/' + unite(l.unite_base)
         : 'À compléter';
 
-      // Détail lu sur le document : le libellé, puis le calcul sur sa propre ligne (c'est ce qu'on compare au papier)
       var calcul = (l.quantite !== null && l.prix_unitaire_ht !== null && l.quantite !== undefined)
         ? nb(l.quantite) + ' × ' + eur(l.prix_unitaire_ht)
         : (l.prix_unitaire_ht !== null && l.prix_unitaire_ht !== undefined ? eur(l.prix_unitaire_ht) : '');
@@ -4548,7 +5195,6 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
 
       var btnCorrClasse = 'btn-corriger' + (c ? ' modifie' : (l.doute && (prixManquant || /montant|quantité|contenance/i.test(String(l.motif_doute || '')))) ? ' prioritaire' : '');
       var btnCorrLib = ignoree ? 'Ignorée · Modifier' : apres ? 'Corrigé · Modifier' : (prixManquant ? 'Compléter' : 'Corriger');
-      // Ligne lue sans problème et pas encore corrigée : un simple crayon suffit
       var crayonSeul = !l.doute && !c;
 
       return el('div', { classe: classeRang, style: 'align-items:flex-start' },
@@ -4568,7 +5214,6 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
             }, icone(ICONE_EDITER, crayonSeul ? 17 : 14, 'currentColor'), crayonSeul ? null : btnCorrLib))));
     };
 
-    // Les lignes à vérifier passent en premier (le numéro de ligne « i » envoyé au serveur ne change pas)
     var toutesLignes = (v.lignes || []).map(function (l, idx) { if (l.i === undefined) l.i = idx; return l; });
     var lignesAVerifier = toutesLignes.filter(function (l) { return l.doute; });
     var lignesSansSouci = toutesLignes.filter(function (l) { return !l.doute; });
@@ -4596,14 +5241,18 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
       corps = [barre, zoneErr, enteteLecture].concat(alertesHaut, [blocType], apercuBlocs, [listeLignes, infoDocument]);
     }
 
-    // Pied d'action fixe adapté au niveau de risque (suspect / floue / normal)
+    var libellePrincipal = envoi ? 'Enregistrement…'
+      : (floue || suspect) ? 'Enregistrer quand même'
+      : typeChoisi === 'devis' ? 'Enregistrer ce devis'
+      : typeChoisi === 'facture' ? 'Enregistrer cette facture'
+      : 'Enregistrer le document';
+
     var btnValider = el('button', {
       type: 'button',
       classe: (floue || suspect ? 'btn' : 'btn btn-principal') + ' btn-plein',
       disabled: envoi || !!attendre,
       'aria-busy': envoi ? 'true' : null,
       onclick: function () {
-        // Type à confirmer : on ne valide pas sans le choix du patron, et on lui montre où choisir
         if (typeManque) {
           var bt = document.getElementById('bloc-type');
           if (bt) {
@@ -4612,12 +5261,12 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
             var premier = bt.querySelector('.segments button');
             if (premier) premier.focus({ preventScroll: true });
           }
-          annoncer('Choisissez le type du document avant de valider.');
+          annoncer('Choisissez Facture ou Devis avant d\'enregistrer.');
           return;
         }
         envoyerValidation(id, 'valider');
       }
-    }, envoi ? 'Envoi…' : (floue || suspect) ? 'Valider quand même' : 'Valider la lecture');
+    }, libellePrincipal);
 
     var btnRefuser = el('button', {
       type: 'button',
@@ -4693,32 +5342,41 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
   // L'alerte d'un produit : celle qui attend une décision, sinon celle de sa décision la plus récente
   function suiviDuProduit(d, produit) {
     var a = (d.a_decider || []).filter(function (x) { return x.produit === produit; })[0];
-    if (a) return { alerte: a, id: a.id, choix: null };
+    if (a) return { alerte: alerteAJour(d, a), id: a.id, choix: null, decision: null };
     var x = (d.decisions || []).filter(function (y) { return y.produit === produit && y.alerte; })
       .sort(function (m, n) { return String(n.date).localeCompare(String(m.date)) || Number(n.decision_id) - Number(m.decision_id); })[0];
-    return x ? { alerte: x.alerte, id: x.alerte_id, choix: x.choix } : null;
+    return x ? { alerte: alerteAJour(d, x.alerte), id: x.alerte_id, choix: x.choix, decision: x } : null;
   }
 
   function actionsDirectes(suivi, origine) {
     if (!suivi) return null;
     var a = suivi.alerte, id = suivi.id;
+    var ailleurs = !!(a.fournisseur_moins_cher && Number(a.ecart_pct) > 0);
+    var ch = suivi.decision ? etatChangement(etat.donnees, suivi.decision) : null;
+    var libChanger = (suivi.choix === 'Changer de fournisseur' && ch)
+      ? (ch.etat === 'fait' ? 'Fournisseur changé' : ch.etat === 'a-contacter' ? 'Contacter ' + court(ch.cible) : 'Demande de devis')
+      : (ailleurs ? 'Passer chez ' + court(a.fournisseur_moins_cher) : 'Chercher ailleurs');
+    var icoChanger = ailleurs ? ICONE_CHANGER : ICONE_CHERCHER;
+
     function bouton(choix, libelle, cle, ico) {
       var fait = suivi.choix === choix;
+      var enCours = fait && choix === 'Changer de fournisseur' && ch && ch.etat !== 'fait';
+      var classeBtn = 'btn-mini' + (fait ? (enCours ? ' en-cours' : ' fait') : '');
+      var coulIco = fait ? (enCours ? '#9A3412' : '#0F6B46') : (cle === 'negocier' ? '#4A3800' : '#141418');
       return el('button', {
-        type: 'button', classe: 'btn-mini' + (fait ? ' fait' : ''), 'data-direct': cle, 'data-focus': 'direct-' + cle + '-' + id,
+        type: 'button', classe: classeBtn, 'data-direct': cle, 'data-focus': 'direct-' + cle + '-' + id,
         'aria-label': libelle + (fait ? ' (déjà choisi)' : '') + ' : ' + a.produit,
         onclick: function () {
           etat.origineRetour = origine;
           if (fait) { location.hash = '#/decision/' + id; return; }
-          // Le choix part dès l'arrivée sur l'écran de l'alerte (voir afficher) : un seul geste depuis la liste
           etat.directe = { id: String(id), choix: choix };
           location.hash = '#/decision/' + id + (suivi.choix ? '/changer' : '');
         }
-      }, icone(fait ? ICONE_OK : ico, 16, fait ? '#0F6B46' : cle === 'negocier' ? '#4A3800' : '#141418', fait ? 2.8 : 2), el('span', { texte: libelle }));
+      }, icone(fait && !enCours ? ICONE_OK : ico, 16, coulIco, fait && !enCours ? 2.8 : 2), el('span', { texte: libelle }));
     }
     return el('div', { classe: 'rang-actions' + (origine === '#/prix' ? ' sous-creme' : ''), role: 'group', 'aria-label': 'Agir sur ' + a.produit },
       bouton('Négocier', 'Négocier', 'negocier', ICONE_NEGO),
-      bouton('Changer de fournisseur', 'Changer de fournisseur', 'changer', ICONE_CHANGER));
+      bouton('Changer de fournisseur', libChanger, 'changer', icoChanger));
   }
 
   // Appelé une fois l'écran de l'alerte affiché : envoie le choix fait depuis la liste
@@ -4729,6 +5387,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     var decidee = !a ? (d.decisions || []).filter(function (x) { return String(x.alerte_id) === String(id) && x.alerte; })[0] : null;
     if (decidee) a = decidee.alerte;
     if (!a) return;
+    a = alerteAJour(d, a);
     var changer = !!(decidee && veutChanger);
     if (decidee && !changer) return;
     var ailleurs = a.fournisseur_moins_cher && Number(a.ecart_pct) > 0;
@@ -4793,7 +5452,6 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     }
     if (!d) { contenu.push(squelettes(4, false)); return contenu; }
 
-    // Filtres Mes prix
     var filtres = [['tout', 'Tout'], ['hausse', 'En hausse'], ['stable', 'Stables']];
     contenu.push(el('div', { classe: 'segments trois', role: 'group', 'aria-label': 'Filtrer les produits' }, filtres.map(function (f) {
       return el('button', {
@@ -4802,7 +5460,6 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
       }, f[1]);
     })));
 
-    // La recherche n'apparaît que quand la liste devient longue
     if ((d.prix || []).length > 12) {
       contenu.push(el('div', { classe: 'champ champ-recherche' },
         icone(ICONE_CHERCHER, 18, '#666570'),
@@ -4833,8 +5490,8 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
 
     if ((d.prix || []).length) {
       contenu.push(el('p', { classe: 'legende-prix' },
-        el('b', { texte: 'Vous' }), ' : votre prix depuis la facture d\'avant, en % et en euros. ',
-        el('b', { texte: 'Marché' }), ' : les prix français sur 3 mois et sur 1 mois (INSEE).'));
+        el('b', { texte: 'Vous' }), '\u00A0: face à votre facture d\'avant. ',
+        el('b', { texte: 'Marché' }), '\u00A0: les prix français (INSEE).'));
     }
 
     contenu.push(el('div', { classe: 'carte liste' }, lignes.length ? lignes.map(function (p) {
@@ -4844,6 +5501,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
         : { classe: 'rang statique haut' };
 
       var suivi = suiviDuProduit(d, p.produit);
+      var rech = recherchePourProduit(d, p.produit);
       return [el(alerte ? 'a' : 'div', attrs,
         el('span', { classe: 'tuile creme', 'aria-hidden': 'true' }, logoProduit(p.produit)),
         el('span', { classe: 'rang-corps' },
@@ -4853,7 +5511,9 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
           el('span', { classe: 'rang-sous', texte: court(p.fournisseur) + ' · ' + dateCourte(p.date) }),
           faceAuMarche(p, suivi ? suivi.alerte : null),
           p.moins_cher ? el('span', { classe: 'rang-ligne2', style: 'margin-top:6px' },
-            el('span', { classe: 'pastille baisse', style: 'padding:3px 9px;font-size:13px', texte: 'Moins cher : ' + court(p.moins_cher.fournisseur) + ' à ' + eur(p.moins_cher.prix) })) : null),
+            el('span', { classe: 'pastille baisse', style: 'padding:3px 9px;font-size:13px;white-space:normal;flex:0 1 auto;min-width:0;height:auto;line-height:1.35;border-radius:12px', texte: 'Moins cher\u00A0: ' + court(p.moins_cher.fournisseur) + ' à ' + prixU(p.moins_cher.prix, p.unite) + (Number(p.prix) - Number(p.moins_cher.prix) >= 0.01 ? ' (−' + eur(Number(p.prix) - Number(p.moins_cher.prix)) + ')' : '') })) : null,
+          rech && !rech.statut.depuisDevis ? el('span', { classe: 'rang-ligne2', style: 'margin-top:6px' },
+            el('span', { classe: 'pastille ' + rech.statut.ton, style: 'padding:3px 9px;font-size:13px;white-space:normal;flex:0 1 auto;min-width:0;height:auto;line-height:1.35;border-radius:12px', texte: rech.statut.etat === 'a-contacter' ? 'Passage prévu chez ' + court(rech.statut.cible) : 'Vous cherchez un autre fournisseur' })) : null),
         alerte ? icone(CHEVRON, 17, '#666570', 2.3) : el('span', { classe: 'rang-place', 'aria-hidden': 'true' })),
         actionsDirectes(suivi, '#/prix')];
     }) : el('div', { classe: 'vide', texte: q ? 'Aucun produit ne correspond à « ' + etat.recherchePrix + ' ».' : etat.filtre === 'hausse' ? 'Aucune hausse en ce moment.' : 'Aucun prix pour l\'instant. Scannez une facture.' })));
@@ -4865,7 +5525,6 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
       }, 'Voir les ' + total + ' produits'));
     }
 
-    // Tout le marché français, famille par famille : sur demande, sur le même écran
     var marche = d.marche;
     if (marche && marche.lignes && marche.lignes.length) {
       if (etat.voirFamilles) {
@@ -4875,20 +5534,124 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
           type: 'button', classe: 'btn btn-plein', 'data-focus': 'voir-familles',
           onclick: function () { etat.voirFamilles = true; etat.toutMarche = true; afficher(); }
         }, 'Voir tout le marché français (' + marche.lignes.length + ' familles)'));
-        contenu.push(el('p', { classe: 'note-bas', texte: 'Marché : ' + marche.sources + '. Ce sont des tendances, pas des prix au kilo.' }));
+        contenu.push(el('p', { classe: 'note-bas', texte: 'Marché\u00A0: ' + marche.sources + '. Ce sont des tendances, pas des prix au kilo.' }));
       }
     }
     return contenu;
   }
 
   // ---------- Écran : Historique des décisions (#/historique) ----------
+  // Documents importés (factures et devis validés) : une ligne par document, qui s'ouvre sur les prix enregistrés
+  // Ce qu'un document déjà importé a changé : une facture face à la facture d'avant du même fournisseur,
+  // un devis face à vos prix d'aujourd'hui.
+  function impactDocumentHistorique(doc, docs, d) {
+    var estFacture = doc.type_document === 'facture';
+    var nH = 0, nB = 0, nN = 0, nS = 0, nM = 0, vus = {};
+    // Les alertes nées de cette facture (à décider ou déjà décidées) : ce sont elles qui font foi pour une hausse
+    var num = cleTexte(doc.numero_document), fourn = cleTexte(doc.fournisseur), liees = [];
+    if (estFacture && d && num) {
+      (d.a_decider || []).forEach(function (a) { if (cleTexte(a.numero_document) === num && cleTexte(a.fournisseur) === fourn) liees.push({ alerte: a, id: a.id, decidee: false }); });
+      (d.decisions || []).forEach(function (x) { if (x.alerte && cleTexte(x.alerte.numero_document) === num && cleTexte(x.alerte.fournisseur) === fourn) liees.push({ alerte: x.alerte, id: x.alerte_id, decidee: true }); });
+    }
+    var details = (doc.lignes || []).map(function (l) {
+      var prix = Number(l.prix);
+      if (!(prix > 0)) return null;
+      if (estFacture) {
+        var liee = liees.filter(function (x) { return cleTexte(x.alerte.produit) === cleTexte(l.produit) && Number(x.alerte.ancien_prix) > 0 && Number(x.alerte.variation_pct) > 0; })[0];
+        if (liee) { nH++; return { ton: 'hausse', texte: '↗ +' + nb(liee.alerte.variation_pct) + '\u00A0% · avant ' + prixU(liee.alerte.ancien_prix, l.unite) }; }
+        var p = prixPrecedentFacture({ documents: docs }, l.produit, l.unite, doc.fournisseur, doc.date_document, { sauf: doc, sansPrixActuels: true });
+        if (!p.avant) { nN++; return { ton: 'neutre', texte: '1er prix connu' }; }
+        var e = ecartPrix(p.avant.prix, prix), s = sensPrix(e);
+        if (s === 'hausse') { nH++; return { ton: 'hausse', texte: '↗ +' + nb(e.pct) + ' % · avant ' + prixU(p.avant.prix, l.unite) }; }
+        if (s === 'baisse') { nB++; return { ton: 'baisse', texte: '↘ ' + signe(e.pct) + ' · avant ' + prixU(p.avant.prix, l.unite) }; }
+        nS++; return { ton: 'neutre', texte: 'Stable' };
+      }
+      var act = ((d && d.prix) || []).filter(function (x) { return cleTexte(x.produit) === cleTexte(l.produit) && unite(x.unite) === unite(l.unite); })[0];
+      if (!act || !(Number(act.prix) > 0)) return { ton: 'neutre', texte: 'Pas encore acheté' };
+      var e2 = ecartPrix(Number(act.prix), prix);
+      if (e2.diff <= -0.01) {
+        if (!vus[cleTexte(l.produit)]) { vus[cleTexte(l.produit)] = true; nM++; }
+        return { ton: 'baisse', texte: '−' + prixU(Math.abs(e2.diff), l.unite) + ' face à votre prix (' + prixU(act.prix, l.unite) + ')' };
+      }
+      return { ton: 'neutre', texte: e2.diff >= 0.01 ? 'Plus cher que votre prix (' + prixU(act.prix, l.unite) + ')' : 'Même prix que le vôtre' };
+    });
+
+    var badge;
+    if (estFacture) {
+      badge = nH ? { ton: 'hausse', texte: nH + ' hausse' + (nH > 1 ? 's' : '') }
+        : nB ? { ton: 'baisse', texte: nB + ' baisse' + (nB > 1 ? 's' : '') }
+        : (nN && !nS) ? { ton: 'neutre', texte: 'Nouveaux prix' }
+        : { ton: 'neutre', texte: 'Prix stables' };
+    } else {
+      badge = nM ? { ton: 'baisse', texte: nM + ' moins cher' + (nM > 1 ? 's' : '') } : { ton: 'neutre', texte: 'Rien de moins cher' };
+    }
+
+    var premiere = liees.filter(function (x) { return !x.decidee; })[0] || liees[0];
+    var lien = premiere ? { id: premiere.id, texte: premiere.decidee ? 'Voir la décision prise' : 'Voir l\'alerte à décider' } : null;
+    return { badge: badge, details: details, lien: lien };
+  }
+
+  function sectionDocuments(docs) {
+    var d = etat.donnees;
+    // Les 5 derniers d'abord : sinon « Vos décisions » est tout en bas d'une longue liste
+    var visibles = etat.docsTous ? docs : docs.slice(0, 5);
+    var tete = el('div', { classe: 'section-tete' },
+      el('h2', { texte: 'Documents importés' }),
+      docs.length ? el('span', { classe: 'compteur', texte: String(docs.length) }) : null);
+    if (!docs.length) {
+      return el('section', { classe: 'section-bloc', 'aria-label': 'Documents importés' }, tete,
+        el('div', { classe: 'carte vide', texte: 'Aucun document importé pour l\'instant. Les factures et les devis que vous enregistrez depuis le Scanner s\'affichent ici.' }));
+    }
+    return el('section', { classe: 'section-bloc', 'aria-label': 'Documents importés' }, tete,
+      el('div', { classe: 'carte liste' }, visibles.map(function (x, i) {
+        var facture = x.type_document === 'facture';
+        var cle = [x.type_document, x.fournisseur, x.numero_document, x.date_document].join('|');
+        var ouvert = !!etat.docsOuverts[cle];
+        var lignes = x.lignes || [];
+        var n = Number(x.nb_lignes) || lignes.length;
+        var ref = [x.numero_document ? 'n° ' + x.numero_document : null, x.date_document ? 'du ' + dateFr(x.date_document) : null].filter(Boolean).join(' ');
+        var imp = impactDocumentHistorique(x, docs, d);
+
+        return el('div', { classe: 'doc-histo' + (ouvert ? ' ouvert' : '') },
+          el('button', {
+            type: 'button', classe: 'rang haut doc-histo-tete', 'aria-expanded': ouvert ? 'true' : 'false', 'data-focus': 'doc-' + i,
+            onclick: function () { etat.docsOuverts[cle] = !ouvert; afficher(); }
+          },
+            el('span', { classe: 'tuile ' + (facture ? 'beurre' : 'creme'), 'aria-hidden': 'true' }, icone(ICONE_DOC, 21, '#141418', 2)),
+            el('span', { classe: 'rang-corps' },
+              el('span', { classe: 'rang-ligne1' },
+                el('span', { classe: 'rang-titre', style: 'font-size:16px', texte: sansOrphelin(x.fournisseur || 'Fournisseur inconnu') }),
+                el('span', { classe: 'pastille ' + (facture ? 'encre' : 'myrtille'), texte: facture ? 'Facture' : 'Devis' })),
+              ref ? el('span', { classe: 'rang-sous', texte: ref }) : null,
+              el('span', { classe: 'doc-bilan-badge' },
+                imp.badge ? el('span', { classe: 'pastille ' + imp.badge.ton, style: 'padding:2px 8px;font-size:12px', texte: imp.badge.texte }) : null,
+                el('span', { classe: 'rang-sous', texte: n + ' ligne' + (n > 1 ? 's' : '') + (x.importe_le ? ' · importé le ' + dateCourte(String(x.importe_le).slice(0, 10)) : '') }))),
+            icone(CHEVRON, 17, '#666570', 2.3)),
+          ouvert ? el('div', { classe: 'doc-lignes' },
+            lignes.map(function (l, idxL) {
+              var det = imp.details[idxL];
+              return el('div', { classe: 'doc-ligne' },
+                el('span', { classe: 'doc-ligne-nom' },
+                  el('span', { classe: 'doc-ligne-produit', texte: sansOrphelin(l.produit) }),
+                  l.libelle && l.libelle !== l.produit ? el('span', { classe: 'doc-ligne-libelle', texte: l.libelle }) : null,
+                  det ? el('span', { classe: 'doc-ligne-delta ' + det.ton, texte: det.texte }) : null),
+                el('span', { classe: 'doc-ligne-prix', texte: prixU(l.prix, l.unite) }));
+            }),
+            n > lignes.length ? el('p', { classe: 'doc-lignes-note', texte: 'Et ' + (n - lignes.length) + ' autres lignes.' }) : null,
+            imp.lien ? el('div', { classe: 'doc-lien-alerte' },
+              el('a', { classe: 'btn btn-compact', href: '#/decision/' + imp.lien.id, onclick: function () { etat.origineRetour = '#/historique'; } }, imp.lien.texte)) : null) : null);
+      })),
+      docs.length > visibles.length ? el('button', { type: 'button', classe: 'btn btn-compact btn-plein', 'data-focus': 'docs-tous', onclick: function () { etat.docsTous = true; afficher(); } }, 'Voir les ' + docs.length + ' documents') : null);
+  }
+
   function ecranHistorique() {
     var d = etat.donnees;
+    var aDocs = !!(d && Array.isArray(d.documents));
     var contenu = [
       el('div', { classe: 'entete-page' },
         el('div', { classe: 'entete-page-texte' },
           el('h1', { texte: 'Historique' }),
-          el('span', { classe: 'sous-titre', texte: 'Vos décisions, de la plus récente à la plus ancienne.' })),
+          el('span', { classe: 'sous-titre', texte: aDocs ? 'Vos documents importés et vos décisions.' : 'Vos décisions, de la plus récente à la plus ancienne.' })),
         !estMobile() ? boutonActualiser() : null)
     ];
     if (etat.erreur && !d) {
@@ -4899,25 +5662,39 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     if (!d) { contenu.push(squelettes(4, false)); return contenu; }
 
     var decisions = (d.decisions || []).slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+    if (aDocs) {
+      contenu.push(sectionDocuments(d.documents));
+      contenu.push(el('div', { classe: 'section-tete histo-titre' }, el('h2', { texte: 'Vos décisions' })));
+    }
     if (!decisions.length) {
       contenu.push(el('div', { classe: 'carte vide', texte: 'Aucune décision pour l\'instant. Quand un prix monte, Mercuriale vous demande quoi faire : vos choix s\'afficheront ici.' }));
       return contenu;
     }
 
-    var CHOIX = {
-      'Garder': { court: 'Gardé', ton: 'neutre', pluriel: function (n) { return n + (n > 1 ? ' gardés' : ' gardé'); } },
-      'Négocier': { court: 'À négocier', ton: 'ambre', pluriel: function (n) { return n + ' à négocier'; } },
-      'Changer de fournisseur': { court: 'Changement', ton: 'myrtille', pluriel: function (n) { return n + (n > 1 ? ' changements' : ' changement'); } }
+    var STATUTS = {
+      garder: { ton: 'neutre', pluriel: function (n) { return n + (n > 1 ? ' gardés' : ' gardé'); } },
+      negocier: { ton: 'ambre', pluriel: function (n) { return n + ' à négocier'; } },
+      recherche: { ton: 'ambre', pluriel: function (n) { return n + (n > 1 ? ' recherches en cours' : ' recherche en cours'); } },
+      contacter: { ton: 'myrtille', pluriel: function (n) { return n + ' à contacter'; } },
+      change: { ton: 'baisse', pluriel: function (n) { return n + (n > 1 ? ' changés' : ' changé'); } }
     };
+    function infoDecision(x) {
+      if (x.choix === 'Garder') return { cle: 'garder', court: 'Gardé', ton: 'neutre', ch: null };
+      if (x.choix === 'Négocier') return { cle: 'negocier', court: 'À négocier', ton: 'ambre', ch: null };
+      var ch = etatChangement(d, x);
+      if (ch && ch.etat === 'fait') return { cle: 'change', court: ch.badge, ton: ch.ton, ch: ch };
+      if (ch && ch.etat === 'a-contacter') return { cle: 'contacter', court: ch.badge, ton: ch.ton, ch: ch };
+      return { cle: 'recherche', court: 'Recherche en cours', ton: 'ambre', ch: ch };
+    }
+
     var comptes = {};
-    decisions.forEach(function (x) { comptes[x.choix] = (comptes[x.choix] || 0) + 1; });
+    decisions.forEach(function (x) { var info = infoDecision(x); comptes[info.cle] = (comptes[info.cle] || 0) + 1; });
     contenu.push(el('div', { classe: 'histo-resume', role: 'group', 'aria-label': 'Résumé de vos décisions' },
       el('span', { classe: 'pastille encre', texte: decisions.length + (decisions.length > 1 ? ' décisions' : ' décision') }),
-      Object.keys(CHOIX).filter(function (c) { return comptes[c]; }).map(function (c) {
-        return el('span', { classe: 'pastille ' + CHOIX[c].ton, texte: CHOIX[c].pluriel(comptes[c]) });
+      Object.keys(STATUTS).filter(function (c) { return comptes[c]; }).map(function (c) {
+        return el('span', { classe: 'pastille ' + STATUTS[c].ton, texte: STATUTS[c].pluriel(comptes[c]) });
       })));
 
-    // Un bloc par mois
     var mois = [], parMois = {};
     decisions.forEach(function (x) {
       var cle = String(x.date || '').slice(0, 7);
@@ -4933,25 +5710,30 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
           el('h2', { texte: titre }),
           el('span', { classe: 'compteur', texte: String(parMois[cle].length) })),
         el('div', { classe: 'carte liste' }, parMois[cle].map(function (x) {
-          var a = x.alerte, c = CHOIX[x.choix] || { court: x.choix, ton: 'neutre' };
+          var a = x.alerte, info = infoDecision(x), ch = info.ch;
           var attrs = a
             ? { classe: 'rang haut', href: '#/decision/' + x.alerte_id, onclick: function () { etat.origineRetour = '#/historique'; } }
             : { classe: 'rang statique haut' };
           var evolution = a && a.ancien_prix && a.nouveau_prix
             ? prixU(a.ancien_prix, a.unite) + ' → ' + prixU(a.nouveau_prix, a.unite) + (a.variation_pct ? ' (' + signe(a.variation_pct) + ')' : '')
             : null;
+          var ligneFourn = ch && ch.etat === 'a-contacter'
+            ? court(x.fournisseur) + ' → ' + court(ch.cible) + ' · ' + dateFr(x.date)
+            : ch && ch.etat === 'fait'
+              ? court(x.fournisseur) + ' → ' + court(ch.nouveauFournisseur) + ' · ' + dateFr(x.date)
+              : court(x.fournisseur) + ' · ' + dateFr(x.date);
           return el(a ? 'a' : 'div', attrs,
             el('span', { classe: 'tuile creme', 'aria-hidden': 'true' }, logoProduit(x.produit)),
             el('span', { classe: 'rang-corps' },
               el('span', { classe: 'rang-ligne1' },
                 el('span', { classe: 'rang-titre', style: 'font-size:16px', texte: sansOrphelin(x.produit) }),
-                el('span', { classe: 'pastille ' + c.ton, texte: c.court })),
-              el('span', { classe: 'rang-sous', texte: court(x.fournisseur) + ' · ' + dateFr(x.date) }),
+                el('span', { classe: 'pastille ' + info.ton, texte: info.court })),
+              el('span', { classe: 'rang-sous', texte: ligneFourn }),
               evolution ? el('span', { classe: 'rang-sous', texte: evolution }) : null),
             a ? icone(CHEVRON, 17, '#666570', 2.3) : el('span', { classe: 'rang-place', 'aria-hidden': 'true' }));
         }))));
     });
-    contenu.push(el('p', { classe: 'note-bas', texte: 'Touchez une décision pour la revoir ou changer d\'avis.' }));
+    contenu.push(el('p', { classe: 'note-bas', texte: aDocs ? 'Touchez un document pour voir ses prix, une décision pour la revoir ou changer d\'avis.' : 'Touchez une décision pour la revoir ou changer d\'avis.' }));
     return contenu;
   }
 
@@ -5033,7 +5815,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     if (!demoData) return;
     var nouvId = Math.floor(Date.now() % 100000);
     // En démonstration, le type « lu » vient du nom du fichier (devis, offre, tarif…), comme si Mercuriale l'avait reconnu
-    var typeDemo = /devis|offre/i.test(nomFichier || '') ? 'Devis' : /mercuriale|tarif|catalogue/i.test(nomFichier || '') ? 'Mercuriale' : 'Facture';
+    var typeDemo = /devis|offre|mercuriale|tarif|catalogue/i.test(nomFichier || '') ? 'Devis' : 'Facture';
     demoData.a_valider = demoData.a_valider || [];
     demoData.a_valider.push({
       id: nouvId, source: 'app', qualite_image: 'nette', avertissement: null, informations: 'Type lu : ' + typeDemo + '.', attendre: null,
@@ -5159,7 +5941,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
       liste,
       el('div', { classe: 'encadre-info' },
         el('span', { classe: 'encadre-info-titre' }, icone(ICONE_INFO, 15, 'currentColor'), 'À savoir'),
-        el('p', { classe: 'encadre-info-msg', texte: 'Chaque document arrive ensuite dans Aujourd\'hui, rubrique «\u00A0À valider\u00A0», rangé par date. Mercuriale vous fait valider les factures d\'un même fournisseur dans l\'ordre : les hausses se calculent au moment de la validation. Évitez de mettre deux fois le même document dans un envoi.' }))
+        el('p', { classe: 'encadre-info-msg', texte: 'Chaque document arrive ensuite dans Aujourd\'hui, rubrique «\u00A0Documents à vérifier\u00A0», rangé par date. Mercuriale vous fait valider les factures d\'un même fournisseur dans l\'ordre : les hausses se calculent au moment de la validation. Évitez de mettre deux fois le même document dans un envoi.' }))
     ];
 
     if (fini) {
@@ -5167,7 +5949,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
         ? bandeauDanger('Envois incomplets', nbErr + ' envoi(s) en échec. Touchez « Renvoyer les échecs ».')
         : el('div', { classe: 'carte carte-interne', style: 'padding:16px 18px' },
             el('span', { style: 'font-weight:700;color:var(--pistache)', texte: 'Les ' + nbOk + ' documents sont envoyés.' }),
-            el('span', { classe: 'rang-sous', texte: 'Ils arrivent dans Aujourd\'hui, rubrique «\u00A0À valider\u00A0», d\'ici une à deux minutes.' })));
+            el('span', { classe: 'rang-sous', texte: 'Ils arrivent dans Aujourd\'hui, rubrique «\u00A0Documents à vérifier\u00A0», d\'ici une à deux minutes.' })));
       if (nbErr) {
         bloc.push(el('button', {
           type: 'button', classe: 'btn btn-principal btn-plein',
@@ -5316,7 +6098,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
       el('ol', { classe: 'scan-etapes' }, etapes))];
 
     if (situation === 'a-valider') {
-      bloc.push(el('a', { classe: 'btn btn-principal btn-plein' + (anime ? ' vient' : ''), href: '#/valider/' + r.id, 'data-focus': 'scan-verifier', onclick: function () { etat.origineRetour = '#/'; } }, 'Vérifier la lecture'));
+      bloc.push(el('a', { classe: 'btn btn-principal btn-plein' + (anime ? ' vient' : ''), href: '#/valider/' + r.id, 'data-focus': 'scan-verifier', onclick: function () { etat.origineRetour = '#/'; } }, 'Vérifier le document'));
       bloc.push(autre(false));
     } else if (situation === 'illisible') {
       bloc.push(s.origine === 'photo' ? autre(true, 'Reprendre la photo') : autre(true, 'Choisir un autre fichier', ICONE_IMPORT));
@@ -5381,7 +6163,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
         icone(ICONE_IMPORT, 20, '#141418'), 'Importer une photo ou un PDF'));
       zone.appendChild(el('div', { classe: 'encadre-info scan-fiche' },
         el('span', { classe: 'encadre-info-titre' }, icone(ICONE_INFO, 15, 'currentColor'), 'Devis et fiches de prix'),
-        el('p', { classe: 'encadre-info-msg', texte: 'Importez aussi le devis ou la fiche de prix d\'un fournisseur, au même endroit. Mercuriale reconnaît seule si c\'est une facture ou un devis, et vous le confirmez avant l\'enregistrement. Elle compare ensuite ces prix avec ceux que vous payez aujourd\'hui et avec les prix du marché français.' }),
+        el('p', { classe: 'encadre-info-msg', texte: 'Facture, devis ou fiche de prix, au même endroit : Mercuriale reconnaît le type et vous dit tout de suite ce que le document change.' }),
         el('p', { classe: 'encadre-info-msg scan-formats', texte: 'Formats lus : photo ou PDF. Pas encore Excel ni CSV.' })));
       zone.appendChild(el('ul', { classe: 'scan-astuces', 'aria-label': 'Pour une bonne photo' },
         ['Bien à plat', 'Sans reflet', 'Entière dans le cadre'].map(function (t) {
@@ -5746,7 +6528,7 @@ body.a-defile .barre-haut { background: rgba(245, 241, 233, 0.95); border-bottom
     document.title = r.nom === 'prix' ? 'Mes prix · Mercuriale'
       : r.nom === 'historique' ? 'Historique · Mercuriale'
       : r.nom === 'decision' ? (r.changer && !etat.resultats[r.id] ? 'Changer d\'avis · Mercuriale' : 'Décision · Mercuriale')
-      : r.nom === 'valider' ? 'À valider · Mercuriale'
+      : r.nom === 'valider' ? 'Vérifier le document · Mercuriale'
       : r.nom === 'scanner' ? 'Scanner · Mercuriale'
       : 'Mercuriale';
   }

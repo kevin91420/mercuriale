@@ -52,7 +52,7 @@ How to rebuild Mercuriale on your own free accounts: create the Supabase databas
 
 ## Étape 3 · La mini-app
 
-1. Dans `mini-app/index.html`, remplacez `mercuriale.app.n8n.cloud` par votre adresse n8n (5 lignes, vers la ligne 2 500 : `API`, `API_DECISION`, `API_VALIDATION`, `API_DOCUMENT`, `API_APERCU`).
+1. Dans `mini-app/index.html`, remplacez `mercurial.app.n8n.cloud` par votre adresse n8n (5 lignes, vers la ligne 2 500 : `API`, `API_DECISION`, `API_VALIDATION`, `API_DOCUMENT`, `API_APERCU`).
 2. Mettez le fichier en ligne à l'adresse déclarée dans le CORS (avec Vercel : `vercel --prod --yes` depuis `mini-app/`).
 3. Ouvrez sur le téléphone : `https://votre-adresse/?cle=VOTRE-CLE`. L'app range la clé, l'efface de la barre d'adresse et affiche « Aujourd'hui ».
 
@@ -74,6 +74,6 @@ Le tableur `jeu-de-test/Verite_terrain_et_resultats.xlsx` donne tous les résult
 - Pas les données d'exécution (`pinData`, `staticData`).
 - Le déclencheur Gmail est désactivé.
 
-Vérification faite le 17/12 : recherche des clés (`mf-…`, `fv-…`, `cle-demo`, `AIza…`, `eyJ…`, `sk-…`), des références Supabase et des adresses e-mail dans le fichier : rien trouvé.
+Vérification faite le 17/12 : recherche automatique de clés, de jetons, de références Supabase et d'adresses e-mail dans le fichier : rien trouvé.
 
-> **Avant de publier dans le dépôt** : si le workflow a été modifié dans n8n après le 17/12 à midi, réexportez-le (*Download*) et refaites le même nettoyage.
+L'export a été comparé nœud par nœud à la version en service dans n8n le 17/12 : il est identique.

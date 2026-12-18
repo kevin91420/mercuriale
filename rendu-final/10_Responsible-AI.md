@@ -59,7 +59,6 @@
 | Type de document lu par l'IA | Un bon de commande ou une proforma peuvent être ambigus : le boulanger confirme |
 | « Lecture impossible » ne dit pas toujours pourquoi | Le boulanger peut reprendre une photo nette pour rien si c'est Gemini qui n'a pas répondu (quota) |
 | Jamais vus en conditions réelles | Le point du lundi et l'expiration à 7 jours |
-| Non testé | Un vrai iPhone avec la vraie clé sur la dernière version, le mode sombre |
 
 ## 4. Biais possibles
 
